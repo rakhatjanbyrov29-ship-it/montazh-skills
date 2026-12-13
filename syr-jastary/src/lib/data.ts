@@ -1,6 +1,7 @@
 import "server-only";
 import { createPublicClient } from "@/lib/supabase/server";
 import { about as staticAbout, departmentHeads, head as staticHead, verifiedContacts, type Leader } from "@/content/org";
+import { getDict, opportunityCategories, type Locale, type OpportunityCategory } from "@/lib/i18n";
 
 export type Row = Record<string, unknown> & { id: string };
 
@@ -194,4 +195,28 @@ export async function getHeroImage(): Promise<string> {
   const d = await getSetting<{ hero_image?: string | null }>("design");
   const url = d?.hero_image;
   return url && /^(\/|https:\/\/)/.test(url) ? url : "/img/building.webp";
+}
+
+/* ---------- «Мүмкіндіктер» карточкалары: сурет, атау, сипаттама ---------- */
+export type OpportunityCard = { image: string; title: string; description: string };
+
+/** Админ «Дизайн» бөлімінде өзгерткен мән, әйтпесе әдепкі сурет пен мәтін. */
+export async function getOpportunityCards(lang: Locale): Promise<Record<OpportunityCategory, OpportunityCard>> {
+  const s = (await getSetting<Record<string, string | null>>("opportunity_cards")) ?? {};
+  const t = getDict(lang);
+  const val = (k: string) => (typeof s[k] === "string" ? (s[k] as string).trim() : "");
+  const local = (c: string, f: string) => val(`${c}_${f}_${lang}`) || val(`${c}_${f}_kz`);
+  return Object.fromEntries(
+    opportunityCategories.map((c) => {
+      const img = val(`${c}_image`);
+      return [
+        c,
+        {
+          image: /^(\/|https:\/\/)/.test(img) ? img : `/img/opportunities/${c}.webp`,
+          title: local(c, "title") || t.categories[c],
+          description: local(c, "desc") || t.categoryDescriptions[c],
+        },
+      ];
+    }),
+  ) as Record<OpportunityCategory, OpportunityCard>;
 }

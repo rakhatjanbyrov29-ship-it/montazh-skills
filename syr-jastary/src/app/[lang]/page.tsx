@@ -27,6 +27,7 @@ import {
   getMedia,
   getNews,
   getOpportunities,
+  getOpportunityCards,
   getPrides,
   getProjects,
   getStats,
@@ -46,7 +47,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   if (!isLocale(lang)) notFound();
   const t = getDict(lang);
 
-  const [hero, about, leaders, opportunities, news, projects, events, prides, districts, media, stats, contacts, aiOn] = await Promise.all([
+  const [hero, about, leaders, opportunities, news, projects, events, prides, districts, media, stats, contacts, aiOn, opportunityCards] = await Promise.all([
     getHeroImage(),
     getAbout(),
     getLeaders(),
@@ -60,6 +61,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     getStats(),
     getContacts(),
     isAiEnabled(),
+    getOpportunityCards(lang),
   ]);
 
   return (
@@ -68,7 +70,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <About t={t} text={about[lang]} />
       <Leadership lang={lang} t={t} head={leaders.head} formsEnabled={isSupabaseConfigured} />
       <Departments lang={lang} t={t} people={leaders.departments} />
-      <Opportunities lang={lang} t={t} items={opportunities} />
+      <Opportunities lang={lang} t={t} items={opportunities} cards={opportunityCards} />
 
       <Section
         id="news"

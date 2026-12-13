@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Leader } from "@/content/org";
-import type { Contacts, MediaItem, NewsItem, OpportunityItem, ProjectItem, StatItem } from "@/lib/data";
+import { ArrowUpRight } from "lucide-react";
+import type { Contacts, MediaItem, NewsItem, OpportunityCard, OpportunityItem, ProjectItem, StatItem } from "@/lib/data";
 import { opportunityCategories, pick, type Dict, type Locale, type OpportunityCategory } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { ApplicationForm, HeadAppealDialog } from "./forms";
@@ -106,31 +107,74 @@ export function Departments({ lang, t, people }: { lang: Locale; t: Dict; people
   );
 }
 
-/* ---------------- Мүмкіндіктер (bento) ---------------- */
-const bento: Record<OpportunityCategory, string> = {
-  career: "sm:col-span-2 lg:row-span-2 bg-[#0a7434] text-white",
-  education: "sm:col-span-2 bg-[#0a8fd6] text-[#03131c]",
-  grants: "bg-[#ef7d10] text-[#2a1300]",
-  business: "bg-card ring-1 ring-line",
-  volunteer: "lg:row-span-2 bg-facade text-[#0f2638]",
-  practice: "bg-card ring-1 ring-line",
-  courses: "bg-card ring-1 ring-line",
-  trainings: "bg-deep text-white",
-  idea: "sm:col-span-2 bg-ink text-paper dark:bg-paper-2 dark:text-ink",
-  consult: "bg-card ring-1 ring-line",
+/* ---------------- Мүмкіндіктер: фотосуретті карточкалар ---------------- */
+/** Компьютерде 4 баған: соңғы екі карточка кең болып, қатарды толтырады. */
+const wideOnDesktop: Partial<Record<OpportunityCategory, string>> = {
+  idea: "lg:col-span-2",
+  consult: "lg:col-span-2",
 };
 
-export function Opportunities({ lang, t, items }: { lang: Locale; t: Dict; items: OpportunityItem[] }) {
+export function Opportunities({
+  lang,
+  t,
+  items,
+  cards,
+}: {
+  lang: Locale;
+  t: Dict;
+  items: OpportunityItem[];
+  cards: Record<OpportunityCategory, OpportunityCard>;
+}) {
   return (
     <Section id="opportunities" title={t.opportunities.title} lead={t.opportunities.lead}>
-      <ul className="grid auto-rows-[minmax(9.5rem,auto)] gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
         {opportunityCategories.map((c) => {
           const n = items.filter((i) => i.category === c).length;
+          const card = cards[c];
           return (
-            <li key={c} className={cn("group relative flex rounded-2xl", bento[c])}>
-              <Link href={`/${lang}/opportunities/${c}`} className="flex w-full flex-col justify-between gap-6 rounded-2xl p-6">
-                <span className="font-display text-[clamp(1.25rem,1.8vw,1.7rem)] leading-tight font-semibold">{t.categories[c]}</span>
-                <span className="text-sm">{n > 0 ? t.opportunities.count.replace("{n}", String(n)) : t.opportunities.soon}</span>
+            <li key={c} className={cn("flex", wideOnDesktop[c])}>
+              <Link
+                href={`/${lang}/opportunities/${c}`}
+                className="group relative isolate flex min-h-[14.5rem] w-full flex-col overflow-hidden rounded-2xl bg-[#0b1620] text-white shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:min-h-[17rem] sm:rounded-3xl lg:min-h-[20rem] motion-safe:hover:-translate-y-1 hover:shadow-[0_22px_48px_-18px_rgba(0,0,0,0.55)]"
+              >
+                <Image
+                  src={card.image}
+                  alt=""
+                  fill
+                  sizes={wideOnDesktop[c] ? "(min-width: 1024px) 50vw, 50vw" : "(min-width: 1024px) 25vw, 50vw"}
+                  unoptimized={card.image.startsWith("http")}
+                  className="-z-20 object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.06]"
+                />
+                {/* 45% мөлдір қара градиент: мәтін тұрған төменгі бөлікте толық күшінде */}
+                <span
+                  aria-hidden
+                  className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.12)_0%,rgba(0,0,0,0.3)_38%,rgba(0,0,0,0.45)_62%,rgba(0,0,0,0.45)_100%)] transition-opacity duration-500"
+                />
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 bottom-0 -z-10 h-3/5 bg-[linear-gradient(180deg,transparent,rgba(0,0,0,0.25))] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                />
+
+                <span className="flex items-start justify-between gap-2 p-3 sm:p-5">
+                  <span className="rounded-full bg-black/35 px-2.5 py-1 text-[0.7rem] leading-none font-medium tracking-wide backdrop-blur-md ring-1 ring-white/25 sm:text-xs">
+                    {n > 0 ? t.opportunities.count.replace("{n}", String(n)) : t.opportunities.soon}
+                  </span>
+                  <span
+                    aria-hidden
+                    className="grid size-8 shrink-0 place-items-center rounded-full bg-black/35 ring-1 ring-white/25 backdrop-blur-md transition-[background-color,color,transform] duration-500 group-hover:bg-white group-hover:text-[#0b1620] motion-safe:group-hover:rotate-45 sm:size-10"
+                  >
+                    <ArrowUpRight className="size-4 sm:size-5" />
+                  </span>
+                </span>
+
+                <span className="mt-auto block p-3 pt-0 [text-shadow:0_1px_2px_rgba(0,0,0,0.35),0_2px_16px_rgba(0,0,0,0.45)] sm:p-5 sm:pt-0 lg:p-6 lg:pt-0">
+                  <span className="block font-display text-[1.02rem] leading-[1.12] font-semibold tracking-[-0.01em] sm:text-[1.35rem] lg:text-[clamp(1.35rem,1.6vw,1.65rem)]">
+                    {card.title}
+                  </span>
+                  <span className="mt-1.5 line-clamp-3 block text-[0.78rem] leading-snug text-white/90 sm:mt-2 sm:text-sm sm:leading-relaxed">
+                    {card.description}
+                  </span>
+                </span>
               </Link>
             </li>
           );

@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import type { ActionState } from "@/app/admin/actions";
 import { Alert, btnPrimary, inputCls } from "./ui";
 
-export type SettingField = { name: string; label: string; type?: "text" | "textarea" | "bool" | "image"; help?: string };
+export type SettingField = { name: string; label: string; type?: "text" | "textarea" | "bool" | "image"; help?: string; heading?: string };
 
 export function SettingForm({
   fields,
@@ -18,7 +18,12 @@ export function SettingForm({
   const [state, formAction, pending] = useActionState(action, {});
   return (
     <form action={formAction} className="grid max-w-3xl gap-5">
-      {fields.map((f) =>
+      {fields.map((f) => [
+        f.heading && (
+          <h3 key={`${f.name}__heading`} className="mt-6 border-t border-line pt-6 text-lg font-semibold first:mt-0 first:border-0 first:pt-0">
+            {f.heading}
+          </h3>
+        ),
         f.type === "bool" ? (
           <label key={f.name} className="flex items-start gap-3">
             <input type="checkbox" name={f.name} defaultChecked={Boolean(values[f.name])} className="mt-0.5 size-5 accent-syr-ink" />
@@ -39,7 +44,7 @@ export function SettingForm({
             {f.help && <span className="mt-1 block text-xs font-normal text-ink-soft">{f.help}</span>}
           </label>
         ),
-      )}
+      ])}
       {state.error && <Alert>{state.error}</Alert>}
       {state.ok && <Alert tone="ok">Сақталды.</Alert>}
       <div>

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireStaff, type Staff } from "@/lib/admin/auth";
 import { resources, type Field } from "@/lib/admin/resources";
 import { blockTypes } from "@/lib/blocks";
+import { opportunityCategories } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionState = { ok?: boolean; error?: string };
@@ -136,6 +137,23 @@ const settingSchemas = {
   about: z.object({ kz: z.string().trim().max(3000).nullable(), ru: z.string().trim().max(3000).nullable() }),
   ai: z.object({ enabled: z.boolean() }),
   design: z.object({ hero_image: z.string().trim().max(500).nullable() }),
+  // «Мүмкіндіктер» карточкалары: әр санатқа сурет, атау және сипаттама (бос болса, әдепкісі)
+  opportunity_cards: z.object(
+    Object.fromEntries(
+      opportunityCategories.flatMap((c) => [
+        [`${c}_image`, z.string().trim().max(500).regex(/^(\/|https:\/\/)/).nullable()],
+        [`${c}_title_kz`, z.string().trim().max(80).nullable()],
+        [`${c}_title_ru`, z.string().trim().max(80).nullable()],
+        [`${c}_desc_kz`, z.string().trim().max(200).nullable()],
+        [`${c}_desc_ru`, z.string().trim().max(200).nullable()],
+      ]),
+    ),
+  ),
+};
+/** Сурет жүктеуге болатын баптау өрістері */
+const settingImageFields: Partial<Record<string, string[]>> = {
+  design: ["hero_image"],
+  opportunity_cards: opportunityCategories.map((c) => `${c}_image`),
 };
 export type SettingKey = keyof typeof settingSchemas;
 
@@ -152,11 +170,12 @@ export async function saveSetting(key: SettingKey, _prev: ActionState, form: For
       obj[k] = val ? (k === "instagram" ? val.replace(/^@/, "") : val) : null;
     }
   }
-  if (key === "design") {
-    const file = form.get("hero_image__file");
+  for (const field of settingImageFields[key] ?? []) {
+    const file = form.get(`${field}__file`);
     if (file instanceof File && file.size > 0) {
+      if (!file.type.startsWith("image/")) return { error: "Тек сурет жүктеуге болады (jpg, png, webp, avif)." };
       try {
-        obj.hero_image = await upload(staff, "design", file);
+        obj[field] = await upload(staff, "design", file);
       } catch (e) {
         return { error: (e as Error).message };
       }

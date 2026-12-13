@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RichText } from "@/components/site/rich-text";
 import { EmptyState, fmtDate, Section } from "@/components/site/sections";
-import { getOpportunities } from "@/lib/data";
+import { getOpportunities, getOpportunityCards } from "@/lib/data";
 import { getDict, isLocale, locales, opportunityCategories, pick, type OpportunityCategory } from "@/lib/i18n";
 
 export const revalidate = 60;
@@ -18,18 +18,19 @@ function isCategory(c: string): c is OpportunityCategory {
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/opportunities/[category]">): Promise<Metadata> {
   const { lang, category } = await params;
-  return isLocale(lang) && isCategory(category) ? { title: getDict(lang).categories[category] } : {};
+  return isLocale(lang) && isCategory(category) ? { title: (await getOpportunityCards(lang))[category].title } : {};
 }
 
 export default async function OpportunityCategoryPage({ params }: PageProps<"/[lang]/opportunities/[category]">) {
   const { lang, category } = await params;
   if (!isLocale(lang) || !isCategory(category)) notFound();
   const t = getDict(lang);
-  const items = (await getOpportunities()).filter((o) => o.category === category);
+  const [all, cards] = await Promise.all([getOpportunities(), getOpportunityCards(lang)]);
+  const items = all.filter((o) => o.category === category);
   return (
     <Section
       id="opportunities"
-      title={t.categories[category]}
+      title={cards[category].title}
       className="pt-16"
       action={
         <Link href={`/${lang}#opportunities`} className="rounded-full px-5 py-2.5 font-medium ring-1 ring-line hover:bg-paper-2">
