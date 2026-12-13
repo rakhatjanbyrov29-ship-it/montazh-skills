@@ -1,0 +1,197 @@
+import "server-only";
+import { createPublicClient } from "@/lib/supabase/server";
+import { about as staticAbout, departmentHeads, head as staticHead, verifiedContacts, type Leader } from "@/content/org";
+
+export type Row = Record<string, unknown> & { id: string };
+
+export type NewsItem = Row & {
+  slug: string;
+  title_kz: string;
+  title_ru: string | null;
+  excerpt_kz: string | null;
+  excerpt_ru: string | null;
+  body_kz: string | null;
+  body_ru: string | null;
+  cover_url: string | null;
+  published_at: string | null;
+};
+export type ProjectItem = Row & { slug: string; title_kz: string; summary_kz: string | null; cover_url: string | null };
+export type EventItem = Row & {
+  title_kz: string;
+  description_kz: string | null;
+  place_kz: string | null;
+  district_id: string | null;
+  starts_at: string;
+  ends_at: string | null;
+  registration_open: boolean;
+  cover_url: string | null;
+};
+export type OpportunityItem = Row & { category: string; title_kz: string; body_kz: string | null; link_url: string | null; deadline: string | null };
+export type PrideItem = Row & { category: string; name_kz: string; achievement_kz: string; photo_url: string | null };
+export type MediaItem = Row & { kind: "photo" | "video"; title_kz: string | null; url: string; thumb_url: string | null };
+export type StatItem = { key: string; label_kz: string; label_ru: string; value: number | null };
+export type DistrictItem = {
+  id: string;
+  name_kz: string;
+  name_ru: string;
+  address_kz: string | null;
+  address_ru: string | null;
+  phone: string | null;
+  email: string | null;
+  instagram: string | null;
+};
+export type Contacts = {
+  instagram: string | null;
+  address_kz: string | null;
+  address_ru: string | null;
+  phone: string | null;
+  email: string | null;
+  hours_kz: string | null;
+  hours_ru: string | null;
+};
+export type PageItem = Row & {
+  slug: string;
+  title_kz: string;
+  title_ru: string | null;
+  blocks: unknown[];
+  seo_title_kz: string | null;
+  seo_title_ru: string | null;
+  seo_description_kz: string | null;
+  seo_description_ru: string | null;
+};
+
+type SelectOpts = { order?: string; ascending?: boolean; limit?: number };
+
+async function select<T>(table: string, opts: SelectOpts = {}): Promise<T[]> {
+  const sb = createPublicClient();
+  if (!sb) return [];
+  let q = sb.from(table).select("*").eq("status", "published");
+  if (opts.order) q = q.order(opts.order, { ascending: opts.ascending ?? true, nullsFirst: false });
+  if (opts.limit) q = q.limit(opts.limit);
+  const { data, error } = await q;
+  if (error) {
+    console.error(`[data] ${table}:`, error.message);
+    return [];
+  }
+  return (data ?? []) as T[];
+}
+
+export async function getNews(limit?: number) {
+  return select<NewsItem>("news", { order: "published_at", ascending: false, limit });
+}
+
+export async function getNewsBySlug(slug: string): Promise<NewsItem | null> {
+  const sb = createPublicClient();
+  if (!sb) return null;
+  const { data } = await sb.from("news").select("*").eq("status", "published").eq("slug", slug).maybeSingle();
+  return (data as NewsItem) ?? null;
+}
+
+export async function getProjects() {
+  return select<ProjectItem>("projects", { order: "sort" });
+}
+
+export async function getEvents() {
+  return select<EventItem>("events", { order: "starts_at" });
+}
+
+export async function getEventById(id: string): Promise<EventItem | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const sb = createPublicClient();
+  if (!sb) return null;
+  const { data } = await sb.from("events").select("*").eq("status", "published").eq("id", id).maybeSingle();
+  return (data as EventItem) ?? null;
+}
+
+export async function getOpportunities() {
+  return select<OpportunityItem>("opportunities", { order: "deadline" });
+}
+
+export async function getPrides() {
+  return select<PrideItem>("prides", { order: "sort" });
+}
+
+export async function getMedia() {
+  return select<MediaItem>("media_items", { order: "sort" });
+}
+
+export async function getStats(): Promise<StatItem[]> {
+  const rows = await select<StatItem>("stats", { order: "sort" });
+  return rows.filter((r) => r.value !== null);
+}
+
+export async function getDistricts(): Promise<DistrictItem[]> {
+  return select<DistrictItem>("districts", { order: "sort" });
+}
+
+export async function getPage(slug: string): Promise<PageItem | null> {
+  const sb = createPublicClient();
+  if (!sb) return null;
+  const { data } = await sb.from("pages").select("*").eq("status", "published").eq("slug", slug).maybeSingle();
+  return (data as PageItem) ?? null;
+}
+
+async function getSetting<T>(key: string): Promise<T | null> {
+  const sb = createPublicClient();
+  if (!sb) return null;
+  const { data } = await sb.from("site_settings").select("value").eq("key", key).maybeSingle();
+  return (data?.value as T) ?? null;
+}
+
+export async function getContacts(): Promise<Contacts> {
+  const fromDb = await getSetting<Partial<Contacts>>("contacts");
+  return {
+    instagram: fromDb?.instagram ?? verifiedContacts.instagram,
+    address_kz: fromDb?.address_kz ?? null,
+    address_ru: fromDb?.address_ru ?? null,
+    phone: fromDb?.phone ?? null,
+    email: fromDb?.email ?? null,
+    hours_kz: fromDb?.hours_kz ?? null,
+    hours_ru: fromDb?.hours_ru ?? null,
+  };
+}
+
+/** AI тек екі шарт орындалса ғана қосылады: серверде кілт бар және админ қосқан. */
+export async function isAiEnabled(): Promise<boolean> {
+  if (!process.env.AI_API_KEY) return false;
+  const s = await getSetting<{ enabled?: boolean }>("ai");
+  return s?.enabled === true;
+}
+
+export async function getSeo(): Promise<Record<string, string> | null> {
+  return getSetting<Record<string, string>>("seo");
+}
+
+/** Басшылық: база қосылса — базадан, әйтпесе берілген ресми мәтіннен. */
+export async function getLeaders(): Promise<{ head: Leader; departments: Leader[] }> {
+  const rows = await select<Row & Record<string, string | null>>("leaders", { order: "sort" });
+  if (!rows.length) return { head: staticHead, departments: departmentHeads };
+  const toLeader = (r: Record<string, string | null>): Leader => {
+    const fallback = [staticHead, ...departmentHeads].find((l) => l.id === r.slug);
+    return {
+      id: String(r.slug),
+      kind: r.kind === "head" ? "head" : "department",
+      name: { kz: r.name_kz ?? "", ru: r.name_ru || r.name_kz || "" },
+      position: { kz: r.position_kz ?? "", ru: r.position_ru || r.position_kz || "" },
+      bio: { kz: r.bio_kz ?? "", ru: r.bio_ru || r.bio_kz || "" },
+      photo: r.photo_url || fallback?.photo || "",
+      photoAlt: fallback?.photoAlt ?? { kz: r.name_kz ?? "", ru: r.name_ru || r.name_kz || "" },
+    };
+  };
+  const all = rows.map(toLeader);
+  return {
+    head: all.find((l) => l.kind === "head") ?? staticHead,
+    departments: all.filter((l) => l.kind === "department"),
+  };
+}
+
+export async function getAbout(): Promise<{ kz: string; ru: string }> {
+  const s = await getSetting<{ kz?: string; ru?: string }>("about");
+  return { kz: s?.kz || staticAbout.kz, ru: s?.ru || s?.kz || staticAbout.ru };
+}
+
+export async function getHeroImage(): Promise<string> {
+  const d = await getSetting<{ hero_image?: string | null }>("design");
+  const url = d?.hero_image;
+  return url && /^(\/|https:\/\/)/.test(url) ? url : "/img/building.webp";
+}
