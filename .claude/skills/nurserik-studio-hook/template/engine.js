@@ -113,8 +113,10 @@
     }
     else if (fx === 'words') {
       const ws = (d.w || '').split(/[\s|]+/).filter(Boolean).map(Number), base = num(d.in);
-      $('.w', el).forEach((w, i) => { const wl = lt + base - (ws[i] ?? base + i * 0.2); const k = 1 - easeOut(wl / 0.3);
-        w.style.opacity = wl < 0 ? 0 : clamp(wl / 0.15); w.style.filter = `blur(${10 * k}px)`; w.style.transform = `translateY(${18 * k}px)`; });
+      // data-wdur / data-wdy / data-wblur — длительность, высота и размытие «всплытия» слова (плавно снизу вверх)
+      const wd = num(d.wdur, 0.3), wy = num(d.wdy, 18), wb = num(d.wblur, 10);
+      $('.w', el).forEach((w, i) => { const wl = lt + base - (ws[i] ?? base + i * 0.2); const k = 1 - easeOut(wl / wd);
+        w.style.opacity = wl < 0 ? 0 : clamp(wl / (wd * 0.6)); w.style.filter = `blur(${wb * k}px)`; w.style.transform = `translateY(${wy * k}px)`; });
     }
     else if (fx === 'jelly') {
       // буквы вылетают по одной и пружинят, как мармелад

@@ -1,0 +1,198 @@
+{
+ "01_call": {
+  "start": 0.0,
+  "dur": 11.466666,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/01_call.mov",
+  "track": "Эффекты A"
+ },
+ "04_auto": {
+  "start": 18.2,
+  "dur": 7.766666,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/04_auto_v.mov",
+  "track": "Эффекты A"
+ },
+ "06_kazakh": {
+  "start": 34.5,
+  "dur": 7.0,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/06_kazakh.mov",
+  "track": "Эффекты A"
+ },
+ "08_fear": {
+  "start": 51.3,
+  "dur": 13.6,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/08_fear.mov",
+  "track": "Эффекты A"
+ },
+ "12_growth": {
+  "start": 76.85,
+  "dur": 9.866666,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/12_growth.mov",
+  "track": "Эффекты A"
+ },
+ "14_raw": {
+  "start": 95.15,
+  "dur": 9.433333,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/14_raw_v.mov",
+  "track": "Эффекты A"
+ },
+ "16_result": {
+  "start": 109.5,
+  "dur": 6.833333,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/16_result_v.mov",
+  "track": "Эффекты A"
+ },
+ "18_first": {
+  "start": 127.9,
+  "dur": 4.8,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/18_first.mov",
+  "track": "Эффекты A"
+ },
+ "26_apps": {
+  "start": 188.5,
+  "dur": 8.4,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/26_apps.mov",
+  "track": "Эффекты A"
+ },
+ "33_school": {
+  "start": 267.433333,
+  "dur": 14.1,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/33_school.mov",
+  "track": "Эффекты A"
+ },
+ "39_costs": {
+  "start": 358.85,
+  "dur": 13.6,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/39_costs.mov",
+  "track": "Эффекты A"
+ },
+ "40b_reels": {
+  "start": 380.9,
+  "dur": 5.2,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/40b_reels.mov",
+  "track": "Эффекты A"
+ },
+ "47b_ae": {
+  "start": 459.8,
+  "dur": 8.8,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/47b_ae.mov",
+  "track": "Эффекты A"
+ },
+ "03_claude12": {
+  "start": 11.5,
+  "dur": 5.7,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/03_claude12.mov",
+  "track": "Эффекты B"
+ },
+ "05_socials": {
+  "start": 26.3,
+  "dur": 7.7,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/05_socials.mov",
+  "track": "Эффекты B"
+ },
+ "07_titles": {
+  "start": 43.7,
+  "dur": 7.3,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/07_titles.mov",
+  "track": "Эффекты B"
+ },
+ "09_p1": {
+  "start": 65.7,
+  "dur": 2.533333,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/09_p1.mov",
+  "track": "Эффекты B"
+ },
+ "11_p2": {
+  "start": 73.95,
+  "dur": 2.833333,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/11_p2.mov",
+  "track": "Эффекты B"
+ },
+ "15_skill": {
+  "start": 104.75,
+  "dur": 4.7,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/15_skill.mov",
+  "track": "Эффекты B"
+ },
+ "17_minute": {
+  "start": 116.4,
+  "dur": 8.433333,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/17_minute.mov",
+  "track": "Эффекты B"
+ },
+ "21_packs": {
+  "start": 153.8,
+  "dur": 4.633333,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/21_packs.mov",
+  "track": "Эффекты B"
+ },
+ "27_screen": {
+  "start": 197.0,
+  "dur": 7.7,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/27_screen.mov",
+  "track": "Эффекты B"
+ },
+ "30_prompt": {
+  "start": 230.5,
+  "dur": 5.666666,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/30_prompt.mov",
+  "track": "Эффекты B"
+ },
+ "34_chain": {
+  "start": 281.55,
+  "dur": 11.2,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/34_chain.mov",
+  "track": "Эффекты B"
+ },
+ "41_fomo": {
+  "start": 387.1,
+  "dur": 13.5,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/41_fomo.mov",
+  "track": "Эффекты B"
+ },
+ "43_ocean": {
+  "start": 408.7,
+  "dur": 4.7,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/43_ocean.mov",
+  "track": "Эффекты B"
+ },
+ "45b_kitchen": {
+  "start": 446.5,
+  "dur": 4.5,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/45b_kitchen.mov",
+  "track": "Эффекты B"
+ },
+ "48_cta": {
+  "start": 475.35,
+  "dur": 14.133333,
+  "src": 0.0,
+  "path": "C:/Users/nur_s/Videos/ютуб эффекты/эффекты_v2/48_cta.mov",
+  "track": "Эффекты B"
+ }
+}

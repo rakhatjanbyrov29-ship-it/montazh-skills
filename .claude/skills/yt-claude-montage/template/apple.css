@@ -1,0 +1,112 @@
+/* Минимализм Apple: iPhone и MacBook, светлый iOS/macOS интерфейс, настоящие данные. Кадр 1920×1080, место — справа (x 1080…1860). */
+body { --ios-bg: #f2f2f7; --card: #fff; --txt: #000; --sec: #8e8e93; --sep: rgba(60,60,67,.18); --blue: #0a84ff; --green: #34c759; --red: #ff3b30; --claude: #d97757;
+  font-family: Inter, -apple-system, sans-serif; letter-spacing: -.01em; }
+
+/* iPhone 15 Pro */
+.iphone { position: absolute; width: 370px; height: 772px; border-radius: 66px; padding: 11px;
+  background: linear-gradient(145deg, #a9a9ae, #5b5b60 30%, #8d8d92 60%, #4a4a4e); box-shadow: 0 50px 100px rgba(0,0,0,.55), 0 10px 30px rgba(0,0,0,.35); }
+.iphone::after { content: ''; position: absolute; inset: 3px; border-radius: 63px; background: #0b0b0c; z-index: 0; }
+.iphone .scr { position: relative; z-index: 1; width: 100%; height: 100%; border-radius: 55px; overflow: hidden; background: var(--ios-bg); color: var(--txt); margin: 0; }
+.iphone .island { position: absolute; z-index: 5; top: 13px; left: 50%; translate: -50% 0; width: 112px; height: 33px; border-radius: 20px; background: #000; }
+.sbar { height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 6px 34px 0; font: 600 17px/1 Inter; }
+.sbar i { display: inline-block; width: 26px; height: 12px; border-radius: 4px; border: 1.5px solid #000; position: relative; }
+.sbar i::after { content: ''; position: absolute; inset: 1.5px; right: 5px; background: #000; border-radius: 2px; }
+.ios-h { padding: 8px 22px 4px; font: 800 34px/1.1 Inter; letter-spacing: -.02em; }
+.ios-sub { padding: 0 22px 10px; font: 500 15px/1.3 Inter; color: var(--sec); }
+.group { margin: 8px 16px; background: var(--card); border-radius: 14px; overflow: hidden; }
+.cell { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-top: .5px solid var(--sep); font: 500 17px/1.2 Inter; }
+.cell:first-child { border-top: 0; }
+.cell .t { flex: 1; min-width: 0; } .cell .t small { display: block; font: 400 13px/1.3 Inter; color: var(--sec); margin-top: 2px; }
+.cell .r { font: 500 14px/1 Inter; color: var(--sec); white-space: nowrap; }
+.app { width: 40px; height: 40px; border-radius: 10px; flex: none; display: grid; place-items: center; color: #fff; font: 800 18px/1 Inter; }
+
+/* MacBook Pro */
+.mac { position: absolute; width: 820px; }
+.mac .lid { position: relative; width: 100%; aspect-ratio: 16 / 10.3; border-radius: 26px 26px 6px 6px; background: #0c0c0d; padding: 16px 16px 20px;
+  box-shadow: 0 0 0 2px #2a2a2c, 0 50px 100px rgba(0,0,0,.55); }
+.mac .lid::before { content: ''; position: absolute; top: 15px; left: 50%; translate: -50% 0; width: 120px; height: 18px; border-radius: 0 0 10px 10px; background: #0c0c0d; z-index: 3; }
+.mac .scr { position: relative; width: 100%; height: 100%; border-radius: 10px; overflow: hidden; background: #ececec; }
+.mac .base { position: relative; height: 24px; margin: 0 -34px; border-radius: 2px 2px 18px 18px; background: linear-gradient(#e3e4e8, #b9bac0 60%, #8e8f95); box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+.mac .base::before { content: ''; position: absolute; top: 0; left: 50%; translate: -50% 0; width: 150px; height: 9px; border-radius: 0 0 10px 10px; background: #a5a6ac; }
+.menubar { height: 26px; display: flex; align-items: center; gap: 18px; padding: 0 14px; font: 600 12.5px/1 Inter; background: rgba(255,255,255,.75); color: #111; }
+.menubar .sp { flex: 1; }
+.wall { position: absolute; inset: 26px 0 0 0; background: radial-gradient(80% 90% at 20% 10%, #d9dde6, #b7bcc8 60%, #9aa0ad); }
+.mwin { position: absolute; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.35), 0 0 0 .5px rgba(0,0,0,.4); }
+.mwin .tb { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 12px; font: 600 12.5px/1 Inter; color: #9a9a9f; }
+.mwin .tb i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; } .mwin .tb i:nth-child(2) { background: #febc2e; } .mwin .tb i:nth-child(3) { background: #28c840; }
+.mwin .tb span { flex: 1; text-align: center; margin-right: 48px; }
+.mterm { background: #1c1c1e; color: #e5e5ea; }
+.mterm .tb { background: #2a2a2c; color: #8e8e93; }
+.tlines { padding: 16px 20px; font: 500 15.5px/1.75 'SF Mono', Menlo, Consolas, monospace; }
+.tlines .c { color: var(--claude); } .tlines .g { color: #32d74b; } .tlines .d { color: #7c7c80; } .tlines b { color: #fff; font-weight: 600; }
+
+/* Уведомление iOS (крупное, отдельно от телефона) */
+.banner { position: absolute; width: 640px; padding: 20px 22px; border-radius: 30px; display: flex; gap: 16px; align-items: flex-start;
+  background: rgba(245,245,247,.86); color: #000; box-shadow: 0 30px 70px rgba(0,0,0,.45); }
+.banner .app { width: 56px; height: 56px; border-radius: 13px; }
+.banner .h { display: flex; justify-content: space-between; font: 700 19px/1.2 Inter; }
+.banner .h span { font-weight: 500; color: #6e6e73; font-size: 16px; }
+.banner .m { font: 500 23px/1.32 Inter; margin-top: 5px; color: #111; min-height: 62px; }
+
+/* Чек-лист «Напоминания» */
+.rem { display: flex; gap: 12px; padding: 12px 14px; border-top: .5px solid var(--sep); }
+.rem:first-child { border-top: 0; }
+.circ { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #c7c7cc; flex: none; position: relative; margin-top: 1px; }
+.circ b { position: absolute; inset: 3px; border-radius: 50%; background: var(--blue); opacity: 0; }
+.rem .t { font: 500 17px/1.25 Inter; } .rem .t small { display: block; font: 400 13.5px/1.35 Inter; color: var(--sec); margin-top: 3px; }
+
+/* Орбита */
+.ring { position: absolute; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.22); translate: -50% -50%; }
+.claude-ic { position: absolute; width: 150px; height: 150px; border-radius: 36px; background: linear-gradient(160deg, #fff, #f1efe9); translate: -50% -50%;
+  display: grid; place-items: center; box-shadow: 0 30px 60px rgba(0,0,0,.5), inset 0 1px 0 #fff; }
+.claude-ic svg { width: 92px; height: 92px; }
+.price { position: absolute; translate: -50% 0; font: 700 30px/1 Inter; color: #fff; white-space: nowrap; text-align: center; }
+.price small { display: block; font: 500 17px/1.3 Inter; color: rgba(255,255,255,.6); margin-top: 6px; }
+.mini { position: absolute; width: 320px; zoom: 1.25; border-radius: 14px; overflow: hidden; background: #fff; color: #111; translate: -50% -50%;
+  box-shadow: 0 24px 50px rgba(0,0,0,.5); font: 500 12px/1.2 Inter; }
+.mini .mh { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: #f5f5f7; border-bottom: .5px solid #ddd; font: 700 12.5px/1 Inter; }
+.mini .mh i { width: 8px; height: 8px; border-radius: 50%; background: #ff5f57; } .mini .mh i + i { background: #febc2e; } .mini .mh i + i + i { background: #28c840; }
+.mini .mh span { margin-left: 6px; }
+.sheet { width: 100%; border-collapse: collapse; }
+.sheet td { border: .5px solid #e2e2e6; padding: 5px 7px; font: 500 11.5px/1 Inter; white-space: nowrap; }
+.sheet tr:first-child td { background: #f0f9f2; font-weight: 700; color: #1d6b35; }
+.ok { color: #1a9a44; font-weight: 700; }
+.trk { padding: 8px 10px; background: #1e1e20; display: flex; flex-direction: column; gap: 5px; }
+.trk div { height: 13px; border-radius: 3px; }
+.flow { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px; gap: 6px; }
+.flow span { padding: 7px 8px; border-radius: 8px; background: #f2f2f7; font: 600 11px/1 Inter; }
+.flow em { font-style: normal; color: #aaa; }
+
+/* Instagram-комментарии */
+.ig-c { display: flex; gap: 10px; padding: 9px 16px; font: 400 15px/1.3 Inter; }
+.ig-c .av { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+.ig-c b { font-weight: 700; margin-right: 6px; } .ig-c small { display: block; color: var(--sec); font-size: 12.5px; margin-top: 2px; }
+.ig-in { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 14px 30px; background: #fff; border-top: .5px solid var(--sep); display: flex; gap: 10px; align-items: center; }
+.ig-in .f { flex: 1; height: 42px; border-radius: 21px; border: 1px solid #dbdbdb; display: flex; align-items: center; padding: 0 16px; font: 500 16px/1 Inter; color: #000; }
+.ig-in .f .ph { color: #9a9a9a; }
+.ig-in .sd { font: 700 16px/1 Inter; color: var(--blue); }
+
+/* SPOTLIGHT */
+.spot { position: absolute; inset: 0; }
+
+.strike { position: absolute; left: -4px; top: 11px; height: 2.5px; width: 0; border-radius: 2px; background: var(--red); }
+
+.iphone { zoom: 1.5; } .tlines { font-size: 18px; line-height: 1.7; }
+
+
+.banner { width: 700px; } .banner .m { font-size: 28px; } .banner .h { font-size: 21px; }
+
+/* Тёмная тема iOS — под тёмный кадр */
+.iphone .scr { --ios-bg: #000; --card: #1c1c1e; --txt: #fff; --sec: #8e8e93; --sep: rgba(84,84,88,.55); background: #000 !important; color: #fff; }
+.iphone .scr .group { background: #1c1c1e !important; }
+.sbar i { border-color: currentColor; } .sbar i::after { background: currentColor; }
+.iphone .ig-in { background: #000; }
+.iphone .ig-in .f { border-color: #3a3a3c; color: #fff; }
+.iphone .circ { border-color: #48484a; }
+.banner { background: rgba(38,38,40,.88); color: #fff; } .banner .m { color: #fff; } .banner .h span { color: #9a9aa0; }
+.iphone .ig-in { top: 98px; bottom: auto; padding: 10px 14px; border-top: 0; border-bottom: .5px solid var(--sep); }
+#mine { margin-top: 66px; }
+.mini { background: #1c1c1e; color: #fff; box-shadow: 0 24px 50px rgba(0,0,0,.6), 0 0 0 .5px rgba(255,255,255,.12); }
+.mini .mh { background: #2a2a2c; border-bottom-color: #3a3a3c; color: #e5e5ea; }
+.sheet td { border-color: #3a3a3c; color: #e5e5ea; } .sheet tr:first-child td { background: #23352a; color: #6ee7a0; } .ok { color: #32d74b; }
+.flow span { background: #2c2c2e; color: #e5e5ea; }

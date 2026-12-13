@@ -1,0 +1,2 @@
+Gotham (Black, Bold, Medium, Book, Light + Italic) и Helvetica Neue LT W1G (Roman, Md, Bd, Blk) — платные, в скилл не входят.
+Скопируй их сюда из своей папки шрифтов. Без них всё рисуется шрифтом Inter (лежит здесь).

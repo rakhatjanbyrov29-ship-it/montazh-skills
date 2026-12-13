@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="kk"><head><meta charset="utf-8"><title>ютуб — эффекты v2</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="v3.css"><link rel="stylesheet" href="yt.css"><link rel="stylesheet" href="yt2.css">
+<style>
+.stk { position: absolute; left: 1290px; width: 580px; transform-origin: 100% 50%; }
+.stk .gc { position: relative; left: 0; margin-bottom: 18px; }
+.stk.sm .gc { height: 112px; margin-bottom: 14px; } .stk.sm .gc .ic { width: 70px; height: 70px; border-radius: 18px; } .stk.sm .gc .ic img { width: 50px; height: 50px; } .stk.sm .gc .tt { font-size: 34px; }
+.logo { width: 100%; height: 100%; display: grid; place-items: center; font: 900 34px/1 G; color: #fff; }
+.callc { position: absolute; left: 1330px; top: 90px; width: 520px; border-radius: 40px; padding: 34px 36px; background: rgba(24,24,28,.82); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 50px 100px rgba(0,0,0,.55); text-align: center; }
+.callc .av { width: 130px; height: 130px; border-radius: 50%; margin: 0 auto; background: linear-gradient(160deg, #ff9fcb, #c94f8a); display: grid; place-items: center; font: 900 62px/1 G; color: #fff; box-shadow: 0 0 0 10px rgba(255,126,182,.12), 0 0 0 22px rgba(255,126,182,.06); }
+.callc .nm { margin-top: 22px; font: 900 48px/1 G; color: #fff; } .callc .tm { margin-top: 10px; font: 500 26px/1 H; color: #8e8e93; }
+.callc .wv { display: flex; gap: 6px; justify-content: center; align-items: center; height: 60px; margin-top: 20px; } .callc .wv i { width: 8px; border-radius: 4px; background: var(--pink); }
+.bub2 { position: absolute; left: 1330px; padding: 22px 30px; border-radius: 30px 30px 30px 8px; background: #f2f2f7; color: #111; font: 700 34px/1.25 H; max-width: 520px; box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+.bub2.me { left: auto; right: 50px; background: var(--pink); color: #24030f; border-radius: 30px 30px 8px 30px; }
+.price { position: absolute; left: 1300px; width: 600px; font: 900 100px/1 G; color: #fff; letter-spacing: -.03em; white-space: nowrap; }
+.price small { display: block; font: 500 30px/1.2 H; color: #8e8e93; letter-spacing: 0; margin-bottom: 10px; }
+.price .ln { position: absolute; left: -8px; top: 66%; height: 10px; width: 0; background: var(--pink); border-radius: 5px; box-shadow: 0 0 20px var(--pink); }
+.tl2 .row { position: absolute; left: 34px; right: 34px; height: 46px; } .tl2 .clip { position: absolute; top: 0; bottom: 0; border-radius: 8px; }
+.dots { position: absolute; height: 6px; background-image: radial-gradient(circle, rgba(255,126,182,.9) 2.5px, transparent 3px); background-size: 22px 6px; }
+.cutbar { position: absolute; left: 260px; top: 860px; width: 1400px; height: 64px; border-radius: 14px; background: #1c1c20; overflow: hidden; border: 1px solid rgba(255,255,255,.08); }
+.cutbar i { position: absolute; top: 0; bottom: 0; }
+.mk { position: absolute; top: -52px; padding: 8px 14px; border-radius: 10px; font: 700 22px/1 H; translate: -50% 0; }
+.clist { position: absolute; left: 1300px; width: 570px; }
+.clist .ci { display: flex; align-items: center; gap: 20px; height: 74px; font: 900 42px/1 G; color: #fff; text-transform: uppercase; }
+.clist .ci .bx { width: 46px; height: 46px; border-radius: 14px; border: 3px solid rgba(255,255,255,.35); display: grid; place-items: center; flex: none; font: 900 26px/1 H; color: #1a0610; }
+.bars2 { position: absolute; left: 1300px; width: 560px; }
+.bars2 .r { height: 90px; border-radius: 22px; margin-bottom: 26px; display: flex; align-items: center; padding: 0 28px; font: 900 48px/1 G; color: #fff; position: relative; overflow: hidden; }
+.track2 { position: absolute; left: 1310px; width: 540px; height: 4px; background: rgba(255,255,255,.18); border-radius: 2px; }
+.track2 .f { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, rgba(255,126,182,.25), var(--pink)); border-radius: 2px; }
+.track2 .p { position: absolute; top: -14px; translate: -50% 0; width: 32px; height: 32px; border-radius: 50%; background: #2a2a2e; border: 3px solid rgba(255,255,255,.3); }
+.track2 .p.on { background: var(--pink); border-color: #fff; box-shadow: 0 0 24px var(--pink); }
+.track2 .lb { position: absolute; top: 34px; translate: -50% 0; font: 700 24px/1.1 H; color: #c7c7cc; white-space: nowrap; text-align: center; }
+.ocean { position: absolute; inset: 0; background: radial-gradient(80% 60% at 50% 110%, rgba(40,90,255,.35), transparent 70%), radial-gradient(60% 50% at 50% 40%, rgba(255,126,182,.18), transparent 70%), #04050c; }
+.tbl.v2 { top: 230px; }
+.word2 { position: absolute; left: 0; right: 0; text-align: center; font: 900 120px/1 G; color: #fff; text-transform: uppercase; letter-spacing: -.02em; }
+.word2 .pk { color: var(--pink); }
+.grid.c3 { left: 760px; top: 90px; }
+</style>
+</head><body>
+<template id="star"><svg viewBox="-50 -50 100 100"><g fill="#fff"></g></svg></template>
+<template id="starO"><svg viewBox="-50 -50 100 100"><g fill="#e07a55"></g></svg></template>
+<template id="capcut"><svg viewBox="205 230 345 276"><g fill="none" stroke="#000" stroke-width="46" stroke-linejoin="round"><path d="M466 296 Q466 268 438 268 H270 Q242 268 242 296 V304 L522 468"/><path d="M466 440 Q466 468 438 468 H270 Q242 468 242 440 V432 L522 268"/></g></svg></template>
+<div id="root"></div>
+<script>
+(() => { const L = [44, 36, 46, 34, 42, 38, 45, 33, 43, 37, 46, 35]; let r = ''; for (let i = 0; i < 12; i++) r += `<rect x="-3.6" y="-${L[i]}" width="7.2" height="${L[i] - 6}" rx="3.6" transform="rotate(${i * 30 + 7})"/>`;
+  document.querySelectorAll('template#star, template#starO').forEach(tp => tp.content.querySelector('g').innerHTML = r); })();
+const SC = [];
+function S(piece, s, e, opt, html) { SC.push({ piece, s, e, opt: opt || {}, html }); }
+const I = n => `<img src="a/icons/${n}.png">`;
+const app = (k, sz = 92) => ({
+  claude: `<div class="app claude" style="width:${sz}px;height:${sz}px;border-radius:${sz * .24}px"><span data-star style="width:${sz * .62}px;height:${sz * .62}px;display:block"></span></div>`,
+  capcut: `<div class="app capcut" style="width:${sz}px;height:${sz}px;border-radius:${sz * .24}px"><span data-capcut style="width:${sz * .6}px;height:${sz * .6}px;display:block"></span></div>`,
+  yt: `<div class="app" style="width:${sz}px;height:${sz}px;border-radius:${sz * .24}px;background:#ff0033"><svg viewBox="0 0 100 100" style="width:60%"><path d="M38 30 L72 50 L38 70 Z" fill="#fff"/></svg></div>`,
+  ig: `<div class="app" style="width:${sz}px;height:${sz}px;border-radius:${sz * .24}px;background:radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%)"><svg viewBox="0 0 100 100" style="width:62%"><rect x="18" y="18" width="64" height="64" rx="20" fill="none" stroke="#fff" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="none" stroke="#fff" stroke-width="8"/><circle cx="68" cy="32" r="5" fill="#fff"/></svg></div>`,
+  tt: `<div class="app" style="width:${sz}px;height:${sz}px;border-radius:${sz * .24}px;background:#111;border:1px solid #333"><svg viewBox="0 0 100 100" style="width:58%"><path d="M55 18 L55 64 A14 14 0 1 1 41 50" fill="none" stroke="#25f4ee" stroke-width="9" transform="translate(-3,-2)"/><path d="M55 18 L55 64 A14 14 0 1 1 41 50" fill="none" stroke="#fe2c55" stroke-width="9" transform="translate(3,2)"/><path d="M55 18 L55 64 A14 14 0 1 1 41 50 M55 18 Q60 34 76 36" fill="none" stroke="#fff" stroke-width="9"/></svg></div>`,
+  pr: `<div class="app" style="width:${sz}px;height:${sz}px;border-radius:${sz * .24}px;background:#00005b;border:3px solid #9999ff"><div class="logo" style="color:#9999ff;font-size:${sz * .4}px">Pr</div></div>`,
+  ae: `<div class="app" style="width:${sz}px;height:${sz}px;border-radius:${sz * .24}px;background:#00005b;border:3px solid #9999ff"><div class="logo" style="color:#d291ff;font-size:${sz * .4}px">Ae</div></div>`,
+  dv: `<div class="app" style="width:${sz}px;height:${sz}px;border-radius:${sz * .24}px;background:linear-gradient(160deg,#2b2b30,#121214);border:1px solid #444"><svg viewBox="0 0 100 100" style="width:66%"><circle cx="50" cy="34" r="14" fill="#e85d5d"/><circle cx="36" cy="60" r="14" fill="#5db0e8"/><circle cx="64" cy="60" r="14" fill="#f0c048"/></svg></div>`,
+})[k];
+const gc = (at, ic, title, sub, st = 'ok', extra = '') => `<div class="gc" data-at="${at}" data-from="right" data-dist="90" data-dur="0.55" data-sfx="w_soft" data-vol="0.18" ${extra}>
+  <div class="ic" ${ic.startsWith('<') ? '' : 'style="background:rgba(255,255,255,.06)"'}>${ic.startsWith('<') ? ic : I(ic)}</div>
+  <div class="tt">${title}${sub ? `<small>${sub}</small>` : ''}</div>${st === 'ok' ? `<div class="ok" data-at="${at + .35}" data-pop>✓</div>` : st === 'no' ? '<div class="no">✕</div>' : st === 'q' ? '<div class="no">?</div>' : ''}</div>`;
+const LT = (txt, at, step = 0.03, extra = '') => { let i = 0; return txt.split(' ').map(w => '<span style="white-space:nowrap;display:inline-block">' + [...w].map(c => `<span class="lt" data-at="${(at + i * step).toFixed(3)}" data-from="bottom" data-dist="18" data-dur="0.45" ${(i++) === 0 ? 'data-sfx="w_soft" data-vol="0.15"' : ''} ${extra}>${c}</span>`).join('') + (i++, '</span>')).join(' '); };
+function KW(piece, s, e, pos, top, lines, sfx = 'w_soft') {
+  S(piece, s, e, {}, `${pos === 'right' ? '<div class="shadeR"></div>' : ''}<div class="kw ${pos}" style="top:${top}px">${lines.map(([cls, txt, at]) =>
+    `<div class="${cls}">${cls === 'i' ? LT(txt, at, 0.02) : `<span style="display:inline-block" data-at="${at}" data-from="bottom" data-dist="26" data-dur="0.5" data-sfx="${sfx}" data-vol="0.2">${txt}</span>`}</div>`).join('')}</div>`);
+}
+// «чистый премиум» и «пин Claude»: фоны, 3D-человечек
+const CPBG = (c = 'pink') => `<div style="position:absolute;inset:0;background:#050405"></div><div class="blob drift" style="left:-260px;top:-300px;width:1000px;height:1000px;background:radial-gradient(circle,${c === 'orange' ? 'rgba(224,122,85,.42)' : 'rgba(255,79,154,.36)'},transparent 65%)"></div><div class="blob drift2" style="left:1250px;top:520px;width:900px;height:900px;background:radial-gradient(circle,${c === 'orange' ? 'rgba(255,79,154,.22)' : 'rgba(224,122,85,.25)'},transparent 65%)"></div>`;
+const PINBG = `<div style="position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 55%, #3a2a22, #1d1512 55%, #120d0b)"></div>`;
+const FACES = { neutral: ['M70 92 a6 6 0 1 0 0.1 0', 'M130 92 a6 6 0 1 0 0.1 0', 'M82 132 L118 132'], happy: ['M60 94 Q70 84 80 94', 'M120 94 Q130 84 140 94', 'M76 124 Q100 148 124 124'],
+  o: ['M70 90 a7 7 0 1 0 0.1 0', 'M130 90 a7 7 0 1 0 0.1 0', 'M100 122 a11 13 0 1 0 0.1 0'], sad: ['M70 94 a6 6 0 1 0 0.1 0', 'M130 94 a6 6 0 1 0 0.1 0', 'M80 138 Q100 122 120 138'],
+  annoyed: ['M60 86 L82 94 M70 98 a5 5 0 1 0 0.1 0', 'M140 86 L118 94 M130 98 a5 5 0 1 0 0.1 0', 'M84 134 L116 130'], shrug: ['M64 84 Q70 78 76 84 M70 94 a6 6 0 1 0 0.1 0', 'M124 84 Q130 78 136 84 M130 94 a6 6 0 1 0 0.1 0', 'M80 132 Q90 126 100 132 Q110 138 120 132'] };
+const CLAY = (id, x, y, sc, faces) => `<div class="clay2" id="${id}" data-faces="${faces}" style="position:absolute;left:${x}px;top:${y}px;transform:scale(${sc});transform-origin:0 0">
+  <div class="cb"></div><div class="chd"><svg viewBox="0 0 200 200"><path class="fe" d="${FACES[faces.split(',')[0].split(':')[1]].join(' ')}" stroke="#26262b" stroke-width="7" fill="none" stroke-linecap="round"/></svg></div></div>`;
+
+const hw = (w, t, extra = '') => `<span style="display:inline-block" data-at="${t}" data-from="bottom" data-dist="24" ${extra}>${w}</span>`;
+
+/* 0. ЗВОНОК РАХЕ (метка) */
+S('01_call', 0.0, 11.45, {}, `<div class="shadeR"></div>
+  <div class="callc" data-at="0.05" data-from="right" data-dist="80" data-dur="0.6" data-tilt="-8" data-sfx="w_soft" data-vol="0.18">
+    <div class="av">Р</div><div class="nm">Раха</div><div class="tm" id="ctm">00:00</div><div class="wv" id="cwv">${'<i></i>'.repeat(16)}</div></div>
+  <div class="hook" style="top:540px" data-o="4.45">${hw('Анау,', 1.14, 'data-sfx="w_soft" data-vol="0.16"')} ${hw('YouTube-тың', 1.86, 'data-sfx="dig1" data-vol="0.14"')}<br>${hw('монтажы', 2.34, 'data-sfx="dig1" data-vol="0.14"')} ${hw('бар ғой,', 2.76)}<br>${hw('соны', 3.18)} <span class="pk" style="display:inline-block;font-size:80px" data-at="3.4" data-pop data-sfx="dig2" data-vol="0.25">қаншаға</span><br>${hw('жасап', 3.74, 'data-sfx="dig1" data-vol="0.14"')} <span class="pk" style="display:inline-block" data-at="3.92" data-pop data-sfx="dig3" data-vol="0.2">бересің?</span></div>
+  <div class="typing" id="typ1" style="top:600px" data-at="4.6" data-o="7.5" data-pop data-sfx="dig1" data-vol="0.18"><i></i><i></i><i></i></div>
+  <div class="bub2" style="top:600px" data-at="7.62" data-pop data-sfx="dig3" data-vol="0.25"><span style="font:500 22px/1 H;color:#6e6e73;display:block;margin-bottom:8px">Раха · 1 видео монтажы</span><span style="font:900 64px/1 G">150 000 ₸</span></div>`);
+S('03_claude12', 11.5, 17.2, {}, `<div class="shadeR"></div>
+  <div class="price" style="top:220px;color:rgba(255,255,255,.4)" data-at="11.55"><small>монтажёр</small>150 000 ₸<i class="ln" id="ln3"></i></div>
+  <div class="gc" style="top:520px" data-at="12.1" data-from="right" data-dist="90" data-sfx="w_soft" data-vol="0.18"><div class="ic">${app('claude', 92)}</div><div class="tt">Claude<small>подписка</small></div></div>
+  <div class="price pk" style="top:700px;font-size:118px;text-shadow:0 0 50px rgba(255,126,182,.45)" data-at="13.5" data-pop data-sfx="cash" data-vol="0.35">12 000 ₸<small style="display:inline;margin-left:14px;color:#fff;font-size:36px">/ ай</small></div>
+  <i data-at="12.9" data-sfx="crunch" data-vol="0.25"></i>`);
+
+/* 1. ЭТОТ РОЛИК СДЕЛАЛ CLAUDE (метка) */
+S('04_auto', 18.2, 25.95, { full: 1 }, `<div style="position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 40%, #1d1418, #070607 75%)"></div>
+  <div class="win" data-title="клоди.mp4" data-clip="media/result.mp4" data-cfrom="0.4" data-at="18.25" data-dur="0.5" data-sfx="w_mid" data-vol="0.2" style="left:240px;top:70px;width:780px;height:458px;border-radius:22px"></div>
+  <div style="position:absolute;left:260px;top:440px;padding:12px 22px;border-radius:14px;background:rgba(0,0,0,.6);font:900 40px/1 G;color:#fff;text-transform:uppercase" data-at="18.9" data-from="bottom" data-dist="20" data-sfx="dig1" data-vol="0.18">Мен <span class="pk">жасаған жоқпын</span></div>
+  <div class="tlc" style="left:1050px;top:70px;width:630px;height:458px;padding:0" data-at="18.45" data-from="right" data-dist="60" data-sfx="w_soft" data-vol="0.18">
+    <div style="position:absolute;left:28px;top:24px;font:700 30px/1 H;color:#fff;display:flex;gap:14px;align-items:center"><span style="font-size:34px">📁</span>Монтажға</div><div style="position:absolute;right:28px;top:30px;font:500 22px/1 H;color:#8e8e93">4 видео</div>
+    ${['raw_1', 'raw_2', 'raw_3', 'raw_4'].map((f, i) => `<div style="position:absolute;left:${28 + (i % 2) * 292}px;top:${84 + Math.floor(i / 2) * 182}px;width:280px;height:166px;border-radius:14px;overflow:hidden"><img src="media/ref/${f}.jpg" style="width:100%;height:100%;object-fit:cover"><div class="ok" style="position:absolute;right:10px;top:10px;width:38px;height:38px;font-size:20px" data-at="${(19.2 + i * 0.35).toFixed(2)}" data-pop data-sfx="data" data-vol="0.2">✓</div></div>`).join('')}</div>
+  <div class="tlc" id="tl4" style="left:240px;top:560px;width:1440px;height:440px" data-at="18.6" data-from="bottom" data-dist="60" data-sfx="w_soft" data-vol="0.16">
+    <div style="position:absolute;left:30px;top:24px;display:flex;gap:16px;align-items:center">${app('capcut', 44)}<span style="font:700 30px/1 H;color:#fff">CapCut</span>
+      <span style="padding:8px 18px;border-radius:24px;background:#fff;color:#111;font:700 24px/1 H;display:flex;gap:10px;align-items:center" data-at="21.55" data-pop data-sfx="dig3" data-vol="0.22"><span data-starO style="width:26px;height:26px;display:inline-block"></span>Claude-пен монтаждалды</span></div>
+    <div id="tc4" style="position:absolute;right:30px;top:26px;font:500 34px/1 H;color:#fff;font-variant-numeric:tabular-nums">00:00:00</div>
+    <div style="position:absolute;left:200px;right:30px;top:86px;height:24px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.25) 0 1px,transparent 1px 40px)"></div>
+    ${[['V2', 'Эффекттер', 120], ['V1', 'Видео', 220], ['A1', 'Дыбыс', 320]].map(([a, b, y]) => `<div style="position:absolute;left:30px;top:${y}px;width:150px;height:88px;border-radius:12px;background:rgba(255,255,255,.06);padding:14px 18px"><div style="font:900 32px/1 G;color:#fff">${a}</div><div style="font:500 18px/1.6 H;color:#8e8e93">${b}</div></div>`).join('')}
+    <div style="position:absolute;left:200px;right:30px;top:120px;height:88px;border-radius:12px;background:rgba(120,70,140,.25)"></div>
+    ${[0, 1, 2, 3, 4].map(i => `<div class="ins4" data-t="${(22.4 + i * 0.5).toFixed(2)}" style="position:absolute;left:${230 + i * 230}px;top:128px;width:200px;height:72px;border-radius:10px;overflow:hidden;border:2px solid #ff9ccb;opacity:0"><img src="media/ref/res_${i + 2}.jpg" style="width:100%;height:100%;object-fit:cover"></div>`).join('')}
+    ${[0, 1, 2, 3].map(i => `<div style="position:absolute;left:${200 + i * 302}px;top:220px;width:296px;height:88px;border-radius:10px;overflow:hidden;border:2px solid #4f7dd9;display:flex">${[1, 2].map(k => `<img src="media/ref/raw_${(i % 4) + 1}.jpg" style="width:50%;height:100%;object-fit:cover">`).join('')}</div>`).join('')}
+    <svg style="position:absolute;left:200px;top:320px" width="1210" height="88" viewBox="0 0 1210 88"><rect width="1210" height="88" rx="10" fill="rgba(60,170,120,.18)" stroke="#3cb98a" stroke-width="2"/><path id="wf4" fill="none" stroke="#7fe0b4" stroke-width="2"/></svg>
+    <div id="ph4" style="position:absolute;left:200px;top:80px;width:4px;height:340px;background:#ff5c8a;box-shadow:0 0 12px #ff5c8a"><i style="position:absolute;left:-11px;top:-6px;width:26px;height:22px;border-radius:6px 6px 13px 13px;background:#ff5c8a"></i></div></div>
+  <i data-at="18.2" data-sfx="trans" data-vol="0.3"></i>${[0, 1, 2, 3, 4].map(i => `<i data-at="${(22.4 + i * 0.5).toFixed(2)}" data-sfx="dig${1 + i % 3}" data-vol="0.18"></i>`).join('')}`);
+S('05_socials', 26.3, 34.0, {}, `<div class="shadeR"></div>
+  <div class="hd2" style="top:90px" data-at="26.4" data-from="bottom" data-dist="30"><span class="s">екі ауыз сөз:</span>Claude-пен <span class="pk">монтаж</span></div>
+  <div class="stk sm" style="top:330px" data-at="26.3" data-dur="0.01" data-tilt="-10">
+    ${gc(30.2, app('ig', 70), 'Instagram', 'тыңдадың')}${gc(31.8, app('yt', 70), 'YouTube', 'тыңдадың')}${gc(33.0, app('tt', 70), 'TikTok', 'тыңдадың')}</div>`);
+S('06_kazakh', 34.5, 41.5, {}, `<div class="shadeR"></div>
+  <div class="hd2" style="top:200px"><span class="s" data-at="34.6" data-from="bottom" data-dist="20">бірақ түсіндіретін адам</span>
+    <span data-at="36.6" data-pop data-sfx="dig2" data-vol="0.22" class="pk" style="font-size:86px">ҚАЗАҚША</span></div>
+  <div class="gc" style="top:360px" data-at="39.2" data-from="right" data-dist="90" data-sfx="w_soft" data-vol="0.18"><div class="ic" style="border:3px dashed rgba(255,255,255,.25)"><span style="font:300 56px/1 H;color:#8e8e93">?</span></div><div class="tt">Таппаған<small>боларсың</small></div></div>`);
+S('07_titles', 43.7, 51.0, {}, `<div class="shadeR"></div>
+  <div class="stk" style="top:150px" data-at="43.7" data-dur="0.01" data-tilt="-10">
+    ${gc(44.4, 'memo', 'Титрлар', 'Claude жасады')}${gc(45.15, 'chart_increasing', 'Графиктер', 'Claude жасады')}${gc(45.85, 'sparkles', 'Эффекттер', 'Claude жасады')}</div>
+  <div class="chip" style="left:1310px;top:760px" data-at="49.4" data-pop data-sfx="dig3" data-vol="0.2"><span data-starO style="width:30px;height:30px;display:inline-block"></span> Claude-тың өзі жасап береді</div>`);
+
+/* 2. КТО ИСПУГАЛСЯ (метка) */
+S('08_fear', 51.3, 64.9, {}, `<div class="shadeR"></div>
+  <div class="hd2" style="top:70px" data-at="51.4" data-from="bottom" data-dist="30"><span class="s">енді бір жағынан</span>Қорқып <span class="pk">жүрмін</span></div>
+  <div class="stk sm" style="top:270px" data-at="51.3" data-dur="0.01" data-tilt="-10">
+    ${gc(54.1, 'clapper_board', 'Монтажёрлар', 'не істейді?', 'q')}${gc(56.2, app('ae', 70), 'After Effects', 'не істейді?', 'q')}${gc(57.9, 'artist_palette', 'Моушн-дизайн', 'не істейді?', 'q')}${gc(59.8, 'mobile_phone', 'Digital · SMM', 'не істейді?', 'q')}</div>
+  <div class="hd2" style="top:860px;font-size:54px" data-at="64.3" data-pop data-sfx="dig2" data-vol="0.2"><span class="pk">үйрену керек</span></div>`);
+S('09_p1', 65.7, 68.25, { full: 1 }, `<div class="bg dark"></div>
+  <div class="sub" style="top:170px" data-at="65.75" data-from="bottom" data-dist="20">Бірінші типтегі адамдар</div>
+  <div class="huge chromeN" style="top:270px;font-size:520px" data-at="65.85" data-pop data-sfx="hit" data-vol="0.4">1</div>
+  <div class="sub" style="top:820px;color:#fff;font:900 70px/1 G" data-at="66.9" data-from="bottom" data-dist="20">ИГНОРЩИК</div>`);
+S('10_ignore', 68.3, 73.9, { full: 1 }, `<div style="position:absolute;inset:0;background:#060405"></div>
+  <div class="blob" style="left:-200px;top:-260px;width:900px;height:900px;background:radial-gradient(circle,rgba(255,79,154,.35),transparent 65%)"></div>
+  <div class="blob" id="red10" style="left:560px;top:380px;width:800px;height:800px;background:radial-gradient(circle,rgba(255,40,60,.0),transparent 65%)"></div>
+  <div class="ttl" style="top:70px"><div class="t1">${LT('«жұмысымды тартып алады» деп,', 69.5, 0.02)}</div>
+    <div class="t2"><span style="display:inline-block" data-at="71.9" data-pop data-sfx="hit" data-vol="0.26">эгосымен</span> <span style="display:inline-block;color:#fff" data-at="72.44" data-from="bottom" data-dist="20" data-sfx="w_soft" data-vol="0.16">төбеден қарайды</span></div></div>
+  <div class="clay" id="man10" style="left:760px;top:330px" data-at="68.4" data-pop data-dur="0.7" data-sfx="dig3" data-vol="0.2">
+    <div class="body"><div class="ego" id="ego10">ЭГО</div></div>
+    <div class="arm l"></div><div class="arm r"></div>
+    <div class="head" id="head10"><svg class="face" id="face10" viewBox="0 0 200 200"><path id="eL10" d="M58 92 Q72 86 86 92" stroke="#2a2a2e" stroke-width="7" fill="none" stroke-linecap="round"/><path id="eR10" d="M114 92 Q128 86 142 92" stroke="#2a2a2e" stroke-width="7" fill="none" stroke-linecap="round"/><path id="m10" d="M80 132 Q100 124 120 132" stroke="#2a2a2e" stroke-width="7" fill="none" stroke-linecap="round"/></svg>
+      <svg class="crown" id="crown10" viewBox="0 0 160 100"><defs><linearGradient id="cg10" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".5" stop-color="#f5b82e"/><stop offset="1" stop-color="#b9781a"/></linearGradient></defs>
+        <path d="M10 88 L18 22 L52 58 L80 8 L108 58 L142 22 L150 88 Z" fill="url(#cg10)" stroke="#8a5a10" stroke-width="3" stroke-linejoin="round"/><circle cx="80" cy="66" r="9" fill="#ff4f6e"/><circle cx="40" cy="72" r="6" fill="#4fc3ff"/><circle cx="120" cy="72" r="6" fill="#4fc3ff"/>
+        <path id="gl10" d="M60 20 L64 30 L74 34 L64 38 L60 48 L56 38 L46 34 L56 30 Z" fill="#fff" opacity="0"/></svg></div></div>
+  <div class="dog" id="dog10"><div class="tail" id="tail10"></div><div class="lg" style="left:22px"></div><div class="lg" style="left:44px"></div><div class="lg" style="left:72px"></div><div class="lg" style="left:94px"></div>
+    <div class="dstar" id="ds10"><span data-starO style="width:120px;height:120px;display:block"></span><i class="de" style="left:42px"></i><i class="de" style="left:68px"></i></div></div>
+  <div class="qb" id="qb10" style="opacity:0">?</div>
+  ${[70.0, 70.25, 70.5, 70.75, 71.0].map(t => `<i data-at="${t}" data-sfx="tick" data-vol="0.18"></i>`).join('')}<i data-at="72.55" data-sfx="shimmer" data-vol="0.12"></i><i data-at="73.0" data-sfx="dig1" data-vol="0.14"></i>`);
+S('11_p2', 73.95, 76.8, { full: 1 }, `<div class="bg dark"></div>
+  <div class="sub" style="top:170px" data-at="74.0" data-from="bottom" data-dist="20">Екінші адамдар</div>
+  <div class="huge chromeN" style="top:270px;font-size:520px" data-at="74.1" data-pop data-sfx="hit" data-vol="0.4">2</div>
+  <div class="sub pk" style="top:820px;font:900 70px/1 G;color:var(--pink)" data-at="75.3" data-from="bottom" data-dist="20">БІРДЕН ҚОЛДАНАДЫ</div>`);
+S('12_growth', 76.85, 86.7, { full: 1 }, `<div class="v-bg"></div>
+  <div style="position:absolute;left:150px;top:80px;font:500 36px/1.2 GI;color:#c7c7cc" data-at="77.0" data-from="bottom" data-dist="20">Claude-пен</div>
+  <div style="position:absolute;left:150px;top:126px;font:900 84px/1 G;color:#fff" data-at="77.2" data-from="bottom" data-dist="20">7 КҮНДЕ <span class="pk">ӨСУ</span></div>
+  <svg style="position:absolute;inset:0" viewBox="0 0 1920 1080"><defs><linearGradient id="g12" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7eb6" stop-opacity=".4"/><stop offset="1" stop-color="#ff7eb6" stop-opacity="0"/></linearGradient></defs>
+    ${[0, 1, 2, 3, 4].map(k => `<line x1="160" x2="1800" y1="${300 + k * 150}" y2="${300 + k * 150}" stroke="rgba(255,255,255,.06)" stroke-width="2"/>`).join('')}
+    <path id="a12" fill="url(#g12)"/><path id="l12" fill="none" stroke="#ff7eb6" stroke-width="7" stroke-linecap="round" style="filter:drop-shadow(0 0 14px #ff7eb6)"/><circle id="d12" r="14" fill="#fff" style="filter:drop-shadow(0 0 16px #ff7eb6)"/></svg>
+  <div class="days">${[1, 2, 3, 4, 5, 6, 7].map(d => `<span>${d}-күн</span>`).join('')}</div>
+  <div class="tagc" style="left:520px;top:720px" data-at="78.4" data-pop data-sfx="dig2" data-vol="0.22">🚀 Навык ↑</div>
+  <div class="tagc" style="left:880px;top:560px" data-at="81.3" data-pop data-sfx="cash" data-vol="0.25">💰 Ақша ↑</div>
+  <div class="tagc" style="left:1180px;top:420px" data-at="82.85" data-pop data-sfx="dig2" data-vol="0.22">📈 Жобалар ↑</div>
+  <div class="tagc" style="left:1450px;top:250px" data-at="84.5" data-pop data-sfx="dig3" data-vol="0.22">✨ Жеңілдейді</div>
+  <i data-at="76.9" data-sfx="riser_s" data-vol="0.15"></i>`);
+S('13_wow', 86.75, 95.1, {}, `<div class="shadeR"></div>
+  <div class="hook" style="top:400px" data-o="90.3">${hw('бірақ', 86.8, 'data-sfx="w_soft" data-vol="0.16"')}<br><span class="pk" style="display:inline-block;font-size:80px" data-at="87.55" data-pop data-sfx="hit" data-vol="0.22">ВАУ</span><br>${hw('дейтін', 87.9, 'data-sfx="dig1" data-vol="0.14"')} ${hw('ол емес', 88.18, 'data-sfx="dig1" data-vol="0.14"')}</div>
+  <div class="hook" style="top:360px">${hw('нағыз вау —', 90.45, 'data-sfx="w_soft" data-vol="0.16"')}<br><span class="pk" style="display:inline-block;font-size:80px" data-at="90.85" data-pop data-sfx="dig3" data-vol="0.22">соңында</span><br>${hw('соңына дейін', 91.3, 'data-sfx="dig1" data-vol="0.14"')}<br>${hw('қараңыз —', 91.84, 'data-sfx="dig1" data-vol="0.14"')}<br><span class="pk" style="display:inline-block" data-at="92.8" data-pop data-sfx="dig2" data-vol="0.2">аузыңыз ашылады</span></div>`);
+/* 3. ИСХОДНИК → РЕЗУЛЬТАТ (метки) */
+S('14_raw', 95.15, 104.6, { full: 1 }, `<div class="bg dark"></div>
+  <div class="chap" data-at="95.3" data-pop data-sfx="dig2" data-vol="0.2"><b>1</b>Исходник</div>
+  <div class="win" data-title="C3809.MP4 — 1:39" data-clip="media/raw.mp4" data-cfrom="2" data-at="95.25" data-dur="0.5" style="left:510px;top:120px;width:900px;height:545px"></div>
+  <div class="cutbar" id="cb14" data-at="95.6" data-from="bottom" data-dist="40"></div>
+  <div class="mk" style="left:640px;top:808px;background:#ff453a;color:#fff" data-at="97.5" data-pop data-sfx="dig1" data-vol="0.2">қате</div>
+  <div class="mk" style="left:1120px;top:808px;background:#ff9f0a;color:#111" data-at="100.0" data-pop data-sfx="dig1" data-vol="0.2">дубль</div>
+  <div class="mk" style="left:1440px;top:808px;background:#3a3a3c;color:#fff" data-at="100.6" data-pop>пауза</div>
+  <div class="chip" style="left:760px;top:960px" data-at="102.6" data-pop data-sfx="dig3" data-vol="0.2"><span data-starO style="width:30px;height:30px;display:inline-block"></span> Claude өзі қияды ✂</div>
+  <i data-at="95.15" data-sfx="trans" data-vol="0.28"></i><i data-at="102.0" data-sfx="crunch" data-vol="0.3"></i><i data-at="102.25" data-sfx="crunch" data-vol="0.25"></i><i data-at="102.5" data-sfx="crunch" data-vol="0.25"></i>`);
+KW('15_skill', 104.75, 109.45, 'right', 330, [['i', 'қай жерін қию керек —', 104.8], ['b pk', 'БІЛЕДІ', 105.4]]);
+S('16_result', 109.5, 116.35, { full: 1 }, `<div style="position:absolute;inset:0;background:#060506"></div>
+  <div class="win" data-title="клоди.mp4 — 0:57" data-clip="media/result.mp4" data-cfrom="3" data-at="109.55" data-o="111.75" data-dur="0.5" data-sfx="w_mid" data-vol="0.2" style="left:260px;top:120px;width:1400px;height:788px"></div>
+  ${Array.from({ length: 12 }, (_, i) => { const c = i % 4, r = Math.floor(i / 4), t = (111.95 + i * 0.2).toFixed(2);
+    return `<div class="fcard" style="left:${42 + c * 465}px;top:${60 + r * 335}px" data-at="${t}" data-pop data-dur="0.5" data-sfx="dig${1 + i % 3}" data-vol="0.13"><img src="media/ref/res_${1 + i % 8}.jpg"><div class="fn"><span class="fi"></span>клоди_${String(i + 1).padStart(2, '0')}.mp4</div></div>`; }).join('')}
+  <i data-at="109.5" data-sfx="trans2" data-vol="0.28"></i>`);
+S('17_minute', 116.4, 124.85, {}, `<div class="shadeR"></div>
+  <div class="hd2" style="top:120px" data-at="116.5" data-from="bottom" data-dist="20"><span class="s">до / после</span>Уақыт</div>
+  <div class="bars2" style="top:330px">
+    <div class="r" style="background:#2a2a2e;width:560px" data-at="118.6" data-from="left" data-dist="60" data-sfx="w_soft" data-vol="0.18">1:39<span style="font:500 26px/1 H;color:#8e8e93;margin-left:18px">исходник</span></div>
+    <div class="r" style="background:linear-gradient(90deg,#c94f8a,#ff7eb6);width:323px;box-shadow:0 0 40px rgba(255,126,182,.35)" data-at="120.6" data-from="left" data-dist="60" data-sfx="dig3" data-vol="0.22">0:57</div></div>
+  <div class="hd2" style="top:620px;font-size:46px" data-at="123.2" data-pop data-sfx="dig2" data-vol="0.2">−42 сек <span class="pk">артығы</span></div>`);
+
+/* 4. ОБУЧЕНИЕ — ПРОКСИМА */
+S('18_first', 127.9, 132.7, {}, `<div class="shadeR"></div>
+  <div class="kw right" style="top:250px"><div class="i">${LT('Claude бойынша обучение', 128.0, 0.02)}</div>
+    <div class="b" style="font-size:66px"><span style="display:inline-block" data-at="130.2" data-from="bottom" data-dist="22" data-sfx="w_soft" data-vol="0.18">Қазақстанда</span></div>
+    <div class="b pk" style="font-size:96px"><span style="display:inline-block" data-at="130.7" data-pop data-sfx="dig2" data-vol="0.22">әлі ешкім</span></div>
+    <div class="b" style="font-size:58px"><span style="display:inline-block" data-at="131.2" data-from="bottom" data-dist="22">жасап жатқан жоқ</span></div></div>`);
+S('19_proxima', 132.75, 153.7, {}, `<div class="shadeR" style="background:linear-gradient(90deg, transparent 45%, rgba(0,0,0,.35) 62%, rgba(0,0,0,.6))"></div>
+  <div class="chk" data-at="132.8" data-from="right" data-dist="80" data-dur="0.7" data-sfx="w_mid" data-vol="0.2">
+    <div class="ftag">📄 proxima_обучение.md</div>
+    <div class="ti" data-at="140.55" data-pop data-sfx="hit" data-vol="0.26">Проксима<br>обучениесі</div>
+    <div class="st">Claude-пен монтаж — Қазақстанда</div>
+    ${[[133.55, '🧠', 'Claude-ты үйрену'], [135.1, '🎬', 'Монтажға алып келу'], [138.3, '📈', 'Жаңа уровень'], [144.8, '💻', 'Скрин-сабақтар'], [146.75, '🔑', 'Қалай кіру, қалай алу'], [148.4, '💎', 'Скиллдарды енгізу'], [150.35, '📸', 'Бонус: Instagram']]
+      .map(([t, ic, n]) => `<div class="r" data-at="${(t - 0.15).toFixed(2)}" data-from="left" data-dist="20" data-dur="0.4"><span class="ic">${ic}</span><span class="n">${n}</span><span class="ck" data-at="${t}" data-pop data-sfx="data" data-vol="0.24">✓</span></div>`).join('')}</div>
+  <div class="chk2" data-at="141.2" data-from="bottom" data-dist="40" data-sfx="w_soft" data-vol="0.18">
+    <div class="q">Проксиманы аш</div><div class="a" data-at="141.8" data-pop data-sfx="dig3" data-vol="0.22"><span data-starO style="width:28px;height:28px;display:inline-block"></span> Дайын — бәрі ішінде ✓</div></div><div class="dlbtn" data-at="142.4" data-pop data-sfx="dig2" data-vol="0.2"><b>↓</b>сілтеме — описанияда</div>
+  <i data-at="138.9" data-sfx="riser_s" data-vol="0.14"></i>`);
+S('22_3days', 158.45, 161.7, { full: 1 }, `<img id="park22" src="media/ref/park.jpg" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;transform-origin:54% 55%">
+  <div id="glow22" style="position:absolute;left:830px;top:400px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(255,250,220,.95),rgba(255,230,150,.45) 30%,transparent 70%)"></div>
+  <div id="nite22" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,48,.75),rgba(5,8,30,.55));opacity:0"></div>
+  <canvas class="stars" id="st22" width="1920" height="1080"></canvas>
+  <div id="sun22" style="display:none;position:absolute;left:1440px;top:110px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#ffffff,#e8e8f0 60%,#b9bccc);opacity:0"></div>
+  <div id="cnt22" style="position:absolute;left:0;right:0;top:300px;text-align:center;font:900 420px/1 G;color:#fff;letter-spacing:-.04em;text-shadow:0 20px 60px rgba(0,0,0,.45)"></div>
+  <div id="lbl22" style="position:absolute;left:0;right:0;top:720px;text-align:center;font:900 120px/1 G;text-transform:uppercase;text-shadow:0 10px 40px rgba(0,0,0,.5)"></div>
+  ${[158.5, 158.68, 158.86, 159.35, 159.53, 159.71].map(t => `<i data-at="${t}" data-sfx="tick" data-vol="0.36"></i>`).join('')}
+  <i data-at="158.98" data-sfx="hit" data-vol="0.3"></i><i data-at="159.25" data-sfx="w_deep" data-vol="0.22"></i><i data-at="159.9" data-sfx="hit" data-vol="0.3"></i><i data-at="159.95" data-sfx="shimmer" data-vol="0.1"></i>`);
+S('23_gram', 163.2, 170.65, { full: 1 }, `${CPBG('pink')}
+  <div class="ttl" style="top:50px"><div class="t1">${LT('ең бастысы —', 164.6, 0.02)}</div><div class="t2"><span style="display:inline-block" data-at="163.3" data-pop data-sfx="hit" data-vol="0.24">грамотно</span></div></div>
+  <div class="win" data-title="нейросетщик монтажы" data-clip="media/bad.mp4" data-cfrom="0" data-at="165.4" data-dur="0.5" data-sfx="w_mid" data-vol="0.2" style="left:110px;top:300px;width:820px;height:500px"></div>
+  <div class="win" data-title="клоди — менің монтажым" data-clip="media/result.mp4" data-cfrom="2" data-at="167.75" data-dur="0.5" data-sfx="w_mid" data-vol="0.2" style="left:990px;top:300px;width:820px;height:500px"></div>
+  <div class="stamp bad" style="left:330px;top:830px" data-at="166.2" data-pop data-sfx="crunch" data-vol="0.3">✕ нейросетщик</div>
+  <div class="stamp good" style="left:1250px;top:830px" data-at="168.1" data-pop data-sfx="dig3" data-vol="0.24">✓ грамотно</div>`);
+S('24_more', 170.7, 178.6, { full: 1 }, `${CPBG('pink')}
+  <div class="ttl" style="top:60px"><div class="t1">${LT('не только', 170.75, 0.03)}</div><div class="t2"><span style="display:inline-block" data-at="171.15" data-pop>монтаж</span></div></div>
+  <div class="gcard" style="left:560px;top:330px;width:800px" data-at="171.6" data-from="bottom" data-dist="50">
+    <div class="gh">CLAUDE ЖАСАЙДЫ</div>
+    ${[[172.1, '💻', 'Сайт'], [173.8, '⚙️', 'Платформалар'], [175.6, '🤝', 'Клиенттеріңізбен жұмыс']].map(([t, ic, n], i) => `<div class="grow" data-at="${(t - 0.2).toFixed(2)}" data-from="left" data-dist="30"><span class="gi">${ic}</span><span class="gn">${n}</span><span class="sw2" data-on="${t}"><i></i></span></div>`).join('')}</div>
+  ${CLAY('cl24', 1430, 640, 0.55, '170.7:neutral,172.1:o,175.7:happy')}
+  ${[172.1, 173.8, 175.6].map(t => `<i data-at="${t}" data-sfx="tick" data-vol="0.32"></i>`).join('')}`);
+S('25_lose', 179.3, 186.3, { full: 1 }, `${CPBG('pink')}
+  <div class="ttl" style="top:60px" data-o="184.9"><div class="t1">${LT('где вы недозарабатываете —', 179.4, 0.015)}</div><div class="t2"><span style="display:inline-block;color:#fff" data-at="181.6" data-pop>обучение →</span> <span style="display:inline-block" data-at="183.0" data-pop data-sfx="cash" data-vol="0.28">заработок</span></div></div>
+  <div class="ttl" style="top:60px"><div class="t2"><span style="display:inline-block;color:#fff" data-at="185.0" data-pop data-sfx="hit" data-vol="0.22">что вы теряете?</span></div></div>
+  <div class="gcard" style="left:560px;top:330px;width:800px;height:430px" data-at="181.7" data-from="bottom" data-dist="50">
+    <div class="gh">ТАБЫС · ОБУЧЕНИЕДЕН КЕЙІН</div><div class="big"><span id="cnt25">0</span> ₸</div>
+    <svg viewBox="0 0 740 200" style="position:absolute;left:30px;bottom:24px;width:740px;height:200px"><path id="gr25" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" style="filter:drop-shadow(0 0 8px rgba(255,255,255,.6))"/><circle id="gd25" r="9" fill="#fff"/></svg></div>
+  <div class="bag" style="left:1380px;top:300px" data-at="183.3" data-pop>💰</div><div class="bag" style="left:460px;top:640px;font-size:70px" data-at="183.7" data-pop>💰</div>
+  ${CLAY('cl25', 1420, 650, 0.5, '179.3:neutral,183.0:happy,185.0:shrug')}`);
+/* 5. ЛЮБАЯ ПРОГРАММА, ЭКРАН (метки) */
+S('26_apps', 188.5, 196.9, {}, `<div class="shadeR"></div>
+  <div class="hd2" style="top:120px" data-at="188.6" data-from="bottom" data-dist="20"><span class="s">барлығы жасалады</span>Кез келген <span class="pk">программа</span></div>
+  <div style="position:absolute;left:1310px;top:420px;display:flex;gap:34px">
+    <div data-at="189.15" data-pop data-sfx="dig1" data-vol="0.2">${app('capcut', 150)}</div><div data-at="191.85" data-pop data-sfx="dig1" data-vol="0.2">${app('pr', 150)}</div><div data-at="193.15" data-pop data-sfx="dig1" data-vol="0.2">${app('dv', 150)}</div></div>
+  <div style="position:absolute;left:1310px;top:610px;display:flex;gap:34px;font:500 24px/1 H;color:#c7c7cc">
+    <div style="width:150px;text-align:center" data-at="189.3">CapCut</div><div style="width:150px;text-align:center" data-at="192.0">Premiere Pro</div><div style="width:150px;text-align:center" data-at="193.3">DaVinci</div></div>`);
+S('27_screen', 197.0, 204.7, { full: 1 }, `<div class="bg warm"></div>
+  <div class="word2" style="top:70px;font-size:64px;text-transform:none;font-family:H;font-weight:700" data-at="197.6" data-from="bottom" data-dist="20">Экранды <span class="pk">оқитын</span> скилл</div>
+  <div class="tlc tl2" id="tl26" style="left:360px;top:170px;width:1200px;height:270px" data-at="197.1" data-from="top" data-dist="40">
+    <div class="row" style="top:40px" id="r26t"></div><div class="row" style="top:100px" id="r26v"></div><div class="row" style="top:160px" id="r26a"></div><div class="row" style="top:214px;height:30px" id="r26m"></div><i class="ph" id="ph26" style="top:24px"></i></div>
+  <svg style="position:absolute;inset:0" viewBox="0 0 1920 1080"><path id="wire26" d="M960 440 L960 640 Q960 700 1010 730" fill="none" stroke="#ff7eb6" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 10px #ff7eb6)"/><circle id="sp26" r="9" fill="#fff" style="filter:drop-shadow(0 0 14px #ff7eb6)"/></svg>
+  <div style="position:absolute;left:470px;top:760px;width:980px;height:200px;border-radius:44px;background:rgba(40,38,44,.75);border:1px solid rgba(255,255,255,.1);box-shadow:0 40px 80px rgba(0,0,0,.5);display:flex;gap:30px;align-items:center;justify-content:center" data-at="197.3" data-from="bottom" data-dist="60" data-sfx="w_mid" data-vol="0.18">
+    <div style="width:140px;height:140px;border-radius:34px;background:rgba(255,255,255,.05)"></div><div style="width:140px;height:140px;border-radius:34px;background:rgba(255,255,255,.05)"></div>
+    <div data-at="198.0" data-pop>${app('capcut', 140)}</div><div data-at="198.3" data-pop>${app('claude', 140)}</div>
+    <div style="width:140px;height:140px;border-radius:34px;background:rgba(255,255,255,.05)"></div><div style="width:140px;height:140px;border-radius:34px;background:rgba(255,255,255,.05)"></div></div>
+  <i data-at="198.4" data-sfx="radar" data-vol="0.25"></i><i data-at="197.0" data-sfx="trans" data-vol="0.25"></i>`);
+S('27b_notonly', 204.75, 208.6, { full: 1 }, `${PINBG}
+  <div class="pint" style="left:180px;top:420px"><span data-at="204.8" data-from="bottom" data-dist="20" style="display:inline-block">Не только</span> <em data-at="205.0" data-from="bottom" data-dist="20" style="display:inline-block">CapCut.</em></div>
+  <div class="pcard" style="left:1080px;top:250px;width:520px" data-at="205.2" data-from="bottom" data-dist="40">
+    ${[['capcut', 'CapCut'], ['pr', 'Premiere Pro'], ['dv', 'DaVinci Resolve'], ['ae', 'After Effects']].map(([k, n], i) => `<div class="prow">${app(k, 40)}<span>${n}</span><span class="sw2 sm" data-on="${(205.6 + i * 0.45).toFixed(2)}"><i></i></span></div>`).join('')}
+    <div class="padd">＋ кез келген программа</div></div>
+  ${[0, 1, 2, 3].map(i => `<i data-at="${(205.6 + i * 0.45).toFixed(2)}" data-sfx="tick" data-vol="0.3"></i>`).join('')}`);
+S('28_found', 212.6, 217.8, { full: 1 }, `${PINBG}
+  <div class="pint" style="left:160px;top:360px;font-size:72px;line-height:1.15"><span data-at="212.7" data-from="bottom" data-dist="20" style="display:inline-block">Claude проектіні</span><br><em data-at="215.36" data-from="bottom" data-dist="20" style="display:inline-block">тауып,</em> <span data-at="216.0" data-from="bottom" data-dist="20" style="display:inline-block">ішінде</span><br><em data-at="216.34" data-from="bottom" data-dist="20" style="display:inline-block">жөндеп береді.</em></div>
+  <div class="pcard" style="left:1080px;top:300px;width:620px" data-at="212.8" data-from="right" data-dist="40">
+    <div class="ptop">📁 ютуб · CapCut проект</div>
+    ${[[214.0, 'Проектті тапты'], [214.95, 'Таймлайнды оқыды'], [216.1, 'Жөндеп жатыр…'], [216.7, 'Дайын']].map(([t, n]) => `<div class="prow" data-at="${(t - 0.15).toFixed(2)}" data-from="bottom" data-dist="14"><span class="pck" data-at="${t}" data-pop data-sfx="data" data-vol="0.24">✓</span><span>${n}</span></div>`).join('')}
+    <div class="pbar"><i id="pb28"></i></div></div>`);
+S('29_does', 218.75, 230.45, { full: 1 }, `${CPBG('orange')}
+  <div class="ttl" style="top:60px"><div class="t1">${LT('CapCut ішінде', 218.8, 0.02)}</div><div class="t2"><span style="display:inline-block" data-at="219.4" data-pop>Claude өзі</span></div></div>
+  <div class="gcard" style="left:560px;top:290px;width:800px" data-at="219.2" data-from="bottom" data-dist="50">
+    <div class="gh">CLAUDE ЖАСАП ЖАТЫР</div>
+    ${[[221.6, 'Қияды'], [223.15, 'Бояйды'], [224.45, 'Анимация'], [225.75, 'Текст'], [226.6, 'Музыка'], [227.3, 'Звук эффект'], [229.2, 'Рендер']].map(([t, n]) => `<div class="pbrow"><i class="pf" data-t="${t}"></i><span>${n}</span><b class="pm" data-t="${t}">✓</b></div>`).join('')}</div>
+  <div class="pip" data-clip="media/cut.mp4" data-at="219.4" data-shrink="0.65" data-round="36" data-dur="0.3" data-sfx="w_soft" data-vol="0.16" style="left:1400px;top:770px"></div>
+  ${[221.6, 223.15, 224.45, 225.75, 226.6, 227.3, 229.2].map(t => `<i data-at="${t}" data-sfx="data" data-vol="0.24"></i>`).join('')}`);
+S('30_prompt', 230.5, 236.15, { full: 1 }, `<div class="bg warm"></div>
+  <div class="hello" data-at="230.6" data-from="bottom" data-dist="30"><span class="st" data-starO></span> Сәлем, Нұрсерік</div>
+  <div class="ib2" data-at="230.75" data-from="bottom" data-dist="40" data-sfx="w_soft" data-vol="0.18">
+    <div class="tx" id="tx29"></div><div class="pl">+</div><div class="md">Opus 5.5<b>Extra</b></div><div class="go" id="go29">↑</div></div>
+  <div class="sub" style="top:780px" data-at="232.4" data-from="bottom" data-dist="20">дұрыс <span class="pk">скилл</span> + дұрыс <span class="pk">промпт</span></div>`);
+S('31_edit', 238.4, 253.3, { full: 1, cutout: 'hard' }, `${CPBG('pink')}
+  <div class="ttl" style="top:70px" data-o="249.4"><div class="t2"><span style="display:inline-block" data-at="238.6" data-pop data-sfx="hit" data-vol="0.2">правка кезінде</span></div></div>
+  <div class="ttl" style="top:60px"><div class="t1">${LT('қатып қалған', 249.6, 0.03)}</div><div class="t2"><span style="display:inline-block" data-at="250.2" data-pop data-sfx="hit" data-vol="0.22">шаблон емес</span></div></div>
+  <div class="gcard" style="left:560px;top:320px;width:800px" data-at="240.2" data-from="bottom" data-dist="50">
+    <div class="gh">ТАЙМЛАЙН</div>
+    ${[[243.75, 'Керек емес бөлік'], [245.6, 'Титрлар'], [247.2, 'Музыка звуктары']].map(([t, n]) => `<div class="grow"><span class="gn" style="position:relative">${n}<i class="strike" data-t="${t}"></i></span><span class="del" data-at="${t}" data-pop>удалить</span></div>`).join('')}</div>
+  <div class="pip" data-clip="media/cut.mp4" data-at="239.05" data-shrink="0.65" data-round="36" data-dur="0.3" data-sfx="w_soft" data-vol="0.16" style="left:40px;top:770px"></div>
+  ${[243.75, 245.6, 247.2].map(t => `<i data-at="${t}" data-sfx="crunch" data-vol="0.32"></i>`).join('')}`);
+S('32_hour', 253.3, 266.1, { full: 1, cut: 'hard' }, `${CPBG('pink')}
+  <div class="ttl" style="top:50px"><div class="t2"><span style="display:inline-block;color:#fff" data-at="258.2" data-pop data-sfx="hit" data-vol="0.24">Claude</span> <span style="display:inline-block" data-at="258.5" data-pop>олай айтпайды</span></div></div>
+  <div class="cphone" style="left:600px;top:250px" data-at="253.35" data-from="bottom" data-dist="60" data-sfx="w_soft" data-vol="0.16">
+    <div class="ph-h">Монтажёр <small>онлайн</small></div>
+    <div class="pb2 l" data-at="253.6" data-pop data-sfx="dig2" data-vol="0.2">Бір сағат жасап бердім, енді правка ма?</div>
+    <div class="pb2 l" data-at="259.1" data-pop data-sfx="dig2" data-vol="0.2">Тағы бір сағат кетеді…</div>
+    <div class="ph-h" style="margin-top:20px;border-top:1px solid rgba(255,255,255,.1);padding-top:16px" data-at="261.0"><span data-starO style="width:22px;height:22px;display:inline-block"></span> Claude <small>онлайн</small></div>
+    <div class="pb2 r" data-at="261.6" data-pop data-sfx="dig1" data-vol="0.2">Осыны ауыстырып бер</div>
+    <div class="pb2 c" data-at="264.9" data-pop data-sfx="dig3" data-vol="0.24">Дайын! Ауыстырдым ✓</div></div>
+  <div class="gcard" style="left:1120px;top:300px;width:330px;height:190px;padding:22px" data-at="261.0" data-from="right" data-dist="40"><div class="gh">УАҚЫТ</div><div class="big" style="font-size:80px"><span id="tm32">60</span> <small style="font-size:30px">мин</small></div></div>
+  <div class="tgl" style="left:1210px;top:540px" data-at="264.6" data-pop><i id="tg32"></i></div>
+  <div class="pip" data-clip="media/cut.mp4" data-at="253.3" data-dur="0.01" data-round="36" data-sfx="none" style="left:40px;top:770px"></div>`);
+S('33_school', 267.42, 281.52, {}, `<div class="shadeR"></div>
+  <div class="hd2" style="top:120px"><span class="s" data-at="267.5" data-from="bottom" data-dist="20">Claude — как</span><span data-at="269.2" data-pop data-sfx="dig2" data-vol="0.22" class="pk" style="font-size:58px">первоклассник</span></div>
+  <div class="track2" id="tr32" style="top:520px" data-at="270.4"><div class="f" id="f32"></div>
+    ${[['1-сынып', 0], ['11-сынып', 33], ['Универ', 66], ['Маман', 100]].map(([n, x], i) => `<i class="p" data-k="${i}" style="left:${x}%"></i><div class="lb" style="left:${x}%">${n}</div>`).join('')}</div>
+  <div class="hd2" style="top:700px;font-size:52px" data-at="278.8" data-pop data-sfx="dig3" data-vol="0.22">скиллмен — <span class="pk">бірден</span></div>
+  ${[270.5, 272.7, 274.9, 277.0].map(t => `<i data-at="${t}" data-sfx="tick" data-vol="0.28"></i>`).join('')}`);
+S('34_chain', 281.55, 292.75, { full: 1 }, `<div class="bg warm"></div>
+  <div class="chain" id="ch33" style="top:260px">
+    ${[[283.6, '01', 'Монтаж', '🎬'], [285.1, '02', 'Автоворонка', '📈'], [287.8, '03', 'Сайт + оплата', '💻']].map(([t, n, nm, ic]) => `<div class="sc" data-at="${(t - .9).toFixed(2)}" data-from="bottom" data-dist="40" data-sfx="w_soft" data-vol="0.16"><div class="lb"><b>${n}</b>Claude</div><div class="bx q" data-q="${t}">?</div><div class="bx" data-r="${t}" style="position:absolute;top:132px;left:50%;margin:0 0 0 -95px;background:rgba(255,126,182,.12);opacity:0;font-size:96px">${ic}</div><div class="nm" style="font-size:32px;text-align:center;padding:0 14px" data-at="${t}" data-from="bottom" data-dist="20">${nm}</div></div><div class="arw" data-at="${(t - .9).toFixed(2)}"></div>`).join('')}
+    <div class="sc" data-at="289.3" data-pop data-sfx="hit" data-vol="0.28" style="border-color:rgba(255,126,182,.5);box-shadow:0 0 60px rgba(255,126,182,.25),0 50px 90px rgba(0,0,0,.6)"><div class="lb" style="color:var(--pink)">Сіз</div><div class="bx" style="background:rgba(255,126,182,.15);font-size:110px">👨‍💼</div><div class="nm pk" style="color:var(--pink);font-size:32px">басқарасыз</div></div></div>
+  ${[283.6, 285.1, 287.8].map((t, i) => `<i data-at="${t}" data-sfx="dig${1 + i}" data-vol="0.25"></i>`).join('')}<i data-at="281.55" data-sfx="trans2" data-vol="0.25"></i>`);
+S('35_leader', 296.4, 302.6, { full: 1 }, `${CPBG('pink')}
+  <div class="ttl" style="top:200px"><div class="t1">${LT('сіз — жол сілтеп', 296.6, 0.02)}</div><div class="t2"><span style="display:inline-block" data-at="298.15" data-pop data-sfx="hit" data-vol="0.24">лидер</span> <span style="display:inline-block;color:#fff" data-at="299.45" data-pop>бизнесмен</span></div></div>
+  ${CLAY('cl35', 790, 430, 0.7, '296.4:neutral,298.2:happy')}`);
+const YTP = k => `  <div id="yt${k}" style="position:absolute;left:0;top:0;width:1920px;height:1700px;transform-origin:0 0;background:#0f0f0f;font-family:H;color:#f1f1f1">
+    <div style="position:absolute;left:0;top:0;right:0;height:64px;display:flex;align-items:center;padding:0 28px;gap:26px">
+      <div style="font:400 30px/1 H;color:#fff">☰</div>
+      <div style="display:flex;align-items:center;gap:6px"><svg viewBox="0 0 40 28" style="width:42px;height:30px"><rect width="40" height="28" rx="8" fill="#ff0033"/><path d="M16 8 L27 14 L16 20 Z" fill="#fff"/></svg><span style="font:700 26px/1 H;letter-spacing:-.04em">YouTube</span><sup style="font-size:12px;color:#aaa">KZ</sup></div>
+      <div style="margin-left:300px;width:640px;height:44px;border-radius:22px;border:1px solid #303030;background:#121212;font:400 20px/44px H;color:#888;padding-left:22px">Іздеу</div>
+      <div style="margin-left:auto;display:flex;gap:16px;align-items:center"><div style="padding:10px 18px;border-radius:22px;background:#272727;font:500 18px/1 H">＋ Жасау</div><img src="media/ref/av.png" style="width:40px;height:40px;border-radius:50%"></div></div>
+    <div style="position:absolute;left:24px;top:84px;width:1260px;height:709px;border-radius:16px;overflow:hidden;background:#000"><img src="media/ref/thumb.jpg" style="width:100%;height:100%;object-fit:cover">
+      <div style="position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,rgba(0,0,0,.75))"></div>
+      <div style="position:absolute;left:20px;right:20px;bottom:54px;height:5px;background:rgba(255,255,255,.3);border-radius:3px"><div style="width:96%;height:100%;background:#ff0033;border-radius:3px"></div></div>
+      <div style="position:absolute;left:24px;bottom:16px;font:500 20px/1 H;color:#fff">▶&nbsp;&nbsp;&nbsp;🔊&nbsp;&nbsp;&nbsp;7:55 / 8:13</div></div>
+    <div style="position:absolute;left:24px;top:812px;width:1260px;font:700 36px/1.2 H;color:#fff">Claude менің барлық монтажымды жасайды</div>
+    <div style="position:absolute;left:24px;top:876px;width:1260px;height:60px;display:flex;align-items:center;gap:16px">
+      <img src="media/ref/av.png" style="width:56px;height:56px;border-radius:50%"><div><div style="font:700 22px/1.2 H;color:#fff">Нұрсерік Көптілеу</div><div style="font:400 17px/1.3 H;color:#aaa">5,67 мың жазылушы</div></div>
+      <div id="sub${k}" style="margin-left:22px;height:44px;padding:0 22px;border-radius:22px;background:#f1f1f1;color:#0f0f0f;font:700 19px/44px H">Жазылу</div>
+      <div style="margin-left:auto;display:flex;gap:10px"><div style="padding:0 20px;height:44px;border-radius:22px;background:#272727;font:500 19px/44px H">👍 Ұнайды &nbsp;|&nbsp; 👎</div><div style="padding:0 20px;height:44px;border-radius:22px;background:#272727;font:500 19px/44px H">↗ Бөлісу</div></div></div>
+    <div style="position:absolute;left:24px;top:960px;width:1260px;height:640px;border-radius:14px;background:#272727;padding:18px 22px;font:400 21px/1.55 H;color:#f1f1f1">
+      <div style="font-weight:700">Жаңа видео · 12 қар. 2026</div>
+      <div style="margin:6px 0 10px">🔥 <span id="hl${k}" style="background:rgba(255,126,182,.22);border-radius:8px;padding:2px 8px">Проксима — Claude-пен монтаж обучениесі</span> 👉 <a style="color:#3ea6ff">сілтеме</a></div>
+      <div>Бұл видеоның өзін де Claude монтаждады — титрлер, графиктер, эффекттер, музыка.</div>
+      <div style="margin-top:10px">${[['00:00', 'Раха, монтаж қанша?'], ['00:18', 'Бұл роликті Claude жасады'], ['01:35', 'Исходник → дайын ролик'], ['02:05', 'Проксима обучениесі'], ['03:08', 'Кез келген программа'], ['05:31', 'Ақша'], ['06:48', 'Claude — көк мұхит'], ['07:34', 'Бұл видеоны да Claude монтаждады']].map(([a, b]) => `<div><a style="color:#3ea6ff">${a}</a> ${b}</div>`).join('')}</div></div>
+    <div style="position:absolute;left:1316px;top:84px;width:580px">${Array.from({ length: 9 }, () => `<div style="display:flex;gap:12px;margin-bottom:16px"><div style="width:250px;height:140px;border-radius:12px;background:linear-gradient(135deg,#2a2a2e,#1c1c1f)"></div><div style="flex:1;padding-top:6px"><div style="height:16px;width:90%;background:#2c2c30;border-radius:4px"></div><div style="height:16px;width:70%;background:#2c2c30;border-radius:4px;margin-top:10px"></div></div></div>`).join('')}</div>
+    <svg id="cur${k}" viewBox="0 0 24 24" style="position:absolute;left:400px;top:900px;width:40px;height:40px;opacity:0;transform-origin:0 0"><path d="M3 2 L3 20 L8 15 L11 22 L14 21 L11 14 L18 14 Z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg></div>`;
+S('36_link', 304.5, 312.6, { full: 1 }, `<div class="bg dark"></div>${YTP('m')}
+  <i data-at="304.5" data-sfx="trans2" data-vol="0.25"></i><i data-at="305.2" data-sfx="w_soft" data-vol="0.2"></i><i data-at="306.3" data-sfx="dig2" data-vol="0.22"></i><i data-at="309.0" data-sfx="w_soft" data-vol="0.18"></i><i data-at="310.8" data-sfx="dig3" data-vol="0.22"></i>`);
+S('37_format', 317.95, 331.05, {}, `<div class="shadeR" style="background:linear-gradient(90deg, transparent 45%, rgba(0,0,0,.35) 62%, rgba(0,0,0,.6))"></div>
+  <div class="chk" style="top:90px" data-at="318.0" data-from="right" data-dist="80" data-dur="0.7" data-sfx="w_mid" data-vol="0.2">
+    <div class="ftag">📄 proxima · формат</div><div class="ti">Өте оңай<br>формат</div><div class="st">скринкаст · түсінікті стиль</div>
+    ${[[320.3, '🖥️', 'Скринкаст сабақтар'], [321.6, '💬', 'Промпттар'], [322.9, '💎', 'Скиллдар'], [325.9, '🎨', 'LUT-тар'], [327.8, '🎛️', 'Пресеттер'], [329.2, '✅', 'Бәрі түсінікті']].map(([t, ic, n]) => `<div class="r" data-at="${(t - 0.2).toFixed(2)}" data-from="left" data-dist="20" data-dur="0.4"><span class="ic">${ic}</span><span class="n">${n}</span><span class="sw2 sm" data-on="${t}" style="margin-right:12px"><i></i></span><span class="ck" data-at="${(t + 0.15).toFixed(2)}" data-pop data-sfx="data" data-vol="0.22">✓</span></div>`).join('')}</div>
+  ${[320.3, 321.6, 322.9, 325.9, 327.8, 329.2].map(t => `<i data-at="${t}" data-sfx="tick" data-vol="0.3"></i>`).join('')}`);
+/* 6. ДЕНЬГИ (метки) */
+S('38_money', 331.1, 333.6, {}, `<div class="shadeR"></div>
+  <div class="hook" style="top:330px">${hw('по цифрам,', 331.15, 'data-sfx="w_soft" data-vol="0.18"')}<br><span class="pk" style="display:inline-block;font-size:82px" data-at="332.15" data-pop data-sfx="cash" data-vol="0.32">по деньгам</span></div>`);
+S('38b_expert', 347.4, 350.0, {}, `<div class="shadeR"></div>
+  <div class="hook" style="top:390px">${hw('не нәрсеге', 347.55, 'data-sfx="w_soft" data-vol="0.16"')}<br>${hw('сіз', 348.6, 'data-sfx="dig1" data-vol="0.14"')} <span class="pk" style="display:inline-block;font-size:80px" data-at="348.8" data-pop data-sfx="cash" data-vol="0.24">көп ақша</span><br>${hw('жұмсайсыз?', 349.25, 'data-sfx="dig2" data-vol="0.16"')}</div>`);
+S('38c_phone', 352.45, 358.6, {}, `<div class="shadeR"></div>
+  <div class="hook" style="top:330px" data-o="356.3">${hw('Claude-қа', 352.5, 'data-sfx="w_soft" data-vol="0.16"')} ${hw('тіпті', 353.36, 'data-sfx="dig1" data-vol="0.14"')}<br>${hw('қымбат', 354.36, 'data-sfx="dig1" data-vol="0.14"')}<br><span class="pk" style="display:inline-block;font-size:80px" data-at="354.72" data-pop data-sfx="dig3" data-vol="0.22">камераның</span><br>${hw('өзі қажет емес', 355.3, 'data-sfx="dig1" data-vol="0.14"')}</div>
+  <div class="hook" style="top:400px"><span class="pk" style="display:inline-block;font-size:54px" data-at="356.5" data-pop data-sfx="dig2" data-vol="0.22">телефоныңызбен</span><br>${hw('де жасай бересіз', 357.6, 'data-sfx="w_soft" data-vol="0.14"')}</div>`);
+S('39_costs', 358.85, 372.45, { full: 1 }, `<div class="v-bg"></div>
+  <div class="bign" style="top:300px"><span id="n39">0</span><span class="pk">+</span></div>
+  <div class="bigl" style="top:620px" data-at="359.0">шығын — эксперт<br>продакшнға</div>
+  <div class="grid c3" id="grid39" data-at="358.85" data-dur="0.01" data-tilt="-9"></div>
+  <i data-at="358.85" data-sfx="trans2" data-vol="0.25"></i>`);
+S('40_cosmic20', 372.55, 378.3, { full: 1 }, `${CPBG('orange')}
+  <div class="ttl" style="top:60px"><div class="t1">${LT('барлығын просто айына', 372.6, 0.02)}</div><div class="t2"><span style="display:inline-block;color:#fff" data-at="375.9" data-pop>Claude</span> <span style="display:inline-block" data-at="376.6" data-pop>өзі жасап береді</span></div></div>
+  <div class="ring3" id="rgA" style="left:960px;top:560px;width:560px;height:560px" data-at="372.7"></div><div class="ring3" id="rgB" style="left:960px;top:560px;width:760px;height:760px;opacity:.5" data-at="372.8"></div>
+  <div class="corb" style="left:810px;top:410px;width:300px;height:300px" data-at="372.65" data-pop data-dur="0.8"><span data-star style="width:150px;height:150px;display:block"></span></div>
+  <div class="gcard" style="left:1290px;top:440px;width:360px;height:220px;padding:24px" data-at="374.8" data-from="right" data-dist="40" data-sfx="w_soft" data-vol="0.18"><div class="gh">АЙЫНА</div><div class="big" style="color:#ff9a72">$<span id="n40">0</span></div></div>
+  ${CLAY('cl40', 300, 560, 0.5, '372.55:o,375.0:happy')}
+  <i data-at="374.85" data-sfx="hit_big" data-vol="0.32"></i><i data-at="375.4" data-sfx="cash" data-vol="0.26"></i>`);
+KW('40b_reels', 380.9, 386.1, 'right', 300, [['i', 'бір күнде', 380.9], ['b pk', '5–10 рилс', 381.9], ['i', 'бір күннің ішінде', 384.8]]);
+S('41_fomo', 387.1, 400.6, { full: 1 }, `<div class="v-bg"></div>
+  <svg class="chart" viewBox="0 0 1920 1080" preserveAspectRatio="none"><defs><linearGradient id="ar40" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7eb6" stop-opacity=".22"/><stop offset="1" stop-color="#ff7eb6" stop-opacity="0"/></linearGradient></defs><path id="a40" fill="url(#ar40)"/><path id="l40" fill="none" stroke="#ff7eb6" stroke-opacity=".55" stroke-width="3"/></svg>
+  <div class="tbl v2"><div class="hd" data-at="387.2">Кезінде шықты</div>
+    ${[[387.2, '#5b5bd6', 'M', 'Маркетплейс', 'онлайн сауда', 388.9], [390.2, '#a316a0', 'WB', 'Wildberries', 'Қазақстанға келді', 391.9], [395.3, '#c94f8a', '₸', 'Обучение сату', 'бәрі сатты', 399.4]]
+      .map(([t, c, ic, n, sm, b]) => `<div class="tr" data-at="${t}" data-from="left" data-dist="40" data-sfx="w_soft" data-vol="0.16" data-miss="${b}"><div class="ic" style="background:${c};font-size:22px">${ic}</div><div class="t">${n}<small>${sm}</small></div><div class="st" data-at="${b}">бум!</div></div>`).join('')}</div>
+  <div class="rblk" data-at="387.25" data-o="390.1">Маркетплейс<span class="pk" data-at="388.9">бум болды</span></div>
+  <div class="rblk" data-at="390.25" data-o="395.2">Wildberries<span class="pk" data-at="391.9">бум болды</span></div>
+  <div class="rblk" data-at="395.35">Бәрі<br>обучение сатты<span class="pk" data-at="399.4">хайп</span></div>
+  ${[388.9, 391.9, 399.4].map(t => `<i data-at="${t}" data-sfx="hit" data-vol="0.18"></i>`).join('')}<i data-at="387.1" data-sfx="trans" data-vol="0.25"></i>`);
+S('42_ai', 400.7, 406.3, { full: 1 }, `${CPBG('pink')}
+  <div class="ttl" style="top:60px"><div class="t1">${LT('ИИ шыққан кезде', 400.8, 0.02)}</div><div class="t2"><span style="display:inline-block" data-at="405.2" data-pop data-sfx="hit" data-vol="0.26">бум!</span></div></div>
+  <div style="position:absolute;left:560px;top:290px;width:800px">${[[401.6, 'Seedance', '#7a4cff'], [402.9, 'Higgsfield', '#b6f23a'], [404.7, 'Veo', '#4a90ff'], [405.3, 'Тағы бір ИИ…', '#ff7eb6']].map(([t, n, c], i) => `<div class="ntf" data-at="${t}" data-from="top" data-dist="40" data-sfx="dig${1 + i % 3}" data-vol="0.22"><span class="nd" style="background:${c}"></span><b>${n}</b><small>жаңа · хайп · бәрі осында</small><em>қазір</em></div>`).join('')}</div>
+  ${CLAY('cl42', 1440, 620, 0.5, '400.7:o,405.2:shrug')}`);
+S('43_ocean', 408.7, 413.4, { full: 1 }, `<div class="ocean"></div><svg style="position:absolute;inset:0" viewBox="0 0 1920 1080"><path id="w41a" fill="rgba(70,120,255,.18)"/><path id="w41b" fill="rgba(255,126,182,.10)"/></svg>
+  <div class="mid" style="top:250px" data-at="408.75" data-pop data-sfx="hit" data-vol="0.3"><div class="nm"><span class="star" data-starO></span> Claude</div></div>
+  <div class="sub" style="top:560px;color:#fff;font:900 72px/1 G" data-at="411.6" data-from="bottom" data-dist="20">ПОКА ЧТО — <span class="pk">КӨК МҰХИТ</span></div>
+  <i data-at="409.0" data-sfx="w_deep" data-vol="0.22"></i>`);
+S('43b_first', 415.0, 419.6, { full: 1 }, `${CPBG('orange')}
+  <div class="ttl" style="top:60px"><div class="t1">${LT('алғашқылардан болсаңыз', 415.1, 0.02)}</div><div class="t2"><span style="display:inline-block;color:#fff" data-at="418.3" data-pop>ертең</span> <span style="display:inline-block" data-at="418.7" data-pop data-sfx="hit" data-vol="0.22">өкінбейсіз</span></div></div>
+  ${[[520, 0.45, 415.4, 'neutral'], [860, 0.6, 415.6, 'happy'], [1240, 0.45, 415.8, 'neutral']].map(([x, s, t, f], i) => `<div style="position:absolute;left:${x}px;top:${i === 1 ? 360 : 470}px" data-at="${t}" data-pop data-sfx="dig${i + 1}" data-vol="0.18">${CLAY('cl43_' + i, 0, 0, s, '0:' + f).replace('position:absolute', 'position:relative')}</div>`).join('')}
+  <div class="tag2" style="left:860px;top:850px" data-at="416.4" data-pop>№1 — сіз</div>
+  <div class="halo" style="left:850px;top:310px" data-at="415.7"></div>`);
+S('44_why', 419.85, 429.0, {}, `<div class="shadeR" style="background:linear-gradient(90deg, transparent 45%, rgba(0,0,0,.35) 62%, rgba(0,0,0,.6))"></div>
+  <div class="chk" style="top:200px" data-at="420.0" data-from="right" data-dist="80" data-dur="0.7" data-sfx="w_mid" data-vol="0.2">
+    <div class="ftag">📄 proxima · не үшін</div><div class="ti">Не үшін<br>керек?</div><div class="st">реально — өз жұмысыңызға</div>
+    <div class="r" data-at="420.5" data-from="left" data-dist="20"><span class="ic">💼</span><span class="n">Өз жұмысыңызға</span><span class="ck" data-at="420.7" data-pop data-sfx="data" data-vol="0.24">✓</span></div>
+    <div class="r" data-at="422.5" data-from="left" data-dist="20"><span class="ic">💰</span><span class="n">Услугаңызға</span><span class="ck" data-at="422.7" data-pop data-sfx="data" data-vol="0.24">✓</span></div>
+    <div class="r" data-at="425.9" data-from="left" data-dist="20"><span class="ic">🔁</span><span class="n" style="position:relative;color:#a99">Перепродажа<i class="strike" data-t="426.6"></i></span><span class="ck" style="background:#ff3b4e" data-at="426.7" data-pop data-sfx="crunch" data-vol="0.26">✕</span></div></div>`);
+S('45_7years', 438.15, 446.3, { full: 1 }, `<div class="bg dark"></div>
+  <div class="ttl" style="top:50px"><div class="t1">${LT('контент-продюсер · контент-мейкер', 438.3, 0.012)}</div><div class="t2"><span style="display:inline-block" data-at="441.95" data-pop data-sfx="hit" data-vol="0.24">7 жыл осы кухняда</span></div></div>
+  <div class="yline" style="left:150px;top:820px;width:1620px"></div>
+  ${['2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'].map((y, i) => `<div class="ytick" style="left:${170 + i * 225}px;top:812px"></div><div class="ylab" style="left:${130 + i * 225}px;top:850px">${y}</div>`).join('')}
+  ${[[0, 1, 439.0, 250], [2, 2, 439.8, 290], [5, 3, 440.6, 250], [7, 4, 441.4, 280]].map(([i, f, t, y]) => { const X = Math.min(50 + i * 225, 1600), tx = 179 + i * 225;
+    return `<div class="pcardp" style="left:${X}px;top:${y}px;width:260px;height:330px" data-at="${t}" data-pop data-sfx="cam" data-vol="0.22"><img src="media/ref/y7_${f}.jpg" style="object-position:50% 30%"></div>
+    <svg style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none"><path class="ylk" data-t="${t}" d="M${X + 130} ${y + 330} C ${X + 130} ${y + 440}, ${tx} 720, ${tx} 812" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/></svg>`; }).join('')}`);
+KW('45b_kitchen', 446.5, 451.0, 'right', 300, [['i', 'это не факт, но', 446.55], ['b', 'я в этой кухне', 447.8], ['b pk', 'знаю всё', 449.5]]);
+S('46_need', 451.1, 454.4, {}, `<div class="shadeR"></div>
+  <div class="hook" style="top:330px">${hw('а бұл', 452.4, 'data-sfx="w_soft" data-vol="0.16"')}<br><span style="display:inline-block;font-size:100px" data-at="452.9" data-pop data-sfx="dig2" data-vol="0.2">Claude —</span><br><span class="pk" style="display:inline-block;font-size:84px" data-at="453.5" data-pop data-sfx="hit" data-vol="0.22">реально керек</span></div>`);
+S('47_meta', 454.5, 459.7, { full: 1 }, `${PINBG}
+  <div class="ttl" style="top:70px"><div class="t2" style="color:#fff;font-size:70px"><span data-at="454.6" data-from="bottom" data-dist="20" style="display:inline-block">Бұл видеоны</span> <span data-at="455.9" data-pop data-sfx="none" style="display:inline-block;color:#e07a55">Claude монтаждады</span></div></div>
+  <div class="win" id="tw47" data-title="ютуб — CapCut" data-at="454.7" data-from="bottom" data-dist="60" data-dur="0.8" style="left:260px;top:220px;width:1400px;height:790px;border-radius:20px"><img src="media/ref/tl_full.png" style="width:100%;height:100%;object-fit:cover;object-position:0 70%"></div>
+  <i data-at="454.5" data-sfx="riser_s" data-vol="0.16"></i><i data-at="455.9" data-sfx="hit_big" data-vol="0.28"></i>`);
+S('47b_ae', 459.8, 468.6, {}, `<div class="shadeR"></div>
+  <div class="hook" style="top:400px" data-o="465.3">${hw('After Effects', 459.85, 'data-sfx="w_soft" data-vol="0.16"')}<br>${hw('жасайтын маманға', 460.76, 'data-sfx="dig1" data-vol="0.14"')}<br><span class="pk" style="display:inline-block;font-size:72px" data-at="461.56" data-pop data-sfx="dig3" data-vol="0.22">берген жоқпын</span></div>
+  <div class="hook" style="top:340px">${hw('а вот мен оны', 465.7, 'data-sfx="w_soft" data-vol="0.16"')}<br>${hw('айына', 466.2, 'data-sfx="dig1" data-vol="0.14"')} <span class="pk" style="display:inline-block;font-size:80px" data-at="466.5" data-pop data-sfx="cash" data-vol="0.26">$20-ға</span><br>${hw('Claude-тан', 467.2, 'data-sfx="dig1" data-vol="0.14"')}<br><span class="pk" style="display:inline-block" data-at="467.6" data-pop data-sfx="dig2" data-vol="0.2">жасата аламын</span></div>`);
+/* 7. ФИНАЛ YOUTUBE (метка) — быстрее */
+S('48_cta', 475.35, 489.5, { full: 1 }, `<div class="bg dark"></div>
+  <div id="yt46" style="position:absolute;left:0;top:0;width:1920px;height:1700px;transform-origin:0 0;background:#0f0f0f;font-family:H;color:#f1f1f1">
+    <div style="position:absolute;left:0;top:0;right:0;height:64px;display:flex;align-items:center;padding:0 28px;gap:26px">
+      <div style="font:400 30px/1 H;color:#fff">☰</div>
+      <div style="display:flex;align-items:center;gap:6px"><svg viewBox="0 0 40 28" style="width:42px;height:30px"><rect width="40" height="28" rx="8" fill="#ff0033"/><path d="M16 8 L27 14 L16 20 Z" fill="#fff"/></svg><span style="font:700 26px/1 H;letter-spacing:-.04em">YouTube</span><sup style="font-size:12px;color:#aaa">KZ</sup></div>
+      <div style="margin-left:300px;width:640px;height:44px;border-radius:22px;border:1px solid #303030;background:#121212;font:400 20px/44px H;color:#888;padding-left:22px">Іздеу</div>
+      <div style="margin-left:auto;display:flex;gap:16px;align-items:center"><div style="padding:10px 18px;border-radius:22px;background:#272727;font:500 18px/1 H">＋ Жасау</div><img src="media/ref/av.png" style="width:40px;height:40px;border-radius:50%"></div></div>
+    <div style="position:absolute;left:24px;top:84px;width:1260px;height:709px;border-radius:16px;overflow:hidden;background:#000"><img src="media/ref/thumb.jpg" style="width:100%;height:100%;object-fit:cover">
+      <div style="position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,rgba(0,0,0,.75))"></div>
+      <div style="position:absolute;left:20px;right:20px;bottom:54px;height:5px;background:rgba(255,255,255,.3);border-radius:3px"><div style="width:96%;height:100%;background:#ff0033;border-radius:3px"></div></div>
+      <div style="position:absolute;left:24px;bottom:16px;font:500 20px/1 H;color:#fff">▶&nbsp;&nbsp;&nbsp;🔊&nbsp;&nbsp;&nbsp;7:55 / 8:13</div></div>
+    <div style="position:absolute;left:24px;top:812px;width:1260px;font:700 36px/1.2 H;color:#fff">Claude менің барлық монтажымды жасайды</div>
+    <div style="position:absolute;left:24px;top:876px;width:1260px;height:60px;display:flex;align-items:center;gap:16px">
+      <img src="media/ref/av.png" style="width:56px;height:56px;border-radius:50%"><div><div style="font:700 22px/1.2 H;color:#fff">Нұрсерік Көптілеу</div><div style="font:400 17px/1.3 H;color:#aaa">5,67 мың жазылушы</div></div>
+      <div id="sub46" style="margin-left:22px;height:44px;padding:0 22px;border-radius:22px;background:#f1f1f1;color:#0f0f0f;font:700 19px/44px H">Жазылу</div>
+      <div style="margin-left:auto;display:flex;gap:10px"><div style="padding:0 20px;height:44px;border-radius:22px;background:#272727;font:500 19px/44px H">👍 Ұнайды &nbsp;|&nbsp; 👎</div><div style="padding:0 20px;height:44px;border-radius:22px;background:#272727;font:500 19px/44px H">↗ Бөлісу</div></div></div>
+    <div style="position:absolute;left:24px;top:960px;width:1260px;height:640px;border-radius:14px;background:#272727;padding:18px 22px;font:400 21px/1.55 H;color:#f1f1f1">
+      <div style="font-weight:700">Жаңа видео · 12 қар. 2026</div>
+      <div style="margin:6px 0 10px">🔥 <span id="hl46" style="background:rgba(255,126,182,.22);border-radius:8px;padding:2px 8px">Проксима — Claude-пен монтаж обучениесі</span> 👉 <a style="color:#3ea6ff">сілтеме</a></div>
+      <div>Бұл видеоның өзін де Claude монтаждады — титрлер, графиктер, эффекттер, музыка.</div>
+      <div style="margin-top:10px">${[['00:00', 'Раха, монтаж қанша?'], ['00:18', 'Бұл роликті Claude жасады'], ['01:35', 'Исходник → дайын ролик'], ['02:05', 'Проксима обучениесі'], ['03:08', 'Кез келген программа'], ['05:31', 'Ақша'], ['06:48', 'Claude — көк мұхит'], ['07:34', 'Бұл видеоны да Claude монтаждады']].map(([a, b]) => `<div><a style="color:#3ea6ff">${a}</a> ${b}</div>`).join('')}</div></div>
+    <div style="position:absolute;left:1316px;top:84px;width:580px">${Array.from({ length: 9 }, () => `<div style="display:flex;gap:12px;margin-bottom:16px"><div style="width:250px;height:140px;border-radius:12px;background:linear-gradient(135deg,#2a2a2e,#1c1c1f)"></div><div style="flex:1;padding-top:6px"><div style="height:16px;width:90%;background:#2c2c30;border-radius:4px"></div><div style="height:16px;width:70%;background:#2c2c30;border-radius:4px;margin-top:10px"></div></div></div>`).join('')}</div>
+    <svg id="cur46" viewBox="0 0 24 24" style="position:absolute;left:400px;top:900px;width:40px;height:40px;opacity:0;transform-origin:0 0"><path d="M3 2 L3 20 L8 15 L11 22 L14 21 L11 14 L18 14 Z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg></div>
+  <div class="chip" style="left:1290px;top:930px;background:#141416;border-color:#ff7eb6;color:#fff;font-size:34px;box-shadow:0 0 40px rgba(255,126,182,.45),0 20px 40px rgba(0,0,0,.5)" id="pl46" data-at="487.9" data-pop data-sfx="dig3" data-vol="0.25">🔥 Проксима — орындар аз</div>
+  <i data-at="475.35" data-sfx="trans2" data-vol="0.25"></i><i data-at="476.0" data-sfx="w_soft" data-vol="0.18"></i><i data-at="477.6" data-sfx="tick" data-vol="0.35"></i>
+  <i data-at="480.9" data-sfx="w_soft" data-vol="0.2"></i><i data-at="481.6" data-sfx="dig2" data-vol="0.2"></i><i data-at="487.5" data-sfx="w_soft" data-vol="0.16"></i>`);
+S('49_end', 489.6, 493.25, {}, `<div class="shadeR"></div>
+  <div class="hook" style="top:400px">${hw('бүкіл ақпарат —', 490.58, 'data-sfx="w_soft" data-vol="0.16"')}<br>${hw('осы', 491.54, 'data-sfx="dig1" data-vol="0.14"')} <span class="pk" style="display:inline-block;font-size:84px" data-at="491.92" data-pop data-sfx="hit" data-vol="0.24">сілтемеде</span></div>`);
+/* сборка DOM */
+const root = document.getElementById('root');
+SC.forEach(({ piece, s, e, opt, html }) => {
+  const sec = document.createElement('section'); sec.className = 'scene';
+  Object.assign(sec.dataset, { piece, s, e, sfx: 'none' });
+  if (opt.full) { sec.dataset.kind = 'full'; sec.dataset.bg = 'black'; }
+  if (opt.cut) sec.dataset.cut = opt.cut; if (opt.cutout) sec.dataset.cutout = opt.cutout;
+  sec.innerHTML = html;
+  sec.querySelectorAll('[data-at]').forEach(el => { el.dataset.in = (+el.dataset.at - s).toFixed(3); });
+  sec.querySelectorAll('[data-o]').forEach(el => { el.dataset.out = (+el.dataset.o - s).toFixed(3); });
+  root.appendChild(sec);
+});
+document.querySelectorAll('[data-star]').forEach(el => el.innerHTML = document.getElementById('star').innerHTML);
+document.querySelectorAll('[data-starO]').forEach(el => el.innerHTML = document.getElementById('starO').innerHTML);
+document.querySelectorAll('[data-capcut]').forEach(el => el.innerHTML = document.getElementById('capcut').innerHTML);
+const COSTS = [['Студия', 'Студия жалдау', 359.0], ['Жарық', 'Жарық', 359.55], ['Команда', 'Монтажёр', 360.15], ['Пост', 'Моушн-дизайн', 361.4], ['Пост', 'After Effects маман', 362.9], ['Дыбыс', 'Озвучка', 365.4], ['Пост', 'Титрлар', 368.3],
+  ['Пост', 'Цветокор', 369.0], ['Дизайн', 'Обложка', 369.12], ['Команда', 'Сценарист', 369.24], ['Пост', 'Правкалар', 369.36], ['Уақыт', 'Дедлайн', 369.48], ['Техника', 'Камера', 369.6], ['Техника', 'Объектив', 369.72],
+  ['Дыбыс', 'Петличка', 369.84], ['Команда', 'Видеограф', 369.96], ['Команда', 'Продюсер', 370.08], ['Команда', 'Гример', 370.2], ['Жол', 'Такси, жол', 370.32], ['Дизайн', 'Превью', 370.44]];
+document.getElementById('grid39').innerHTML = COSTS.map(([c, n, t], i) => `<div class="card" data-in="${Math.max(0, t - 358.85 - 0.3).toFixed(2)}" data-from="bottom" data-dist="30" data-dur="0.4"><div class="c">${c}</div><div class="n">${n}</div><span class="tg" data-k="${i}" data-t="${t}"><i></i></span></div>`).join('');
+</script>
+<script src="engine.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+$$('#grid39 .tg').forEach(g => window.SFX.push([+(+g.dataset.t).toFixed(3), 'tick', 0.22]));
+const TYPES = [[29, 232.1, 235.3, 'Монтажды жаса: хук оң жақта, Gotham, ақ + қызғылт'], [31, 261.9, 264.2, 'Осы жерді ауыстырып бер']];
+TYPES.forEach(([, a, b]) => { for (let x = a; x < b; x += 0.09) window.SFX.push([+x.toFixed(3), 'typing', 0.22]); window.SFX.push([+(b + 0.25).toFixed(3), 'dig1', 0.2]); });
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const STARS = Array.from({ length: 700 }, () => ({ x: rnd() * 2 - 1, y: rnd() * 2 - 1, z: rnd(), s: rnd(), p: rnd() * 6 }));
+function stars(cv, t, speed) { const c = cv.getContext('2d'); c.clearRect(0, 0, 1920, 1080);
+  STARS.forEach(st => { let z = (st.z - t * speed) % 1; if (z < 0) z += 1; z = 0.05 + z * 0.95;
+    const x = 960 + st.x * 900 / z, y = 540 + st.y * 520 / z; if (x < 0 || x > 1920 || y < 0 || y > 1080) return;
+    const r = (0.8 + st.s * 1.8) * (1.3 - z), a = Math.min(1, (0.5 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2 + st.p))) * (1.2 - z));
+    c.fillStyle = st.s > 0.85 ? `rgba(255,170,210,${a.toFixed(3)})` : `rgba(255,255,255,${a.toFixed(3)})`; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); }); }
+function fillTL(ids, seedN, cols) { seed = seedN;
+  ids.forEach((id, k) => { const el = document.getElementById(id); if (!el) return; let x = 0, h = '';
+    while (x < 98) { const w = 3 + rnd() * (k === 1 ? 7 : 10); if (rnd() < (k === 0 ? 0.45 : 0.05)) { x += w; continue; }
+      h += `<div class="clip" style="left:${x.toFixed(1)}%;width:${Math.min(w, 99 - x).toFixed(1)}%;background:${cols[k]}"></div>`; x += w + 0.4; }
+    el.innerHTML = h; }); }
+fillTL(['r4t', 'r4v', 'r4a', 'r4m'], 5, ['#ff7eb6', '#1f6f78', '#2b5fb8', '#5e5ce6']);
+fillTL(['r26t', 'r26v', 'r26a', 'r26m'], 9, ['#ff7eb6', '#1f6f78', '#2b5fb8', '#5e5ce6']);
+['r4v', 'r26v'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = '<div class="clip" style="left:0;width:100%;background:#1f6f78"></div>'; });
+document.getElementById('cb14').innerHTML = '<i style="left:0;width:100%;background:#1f6f78"></i>' + [[18, 31, '#ff453a'], [52, 66, '#ff9f0a'], [76, 88, '#3a3a3c']].map(([a, b, c]) => `<i class="bad" style="left:${a}%;width:${b - a}%;background:${c}"></i>`).join('');
+const floatEl = (el, t, i, a = 14) => { if (el) el.style.marginTop = (Math.sin(t * 1.3 + i * 1.7) * a).toFixed(1) + 'px'; };
+function toggles(prefix, hand, times, t, on, init = [0, 0, 0]) {
+  times.forEach((tt, i) => { const sw = document.getElementById(prefix + i); if (!sw) return; const p = Math.max(0, Math.min(1, (t - tt) / 0.18)), v = init[i] + (on[i] - init[i]) * p;
+    sw.style.background = v > .5 ? '#ff7eb6' : '#3a3440'; sw.style.boxShadow = v > .5 ? '0 0 18px rgba(255,126,182,.7)' : ''; sw.firstChild.style.left = (4 + 34 * v) + 'px'; });
+  const h = document.getElementById(hand); if (!h) return; let tgt = null;
+  times.forEach((tt, i) => { if (t > tt - 0.6) tgt = i; });
+  if (tgt === null || t > times[times.length - 1] + 1.2) { h.style.opacity = 0; return; }
+  const sw = document.getElementById(prefix + tgt), r = sw.getBoundingClientRect(); const q = Math.min(1, (t - (times[tgt] - 0.6)) / 0.45);
+  h.style.opacity = 1; h.style.left = (r.left + 20 + (1 - q) * 120) + 'px'; h.style.top = (r.top + 20 + (1 - q) * 80) + 'px';
+  h.style.transform = `scale(${1 - 0.15 * Math.max(0, 1 - Math.abs(t - times[tgt]) / 0.12)})`; }
+function carousel(id, t, t0, step, n) { const els = $$('#' + id + ' .pst'); const f = Math.min(n - 1, Math.max(0, (t - t0) / step)); const k = Math.floor(f), q = f - k;
+  const pos = k + (q > 0.65 ? 1 - Math.pow(1 - (q - 0.65) / 0.35, 3) : 0);
+  els.forEach((el, i) => { const d = i - pos; const x = 960 - 220 + d * 470, sc = 1 - Math.min(1, Math.abs(d)) * 0.16;
+    el.style.left = x + 'px'; el.style.transform = `perspective(1400px) rotateY(${(-d * 18).toFixed(1)}deg) scale(${sc.toFixed(3)})`; el.style.opacity = Math.abs(d) > 2.2 ? 0 : 1; el.style.zIndex = 10 - Math.round(Math.abs(d) * 2); el.style.filter = `brightness(${(1 - Math.min(1, Math.abs(d)) * 0.45).toFixed(2)})`; }); }
+window.onFrame = (t, { clamp, ease, inout }) => {
+  if (t < 11.5) { $('#ctm').textContent = '00:' + String(Math.max(0, Math.floor(t))).padStart(2, '0');
+    $$('#cwv i').forEach((b, i) => b.style.height = (10 + 44 * Math.abs(Math.sin(t * 7 + i * .8)) * (0.4 + 0.6 * Math.abs(Math.sin(t * 2.3 + i)))).toFixed(1) + 'px');
+    $$('#typ1 i').forEach((d, i) => { const k = Math.max(0, Math.sin(t * 7 - i * 0.9)); d.style.transform = `translateY(${(-8 * k).toFixed(1)}px)`; d.style.background = k > .5 ? '#5a5a60' : '#a0a0a6'; }); }
+  { const p = inout((t - 12.9) / 0.4); $('#ln3').style.width = (p * 104).toFixed(1) + '%'; }
+  if (t > 18 && t < 26.5) { const p = clamp((t - 18.8) / 7.0); $('#ph4').style.left = (200 + p * 1200).toFixed(1) + 'px';
+    const sec = Math.max(0, t - 18.8) * 7; $('#tc4').textContent = '00:' + String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
+    $$('#tl4 .ins4').forEach(el => { const q = ease((t - +el.dataset.t) / 0.35); el.style.opacity = q.toFixed(3); el.style.transform = `translateY(${((1 - q) * -40).toFixed(1)}px) scale(${(0.9 + 0.1 * q).toFixed(3)})`; });
+    let d = 'M0 44 '; for (let i = 0; i <= 300; i++) { const x = i * 4.03, a = 34 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.13 + 1) * Math.sin(i * 0.031 + 2)) + 3; d += `L${x.toFixed(1)} ${(44 - a).toFixed(1)} L${(x + 2).toFixed(1)} ${(44 + a).toFixed(1)} `; } $('#wf4').setAttribute('d', d); }
+  if (t > 68 && t < 74) ['rb10a', 'rb10b'].forEach((id, i) => floatEl(document.getElementById(id), t, i, 18));
+  if (t > 76.8 && t < 86.8) { const p = inout((t - 77.4) / 8.4), n = 60; let d = '', lx = 0, ly = 0;
+    for (let i = 0; i <= n; i++) { const k = i / n; if (k > p) break; const x = 175 + k * 1600, y = 960 - (k * k * 0.75 + k * 0.25) * 700 - 22 * Math.sin(k * 18) * (1 - k); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' '; lx = x; ly = y; }
+    if (d) { $('#l12').setAttribute('d', d); $('#a12').setAttribute('d', d + `L${lx} 990 L175 990 Z`); $('#d12').setAttribute('cx', lx); $('#d12').setAttribute('cy', ly); } }
+  if (t > 86.7 && t < 95.2) $$('[id^=rb13_]').forEach((el, i) => floatEl(el, t, i, 16));
+  if (t > 95 && t < 105) { $$('#cb14 .bad').forEach((b, i) => { const p = ease((t - 102.0 - i * 0.25) / 0.45); b.style.transform = `translateY(${(-p * 90).toFixed(1)}px)`; b.style.opacity = (1 - p).toFixed(3); });
+    $('#cb14').style.width = (1400 - 590 * inout((t - 102.9) / 0.6)).toFixed(1) + 'px'; }
+  [['#ln23', 166.2], ['#ln38c', 354.3], ['#ln44', 426.6]].forEach(([id, tt]) => { const l = $(id); if (l) l.style.width = (inout((t - tt) / 0.35) * 104).toFixed(1) + '%'; });
+  if (t > 196.9 && t < 204.8) { const p = clamp((t - 198.6) / 4.5); $('#ph26').style.left = (34 + p * 1130).toFixed(1) + 'px';
+    const path = $('#wire26'), L = path.getTotalLength(), q = ((t - 198.3) * 0.5) % 1; const pt = path.getPointAtLength(L * (1 - q)); $('#sp26').setAttribute('cx', pt.x); $('#sp26').setAttribute('cy', pt.y);
+    path.style.strokeDasharray = L; path.style.strokeDashoffset = (L * (1 - inout((t - 198.4) / 0.8))).toFixed(1); }
+  TYPES.forEach(([n, a, b, txt]) => { const el = $('#tx' + n); if (!el) return; const p = clamp((t - a) / (b - a)), sent = t > b + 0.25;
+    if (p === 0) { el.innerHTML = 'Қалай көмектесейін?' + (Math.floor(t * 2) % 2 ? '<i></i>' : ''); el.classList.add('ph'); }
+    else { el.classList.remove('ph'); el.innerHTML = (sent ? '' : txt.slice(0, Math.round(txt.length * p))) + (!sent && (p < 1 || Math.floor(t * 2) % 2) ? '<i></i>' : ''); }
+    $('#go' + n).style.background = p > 0 && !sent ? '#e07a55' : '#3a3a3c'; });
+  if (t > 267.3 && t < 281.6) { const p = inout((t - 270.5) / 6.5); $('#f32').style.width = (p * 100).toFixed(1) + '%'; $$('#tr32 .p').forEach((d, i) => d.classList.toggle('on', p >= i / 3 - 0.001)); }
+  $$('#ch33 [data-q]').forEach(q => { const p = ease((t - +q.dataset.q) / 0.35); q.style.opacity = (1 - p).toFixed(3); });
+  $$('#ch33 [data-r]').forEach(q => { const p = ease((t - +q.dataset.r) / 0.35); q.style.opacity = p.toFixed(3); q.style.transform = `scale(${(0.8 + 0.2 * p).toFixed(3)})`; });
+  if (t > 358.8 && t < 372.5) { let n = 0; $$('#grid39 .tg').forEach(g => { const on = ease((t - +g.dataset.t) / 0.15) * (1 - ease((t - (371.0 + +g.dataset.k * 0.03)) / 0.2)); if (t >= +g.dataset.t) n++;
+      g.style.background = `rgb(${Math.round(58 + 197 * on)},${Math.round(58 + 68 * on)},${Math.round(60 + 122 * on)})`; g.firstChild.style.left = (3 + 26 * on).toFixed(1) + 'px';
+      g.parentElement.style.opacity = (1 - 0.6 * ease((t - 371.0) / 0.5)).toFixed(3); });
+    $('#n39').textContent = n; }
+  if (t > 387 && t < 400.7) { const lt = t - 387, rise = inout((lt - 11.6) / 1.5); let d = '';
+    for (let i = 0; i <= 48; i++) { const x = i * 40, k = i / 48; const y = 860 - 160 * k - 60 * Math.sin(k * 7 + lt * 0.9) * (1 - rise * 0.6) - 30 * Math.sin(k * 17 + lt * 1.7) - rise * 420 * Math.pow(k, 3); d += (i ? 'L' : 'M') + x + ' ' + y.toFixed(1) + ' '; }
+    $('#l40').setAttribute('d', d); $('#a40').setAttribute('d', d + 'L1920 1080 L0 1080 Z');
+    $$('#root [data-miss]').forEach(c => { const p = ease((t - +c.dataset.miss) / 0.4); c.querySelector('.t').style.opacity = (1 - 0.5 * p).toFixed(3); }); }
+  if (t > 408.6 && t < 413.5) ['#w41a', '#w41b'].forEach((id, k) => { let d = 'M0 1080 '; for (let i = 0; i <= 48; i++) { const x = i * 40, y = 860 + k * 40 - 30 * Math.sin(i * 0.35 + t * (1.2 + k * 0.5)) - 18 * Math.sin(i * 0.9 - t * 1.7); d += `L${x} ${y.toFixed(1)} `; } $(id).setAttribute('d', d + 'L1920 1080 Z'); });
+  if (t > 475 && t < 489.6) {
+    const H = 1700, SUB = [440, 906];
+    const K = [[475.4, 1, 960, 540], [476.0, 1, 960, 540], [476.5, 1.7, 420, 900], [480.9, 1.7, 420, 900], [481.4, 1.75, 520, 1040], [487.5, 1.75, 520, 1040], [487.9, 1.08, 760, 980], [490, 1.08, 760, 980]];
+    let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++;
+    const [a, A] = [K[i], K[i + 1]], q = inout((t - a[0]) / (A[0] - a[0]));
+    const s = a[1] + (A[1] - a[1]) * q, cx = a[2] + (A[2] - a[2]) * q, cy = a[3] + (A[3] - a[3]) * q;
+    const tx = Math.min(0, Math.max(1920 - 1920 * s, 960 - cx * s)), ty = Math.min(0, Math.max(1080 - H * s, 540 - cy * s));
+    $('#yt46').style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
+    const sb = $('#sub46'), on = t > 477.6; sb.style.background = on ? '#272727' : '#f1f1f1'; sb.style.color = on ? '#f1f1f1' : '#0f0f0f'; sb.textContent = on ? '🔔 Жазылдыңыз' : 'Жазылу';
+    sb.style.transform = `scale(${1 - 0.08 * Math.max(0, 1 - Math.abs(t - 477.6) / 0.15)})`;
+    const g = 0.5 + 0.5 * Math.sin(t * 4), hot = t > 481.3;
+    $('#hl46').style.boxShadow = `0 0 0 ${hot ? 3 : 0}px rgba(255,126,182,${(0.6 + 0.4 * g).toFixed(2)}), 0 0 ${(hot ? 14 + 18 * g : 0).toFixed(0)}px rgba(255,126,182,.6)`;
+    const cur = $('#cur46'), pa = inout((t - 476.8) / 0.6);
+    cur.style.left = (900 + (SUB[0] - 900) * pa) + 'px'; cur.style.top = (1200 + (SUB[1] - 1200) * pa) + 'px'; cur.style.transform = `scale(${(1 / s).toFixed(3)})`; cur.style.opacity = t > 476.7 && t < 478.3 ? 1 : 0;
+    $('#pl46').style.transform = `scale(${(1 + 0.04 * Math.sin(t * 5) * (t > 488.5 ? 1 : 0)).toFixed(3)})`; }
+};
+</script>
+<script>
+// доп. анимации «чистый премиум»
+(() => { const of = window.onFrame; const $ = s => document.querySelector(s);
+window.onFrame = (t, h) => { of(t, h); const { clamp, ease, inout } = h;
+  if (t > 68.2 && t < 74) {
+    // собачка прибегает справа, потом сидит и виляет; на «ЭГО» человечек отворачивается
+    const run = inout((t - 69.9) / 1.2), dx = 1500 - 330 * run, hop = run < 1 ? Math.abs(Math.sin(t * 14)) * 18 : 0;
+    const dog = $('#dog10'); dog.style.left = dx + 'px'; dog.style.top = (870 - hop) + 'px'; dog.style.opacity = t > 69.85 ? 1 : 0;
+    document.querySelectorAll('#dog10 .lg').forEach((l, i) => l.style.transform = `rotate(${run < 1 ? Math.sin(t * 16 + i * 1.6) * 28 : 0}deg)`);
+    $('#tail10').style.transform = `rotate(${(Math.sin(t * (run >= 1 ? 18 : 8)) * 30 - 20).toFixed(1)}deg)`;
+    $('#ds10').style.transform = `rotate(${(Math.sin(t * 3) * 6).toFixed(1)}deg)`;
+    const turn = inout((t - 71.8) / 0.5), up = inout((t - 72.3) / 0.5);
+    $('#head10').style.transform = `rotate(${(-4 * turn - 6 * up).toFixed(2)}deg) translateX(${(-26 * turn).toFixed(1)}px)`;
+    $('#face10').style.transform = `translateX(${(-30 * turn).toFixed(1)}px) translateY(${(-12 * up).toFixed(1)}px)`;
+    $('#m10').setAttribute('d', turn > 0.5 ? 'M82 130 Q100 138 118 128' : 'M80 132 Q100 124 120 132');
+    const egl = ease((t - 71.85) / 0.4); $('#ego10').style.textShadow = `0 0 ${(20 + 40 * egl).toFixed(0)}px rgba(255,59,78,${(0.6 + 0.4 * egl).toFixed(2)})`;
+    $('#red10').style.background = `radial-gradient(circle, rgba(255,40,60,${(0.35 * egl).toFixed(2)}), transparent 65%)`;
+    const g = Math.max(0, 1 - Math.abs(t - 72.6) / 0.35); $('#gl10').setAttribute('opacity', g.toFixed(2)); $('#crown10').style.filter = `drop-shadow(0 6px 10px rgba(0,0,0,.4)) drop-shadow(0 0 ${(18 * g).toFixed(0)}px #ffe680)`;
+    const qb = $('#qb10'), q = ease((t - 72.95) / 0.35); qb.style.opacity = q.toFixed(2); qb.style.left = (dx + 40) + 'px'; qb.style.top = (790 - 20 * q) + 'px';
+  } };
+})();
+</script>
+
+<script>
+(() => { const of = window.onFrame; const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const FA = FACES;
+window.onFrame = (t, h) => { of(t, h); const { clamp, ease, inout } = h;
+  $$('.clay2').forEach((cl, i) => { const sec = cl.closest('.scene'); if (sec.style.display === 'none') return;
+    let face = 'neutral'; cl.dataset.faces.split(',').forEach(p => { const [tt, f] = p.split(':'); if (t >= +tt || +tt === 0) face = f; });
+    cl.querySelector('.fe').setAttribute('d', FA[face].join(' '));
+    cl.querySelector('.chd').style.transform = `translateY(${(Math.sin(t * 2.2 + i) * 6).toFixed(1)}px) rotate(${face === 'shrug' ? Math.sin(t * 6) * 4 : 0}deg)`; });
+  $$('.sw2').forEach(s => { const p = ease((t - +s.dataset.on) / 0.2); s.style.background = p > .5 ? '#ff7eb6' : '#3a3440'; s.style.boxShadow = p > .5 ? '0 0 18px rgba(255,126,182,.6)' : ''; s.firstChild.style.left = (4 + (s.classList.contains('sm') ? 22 : 34) * p) + 'px'; });
+  $$('.pf').forEach(b => { b.style.width = (inout((t - +b.dataset.t + 0.5) / 0.5) * 100).toFixed(1) + '%'; });
+  $$('.pm').forEach(b => { b.style.opacity = t >= +b.dataset.t ? 1 : 0; });
+  $$('.strike').forEach(s => { s.style.width = (inout((t - +s.dataset.t) / 0.3) * 104).toFixed(1) + '%'; });
+  if (t > 179 && t < 186.5) { const p = inout((t - 182.4) / 2.4); $('#cnt25').textContent = Math.round(p * 1250000).toLocaleString('ru-RU');
+    let d = ''; let lx = 0, ly = 0; for (let i = 0; i <= 40; i++) { const k = i / 40; if (k > p) break; const x = k * 740, y = 190 - (k * k * 0.8 + k * 0.2) * 170 - 8 * Math.sin(k * 14) * (1 - k); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' '; lx = x; ly = y; }
+    if (d) { $('#gr25').setAttribute('d', d); $('#gd25').setAttribute('cx', lx); $('#gd25').setAttribute('cy', ly); } }
+  if (t > 212.5 && t < 218) $('#pb28').style.width = (inout((t - 213.9) / 2.8) * 100).toFixed(1) + '%';
+  if (t > 253 && t < 266.2) { $('#tm32').textContent = Math.round(60 * (1 - inout((t - 261.6) / 3.3))); const g = ease((t - 264.9) / 0.2); const tg = $('#tg32'); tg.style.left = (4 + 34 * g) + 'px'; tg.parentElement.style.background = g > .5 ? '#ff7eb6' : '#3a3440'; }
+}; })();
+</script>
+
+<script>
+(() => { const of = window.onFrame; const $ = s => document.querySelector(s);
+window.onFrame = (t, h) => { of(t, h); const { clamp, ease, inout } = h;
+  if (t > 158.4 && t < 161.8) {
+    const n = inout((t - 159.3) / 0.55);   // день -> ночь на том же фото
+    const park = $('#park22'); park.style.filter = `brightness(${(1 - 0.62 * n).toFixed(3)}) saturate(${(1 - 0.5 * n).toFixed(3)})`;
+    park.style.transform = `scale(${(1.04 + 0.04 * clamp((t - 158.45) / 3.2)).toFixed(4)})`;
+    $('#nite22').style.opacity = n.toFixed(3);
+    const st = $('#st22'); st.style.opacity = n; if (n > 0) stars(st, t, 0.005);
+    const day = t >= 158.98 && t < 159.35, nite = t >= 159.9, pop = Math.max(0, 1 - Math.abs(t - 159.05) / 0.3);
+    $('#glow22').style.opacity = ((1 - n) * (0.55 + 0.45 * pop)).toFixed(3); $('#glow22').style.transform = `scale(${(1 + 0.35 * pop).toFixed(3)})`;
+    const moon = $('#sun22'), mp = ease((t - 159.75) / 0.4); moon.style.opacity = mp.toFixed(3);
+    moon.style.boxShadow = `inset -60px -14px 0 0 rgba(10,14,48,.96), 0 0 90px rgba(220,225,255,${(0.55 * mp).toFixed(2)})`;
+    const seq = [[158.5, '1'], [158.68, '2'], [158.86, '3'], [159.35, '1'], [159.53, '2'], [159.71, '3']];
+    let cur = ''; seq.forEach(([tt, s]) => { if (t >= tt) cur = s; });
+    const big = $('#cnt22'); big.textContent = cur; const last = seq.filter(([tt]) => t >= tt).pop(); const k = last ? ease((t - last[0]) / 0.15) : 0;
+    const fin = day || nite; big.style.transform = `scale(${(1.25 - 0.25 * k).toFixed(3)})`; big.style.top = '250px'; big.style.fontSize = '420px';
+    const lb = $('#lbl22'); if (nite) { lb.textContent = 'түн'; lb.style.color = '#ffd0e4'; } else if (day) { lb.textContent = 'күн'; lb.style.color = '#fff'; } else lb.textContent = '';
+    lb.style.transform = `scale(${(0.8 + 0.2 * ease((t - (nite ? 159.9 : 158.98)) / 0.3)).toFixed(3)})`;
+  } }; })();
+</script>
+
+<script>
+// сцены 36–49 (v4)
+(() => { const of = window.onFrame; const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+window.onFrame = (t, h) => { of(t, h); const { clamp, ease, inout } = h;
+  if (t > 304.4 && t < 312.7) { const H = 1700;
+    const K = [[304.5, 1, 960, 540], [305.2, 1, 960, 540], [306.0, 1.75, 560, 1010], [312.6, 1.82, 580, 1020]];
+    let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++;
+    const [a, A] = [K[i], K[i + 1]], q = inout((t - a[0]) / (A[0] - a[0]));
+    const s = a[1] + (A[1] - a[1]) * q, cx = a[2] + (A[2] - a[2]) * q, cy = a[3] + (A[3] - a[3]) * q;
+    const tx = Math.min(0, Math.max(1920 - 1920 * s, 960 - cx * s)), ty = Math.min(0, Math.max(1080 - H * s, 540 - cy * s));
+    $('#ytm').style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
+    const g = 0.5 + 0.5 * Math.sin(t * 4), hot = t > 306.2;
+    $('#hlm').style.boxShadow = `0 0 0 ${hot ? 3 : 0}px rgba(255,126,182,${(0.6 + 0.4 * g).toFixed(2)}), 0 0 ${(hot ? 14 + 18 * g : 0).toFixed(0)}px rgba(255,126,182,.6)`; }
+  if (t > 372.5 && t < 378.4) { $('#n40').textContent = Math.round(20 * ease((t - 374.85) / 0.6));
+    ['#rgA', '#rgB'].forEach((id, k) => { const p = (t * 0.35 + k * 0.5) % 1; $(id).style.transform = `translate(-50%,-50%) scale(${(0.85 + 0.3 * p).toFixed(3)})`; $(id).style.opacity = ((1 - p) * (k ? 0.5 : 0.9)).toFixed(3); }); }
+  $$('.ylk').forEach(p => { const L = 600; p.style.strokeDasharray = L; p.style.strokeDashoffset = (L * (1 - inout((t - +p.dataset.t - 0.1) / 0.5))).toFixed(1); });
+  if (t > 438 && t < 446.4) $$('.pcardp').forEach((el, i) => { el.style.translate = `0 ${(Math.sin(t * 1.6 + i) * 8).toFixed(1)}px`; el.style.rotate = `${(i % 2 ? 3 : -3) + Math.sin(t + i) * 1.5}deg`; });
+  if (t > 346.8 && t < 349.8) $$('.bag').forEach((el, i) => { el.style.translate = `0 ${(Math.sin(t * 3 + i * 1.3) * 14).toFixed(1)}px`; });
+  if (t > 414.9 && t < 419.7) { const hl = $('.halo'); if (hl) hl.style.transform = `scale(${(1 + 0.12 * Math.sin(t * 3)).toFixed(3)})`; }
+}; })();
+</script>
+</body></html>

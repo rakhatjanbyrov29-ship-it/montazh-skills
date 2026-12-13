@@ -13,7 +13,7 @@ n0 = len(keep)
 # хвост: 629.20–629.50 из FX3, LUT SLog3→709 + Kodak 2383, подгонка среднего/контраста к последнему кадру экспорта
 TAIL = 9
 tmp = 'media/tail'; os.makedirs(tmp, exist_ok=True)
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '629.20', '-t', f'{TAIL / FPS:.3f}', '-i', r'C:\Users\<имя>\Desktop\ержан\FX3_1574.MP4', '-an',
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '629.20', '-t', f'{TAIL / FPS:.3f}', '-i', r'C:\Users\nur_s\Desktop\ержан\FX3_1574.MP4', '-an',
                 '-vf', 'fps=30,scale=1080:1920,format=rgb48le,lut3d=a/lut1.cube,lut3d=a/lut2.cube,format=rgb24', f'{tmp}/%05d.png'], check=True)
 ref = cv2.imdecode(np.fromfile(f'media/frames/{src[-1]}', np.uint8), cv2.IMREAD_COLOR).astype(np.float32)
 tf = sorted(os.listdir(tmp))
@@ -36,9 +36,9 @@ segs, prev = [], 0
 for a, b in CUTS:
     segs.append(v[int(prev / FPS * SR):int(a / FPS * SR)]); prev = b
 segs.append(v[int(prev / FPS * SR):int(691 / FPS * SR)])
-tail = load(['-ss', '629.20', '-t', f'{TAIL / FPS:.3f}', '-i', r'C:\Users\<имя>\Desktop\ержан\FX3_1574.MP4'])
+tail = load(['-ss', '629.20', '-t', f'{TAIL / FPS:.3f}', '-i', r'C:\Users\nur_s\Desktop\ержан\FX3_1574.MP4'])
 ref_rms = np.sqrt(np.mean(v[int(22.88 * SR):int(23.02 * SR)] ** 2))
-src_rms = np.sqrt(np.mean(load(['-ss', '629.06', '-t', '0.14', '-i', r'C:\Users\<имя>\Desktop\ержан\FX3_1574.MP4']) ** 2))
+src_rms = np.sqrt(np.mean(load(['-ss', '629.06', '-t', '0.14', '-i', r'C:\Users\nur_s\Desktop\ержан\FX3_1574.MP4']) ** 2))
 tail *= ref_rms / max(src_rms, 1e-6)
 fade = int(0.006 * SR)
 out = segs[0]

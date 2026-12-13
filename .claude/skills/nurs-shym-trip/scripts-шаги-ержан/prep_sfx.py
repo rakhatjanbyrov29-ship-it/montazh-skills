@@ -2,7 +2,7 @@
 # Готовит профессиональные звуки из папки пользователя МОНТАЖ\ЗВУКИ: обрезка тишины, длина, затухание, пик -1 dBFS.
 # Пишет a/sfx_pro/<имя>.wav и a/sfx_pro/peaks.json (где внутри файла пик — чтобы ставить пик ровно на событие).
 import subprocess, json, os, numpy as np
-B = r'C:\Users\<имя>\Desktop\МОНТАЖ\ЗВУКИ'
+B = r'C:\Users\nur_s\Desktop\МОНТАЖ\ЗВУКИ'
 SP = os.path.join(B, 'Саунд Пак')
 MAP = {  # имя в скилле: (файл, макс. длина, пик-выравнивание)
     'thud':  (os.path.join(SP, 'Transitions', 'TRANSITION 6.wav'), 0.9, False),
