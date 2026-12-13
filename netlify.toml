@@ -1,0 +1,13 @@
+# Сайт syr-jastary папкасында. Netlify UI-да Base directory бос болса,
+# осы файл оны көрсетеді. Негізгі баптау: syr-jastary/netlify.toml.
+
+[build]
+  base = "syr-jastary"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

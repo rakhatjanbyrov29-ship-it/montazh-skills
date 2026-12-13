@@ -1,0 +1,16 @@
+# Netlify: Next.js сайтын серверлік функциялармен жинау.
+# Netlify UI-да Base directory = syr-jastary болуы керек
+# (немесе репозиторий түбіріндегі netlify.toml осы папканы көрсетеді).
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Next.js Runtime: беттерді, /admin, /api және proxy (middleware) үшін
+# серверлік функцияларды жасайды. Онсыз .next статикалық файл ретінде
+# жарияланады да, барлық бетте 404 шығады.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

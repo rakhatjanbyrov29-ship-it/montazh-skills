@@ -22,3 +22,17 @@
 2. админ-панельдің «Баптаулар → SYR AI» бөлімінде қосқыштың қосулы тұруы.
 
 Маршрут (`/api/ai`) нақты кілтпен **әлі тексерілмеген**. Жұртшылыққа ашпас бұрын жауаптарын тексеріңіз.
+
+# Netlify
+
+Сайт `syr-jastary` папкасында, сондықтан Netlify-ға мынаны көрсету керек:
+
+1. **Site configuration → Build & deploy → Build settings**:
+   - Base directory: `syr-jastary`
+   - Build command: `npm run build`
+   - Publish directory: `syr-jastary/.next` (UI-да осылай көрінеді)
+2. Баптаулар `syr-jastary/netlify.toml` файлында да жазылған. Онда `@netlify/plugin-nextjs` (Next.js Runtime) қосылған. Ол беттер, `/admin`, `/api` және proxy (middleware) үшін серверлік функцияларды жасайды. Build логында **«Functions bundling»** бөлімінде `___netlify-server-handler` және Edge Functions-та `___netlify-edge-handler-node-middleware` көрінуі керек. «0 functions» деп тұрса, сайт 404 береді.
+3. **Environment variables** бөлімінде `NEXT_PUBLIC_SUPABASE_URL` пен `NEXT_PUBLIC_SUPABASE_ANON_KEY` бір Supabase жобасынан алынуы керек (Supabase → Project Settings → API, бір беттен).
+4. Өзгерістен кейін **Deploys → Trigger deploy → Clear cache and deploy site**.
+
+Supabase-та «permission denied» шықса, `supabase/migrations/20261213010000_grants.sql` файлын SQL Editor-да іске қосыңыз.

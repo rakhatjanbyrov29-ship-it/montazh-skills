@@ -21,7 +21,16 @@ select set_config('request.jwt.claims', '{"role":"anon"}', false);
 select pg_temp.check((select count(*) from public.news) = 1, 'anon жоба жаңалықты көрмейді');
 select pg_temp.check((select count(*) from public.leaders) = 4, 'anon басшылықты көреді');
 select pg_temp.check((select count(*) from public.stats) = 0, 'жарияланбаған статистика жасырын');
-select pg_temp.check((select count(*) from public.applications) = 0, 'anon өтініштерді оқи алмайды');
+do $$ begin
+  begin perform count(*) from public.applications; raise exception 'FAIL: anon өтініштерді оқыды';
+  exception when insufficient_privilege then raise notice 'ok: anon өтініштерді оқи алмайды'; end;
+  begin perform count(*) from public.event_registrations; raise exception 'FAIL: anon тіркелімдерді оқыды';
+  exception when insufficient_privilege then raise notice 'ok: anon тіркелімдерді оқи алмайды'; end;
+  begin perform count(*) from public.profiles; raise exception 'FAIL: anon профильдерді оқыды';
+  exception when insufficient_privilege then raise notice 'ok: anon профильдерді оқи алмайды'; end;
+  begin perform count(*) from public.audit_log; raise exception 'FAIL: anon журналды оқыды';
+  exception when insufficient_privilege then raise notice 'ok: anon журналды оқи алмайды'; end;
+end $$;
 insert into public.applications (kind, full_name, phone, message, consent) values ('head', 'Тест Тестов', '+7 700 000 00 00', 'Сәлеметсіз бе, сұрағым бар', true);
 select pg_temp.check(true, 'anon өтініш жібере алады');
 do $$ begin

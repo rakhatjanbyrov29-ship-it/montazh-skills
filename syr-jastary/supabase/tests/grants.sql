@@ -1,4 +1,3 @@
--- Supabase әдепкі гранттары (жобада бар, тест үшін қайталанады)
-grant select, insert, update, delete on all tables in schema public to anon, authenticated;
-grant usage, select on all sequences in schema public to anon, authenticated;
+-- Supabase storage схемасының әдепкі гранттары (жобада бар, тест үшін қайталанады).
+-- public схемасының гранттары миграцияда: 20261213010000_grants.sql
 grant select, insert, update, delete on storage.objects to anon, authenticated;
