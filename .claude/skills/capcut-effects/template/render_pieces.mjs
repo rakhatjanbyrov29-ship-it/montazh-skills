@@ -7,7 +7,9 @@ import { execFileSync } from 'child_process';
 const OUT = process.argv[2], FPS = 30, PAGES = 4, W = 1920, H = 1080, SR = 48000;
 const DUR = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', 'media/cut.mp4']).toString().trim();
 fs.mkdirSync(OUT, { recursive: true });
-const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(f => fs.existsSync(f));
+const CHROME = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome'].find(f => f && fs.existsSync(f));
+if (!CHROME) { console.error('Не нашёл Google Chrome. Установи его с google.com/chrome и запусти снова.'); process.exit(1); }
 const browsers = [];
 const open = async () => {
   const br = await puppeteer.launch({ headless: true, executablePath: CHROME, protocolTimeout: 600000,
