@@ -8,6 +8,8 @@ import { roofYAt, type SectorLayout, type StadiumLayout } from "./layout";
 import { MAT } from "./materials";
 import { Beams, boxUV, unitCyl, type Beam } from "./geo";
 import { imageTexture, pressTexture, sectorSignTexture } from "./textures";
+import { seatStatus, useTickets } from "../tickets/store";
+import { STATUS_COLOR } from "../tickets/colors";
 
 const UP = new THREE.Vector3(0, 1, 0);
 const RED = new THREE.Color("#d71920");
@@ -104,6 +106,8 @@ function SectorBlock({ s, registry, logo }: { s: SectorLayout; registry: SeatMes
   const tierMat = useMemo(() => MAT.concrete.clone(), []);
   const seatMat = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.0, envMapIntensity: 1.4 }), []);
   const inst = useRef<THREE.InstancedMesh>(null);
+  const matchId = useStore((st) => st.matchId);
+  const rev = useTickets((t) => t.rev);
 
   useLayoutEffect(() => {
     const m = inst.current!;
@@ -122,6 +126,17 @@ function SectorBlock({ s, registry, logo }: { s: SectorLayout; registry: SeatMes
     registry.set(id, { mesh: m, center: s.center });
     return () => void registry.delete(id);
   }, [s, id, registry]);
+
+  // Режим продажи: свободные кресла сохраняют настоящий цвет, остальные окрашены по статусу.
+  useLayoutEffect(() => {
+    const m = inst.current!;
+    const c = new THREE.Color();
+    s.seats.forEach((seat, i) => {
+      const st = matchId ? seatStatus(matchId, seat) : "free";
+      m.setColorAt(i, st === "free" ? c.set(seat.color) : c.set(STATUS_COLOR[st]));
+    });
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  }, [s, matchId, rev]);
 
   useEffect(() => {
     const k = selected ? 0.35 : hovered ? 0.25 : 0;

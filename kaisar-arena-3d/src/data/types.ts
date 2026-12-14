@@ -51,8 +51,8 @@ export interface StadiumConfig {
   palette: SeatPalette;
 }
 
-/** Статусы места на будущее (продажа билетов). */
-export type SeatStatus = "free" | "reserved" | "sold" | "blocked";
+/** Статус места на конкретный матч. selected — место в корзине покупателя. */
+export type SeatStatus = "free" | "selected" | "reserved" | "sold" | "blocked";
 
 export interface Seat {
   /** Уникальный ID, например "A3-R05-S12" */

@@ -5,6 +5,8 @@ export type Lighting = "day" | "sunset" | "night";
 export type ViewMode = "overview" | "sector" | "seat";
 /** Качество графики: подбирается автоматически по устройству и частоте кадров */
 export type Quality = "high" | "medium" | "low";
+/** Страницы продажи билетов поверх 3D-стадиона */
+export type Overlay = "matches" | "cart" | "checkout" | "tickets" | null;
 
 export interface AppState {
   lang: Lang;
@@ -21,6 +23,11 @@ export interface AppState {
   quality: Quality;
   /** верхняя граница качества для этого устройства */
   maxQuality: Quality;
+  /** выбранный матч (режим покупки билетов); null — просто осмотр стадиона */
+  matchId: string | null;
+  overlay: Overlay;
+  /** выбранный ряд в панели выбора мест */
+  pickRow: number | null;
 }
 
 const saved = (() => {
@@ -45,6 +52,9 @@ let state: AppState = {
   sectorPanelOpen: false,
   quality: initialQuality(),
   maxQuality: initialQuality(),
+  matchId: null,
+  overlay: null,
+  pickRow: null,
 };
 
 function initialQuality(): Quality {
@@ -86,8 +96,13 @@ export function useStore<T>(sel: (s: AppState) => T): T {
 
 export const actions = {
   overview: () => store.set({ mode: "overview", sectorId: null, seatId: null }),
-  selectSector: (id: string) => store.set({ mode: "sector", sectorId: id, seatId: null, sectorPanelOpen: false }),
+  selectSector: (id: string) => store.set({ mode: "sector", sectorId: id, seatId: null, sectorPanelOpen: false, pickRow: null }),
   /** выбор кресла сразу переносит камеру на уровень глаз зрителя */
-  selectSeat: (seatId: string, sectorId: string) => store.set({ mode: "seat", sectorId, seatId, hoveredSeat: null, hoveredSector: null, sectorPanelOpen: false }),
+  selectSeat: (seatId: string, sectorId: string) =>
+    store.set({ mode: "seat", sectorId, seatId, hoveredSeat: null, hoveredSector: null, sectorPanelOpen: false, pickRow: Number(seatId.slice(-6, -4)) || null }),
   backToSector: () => state.sectorId && store.set({ mode: "sector" }),
+  /** выбрать матч: дальше покупатель выбирает сектор, ряд и место на 3D-модели */
+  chooseMatch: (matchId: string) => store.set({ matchId, overlay: null, sectorPanelOpen: state.mode === "overview" }),
+  open: (overlay: Overlay) => store.set({ overlay, sectorPanelOpen: false }),
+  close: () => store.set({ overlay: null }),
 };

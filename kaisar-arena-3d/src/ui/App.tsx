@@ -5,6 +5,8 @@ import { useT, type TKey } from "../i18n";
 import { STADIUM_CONFIG } from "../data/stadium.config";
 import type { StandId } from "../data/types";
 import logo from "../assets/fc-kaysar-logo.jpg";
+import { cartActions, tickets } from "../tickets/store";
+import { CartSheet, HoldWatcher, MatchBar, MatchesPage, RowPicker, SeatSale, TicketButtons, TicketsPage, Toast, sectorSaleLine } from "../tickets/Tickets";
 
 const Icon = {
   home: <path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10" />,
@@ -36,12 +38,23 @@ function TopBar() {
           </p>
         </div>
       </div>
-      <div className="langs glass" role="group" aria-label="Language">
-        {(["kk", "ru", "en"] as Lang[]).map((l) => (
-          <button key={l} className={lang === l ? "on" : ""} onClick={() => store.set({ lang: l })}>
-            {l === "kk" ? "ҚАЗ" : l === "ru" ? "РУС" : "ENG"}
-          </button>
-        ))}
+      <div className="top-right">
+        <TicketButtons />
+        <div className="langs glass" role="group" aria-label="Language">
+          {(["kk", "ru", "en"] as Lang[]).map((l) => (
+            <button
+              key={l}
+              className={lang === l ? "on" : ""}
+              onClick={() => {
+                // на телефоне виден только текущий язык: нажатие переключает на следующий
+                const cycle = l === lang && window.matchMedia("(max-width: 680px)").matches;
+                store.set({ lang: cycle ? (lang === "kk" ? "ru" : lang === "ru" ? "en" : "kk") : l });
+              }}
+            >
+              {l === "kk" ? "ҚАЗ" : l === "ru" ? "РУС" : "ENG"}
+            </button>
+          ))}
+        </div>
       </div>
     </header>
   );
@@ -131,12 +144,13 @@ function Info() {
   const sectorId = useStore((s) => s.sectorId);
   const seatId = useStore((s) => s.seatId);
   const hoveredSeat = useStore((s) => s.hoveredSeat);
+  const matchId = useStore((s) => s.matchId);
   if (mode === "overview" || !sectorId) return null;
   const s = LAYOUT.byId.get(sectorId)!;
   const seat = seatId && mode === "seat" ? LAYOUT.seatById.get(seatId) : null;
   const hs = mode === "sector" && hoveredSeat ? LAYOUT.seatById.get(hoveredSeat) : null;
   return (
-    <aside className="info glass" aria-live="polite">
+    <aside className={`info glass ${matchId ? "sale" : ""}`} aria-live="polite">
       <div className="head">
         <span className="badge">{s.config.id}</span>
         <div>
@@ -146,7 +160,17 @@ function Info() {
           <p className="muted">{t(STAND_LABEL[s.config.stand])}</p>
         </div>
       </div>
-      {seat ? (
+      {seat && matchId ? (
+        <>
+          <SeatSale seat={seat} />
+          {seat.isPress && <p className="press">{t("press")}</p>}
+          <div className="actions">
+            <button className="ghost" onClick={actions.backToSector}>
+              <Svg d="back" /> {t("backToSector")}
+            </button>
+          </div>
+        </>
+      ) : seat ? (
         <>
           <dl>
             <div>
@@ -167,9 +191,21 @@ function Info() {
           </p>
           {seat.isPress && <p className="press">{t("press")}</p>}
           <p className="muted small">{t("seatHint")}</p>
-          <div className="actions">
+          <div className="actions col">
+            <button className="primary wide" onClick={() => actions.open("matches")}>
+              {t("buyTickets")}
+            </button>
             <button className="ghost" onClick={actions.backToSector}>
               <Svg d="back" /> {t("backToSector")}
+            </button>
+          </div>
+        </>
+      ) : matchId ? (
+        <>
+          <RowPicker s={s} />
+          <div className="actions">
+            <button className="ghost" onClick={actions.overview}>
+              <Svg d="back" /> {t("overview")}
             </button>
           </div>
         </>
@@ -215,7 +251,7 @@ function Tooltip() {
     <div ref={ref} className={`tip ${s && mode !== "seat" ? "show" : ""}`} aria-hidden>
       {s && (
         <>
-          <b>{s.config.id}</b> · {s.seats.length} {t("seats")}
+          <b>{s.config.id}</b> · {sectorSaleLine(s.config.id, t) ?? `${s.seats.length} ${t("seats")}`}
         </>
       )}
     </div>
@@ -236,16 +272,25 @@ function Loader() {
 function Hint() {
   const t = useT();
   const mode = useStore((s) => s.mode);
-  return <p className="hint">{mode === "seat" ? t("seatHint") : t("hint")}</p>;
+  const sale = useStore((s) => !!s.matchId);
+  return <p className="hint">{mode === "seat" ? t("seatHint") : sale && mode === "overview" ? t("pickSector") : t("hint")}</p>;
 }
 
 export function App() {
+  const overlay = useStore((s) => s.overlay);
+  const sale = useStore((s) => !!s.matchId);
   useEffect(() => {
     document.documentElement.lang = store.get().lang;
     const off = store.subscribe(() => (document.documentElement.lang = store.get().lang));
     const dbg = import.meta.env.DEV || location.search.includes("debug");
-    if (dbg) (window as unknown as Record<string, unknown>).__kaisar = { store, actions, layout: LAYOUT };
-    const key = (e: KeyboardEvent) => e.key === "Escape" && (store.get().mode === "seat" ? actions.backToSector() : actions.overview());
+    if (dbg) (window as unknown as Record<string, unknown>).__kaisar = { store, actions, layout: LAYOUT, tickets, cartActions };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const st = store.get();
+      if (st.overlay) return actions.close();
+      if (st.mode === "seat") actions.backToSector();
+      else actions.overview();
+    };
     window.addEventListener("keydown", key);
     return () => {
       off();
@@ -253,16 +298,22 @@ export function App() {
     };
   }, []);
   return (
-    <div className="app">
+    <div className={`app ${overlay ? "has-overlay" : ""} ${sale ? "sale" : ""}`}>
       <div className="stage">
         <StadiumScene />
       </div>
       <TopBar />
+      <MatchBar />
       <SectorPanel />
       <Info />
       <Hint />
       <Toolbar />
       <Tooltip />
+      <MatchesPage />
+      <CartSheet />
+      <TicketsPage />
+      <Toast />
+      <HoldWatcher />
       <Loader />
     </div>
   );
