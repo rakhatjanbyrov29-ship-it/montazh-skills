@@ -58,7 +58,7 @@ export function Hero({ lang, t, image }: { lang: Locale; t: Dict; image: string 
           </span>
         </h1>
         <div className="mt-8 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-          <p data-hero-rest className="max-w-xl text-lg text-white/90 sm:text-xl">
+          <p data-hero-rest className="max-w-xl font-serif-display text-xl text-white/90 italic sm:text-2xl">
             {t.hero.subtitle}
           </p>
           <div data-hero-rest className="flex flex-wrap gap-3">

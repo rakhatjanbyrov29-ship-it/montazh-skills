@@ -6,6 +6,15 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ---------- Қосымша шрифттер (OFL, public/fonts, тек латын + кирилл + қазақ әріптері) ----------
+   Браузер шрифтті тек бетте қолданылғанда ғана жүктейді.
+   Neutral Face және Nyght Serif-те қазақ әріптері жоқ — тек латын сөздерге. */
+@font-face { font-family: "Montserrat Thin"; src: url("/fonts/Montserrat-Thin.woff2") format("woff2"); font-weight: 100; font-style: normal; font-display: swap; }
+@font-face { font-family: "Neutral Face"; src: url("/fonts/NeutralFace-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "NotepadFont"; src: url("/fonts/NotepadFont.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Serif Display"; src: url("/fonts/NotoSerifDisplay-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Nyght Serif"; src: url("/fonts/NyghtSerif-MediumItalic.woff2") format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
+
 /*
   Сыр жастары — бояу жүйесі: Premium Beige Glassmorphism.
   Шампань, құм, кілегей және кофе реңктері + мөлдір күңгірт шыны.
@@ -121,6 +130,11 @@
   --font-sans: "Golos Text Variable", "Golos Text", system-ui, sans-serif;
   --font-display: "Geologica Variable", "Geologica", "Golos Text Variable", system-ui, sans-serif;
   --font-heading: var(--font-display);
+  --font-thin: "Montserrat Thin", "Montserrat", var(--font-sans);
+  --font-neutral: "Neutral Face", var(--font-display);
+  --font-notepad: "NotepadFont", var(--font-sans);
+  --font-serif-display: "Noto Serif Display", Georgia, serif;
+  --font-nyght: "Nyght Serif", "Noto Serif Display", Georgia, serif;
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);

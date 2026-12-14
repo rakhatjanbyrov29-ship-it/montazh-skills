@@ -31,7 +31,7 @@ export function SyrAi({ lang, t, enabled }: { lang: Locale; t: Dict; enabled: bo
   return (
     <div className="glass grid gap-8 rounded-3xl p-8 text-ink sm:p-12 lg:grid-cols-[1fr_1.2fr]">
       <div>
-        <h2 id="ai-title" className="text-4xl font-bold sm:text-5xl">
+        <h2 id="ai-title" className="font-neutral text-4xl font-bold tracking-[0.02em] sm:text-5xl">
           {t.ai.title}
         </h2>
         <p className="mt-4 max-w-md text-ink-soft">{t.ai.lead}</p>

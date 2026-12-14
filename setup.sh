@@ -10,6 +10,16 @@ SUDO=""; [ "$(id -u)" != "0" ] && SUDO="sudo"
 $SUDO apt-get update -y
 $SUDO apt-get install -y ffmpeg wget unzip fonts-dejavu fonts-liberation
 
+# 1б. Свои шрифты из папки fonts/ репозитория (Montserrat Thin, Neutral Face, NotepadFont, Noto Serif Display, Nyght Serif)
+for d in montazh-skills/fonts fonts "$(dirname "$0")/fonts"; do
+  if [ -d "$d" ]; then
+    $SUDO mkdir -p /usr/local/share/fonts/custom
+    $SUDO cp "$d"/*.ttf "$d"/*.otf /usr/local/share/fonts/custom/ 2>/dev/null || true
+    $SUDO fc-cache -f >/dev/null && echo "Шрифты установлены из $d"
+    break
+  fi
+done
+
 # 2. Google Chrome — все скиллы ищут его по пути /usr/bin/google-chrome
 if [ ! -x /usr/bin/google-chrome ]; then
   wget -q -O /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
