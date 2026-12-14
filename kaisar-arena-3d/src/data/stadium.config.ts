@@ -23,7 +23,7 @@ const sectors: SectorConfig[] = [
 const stands: StandGeometry[] = [
   { stand: "A", front: 42, firstRowHeight: 1.6, rowDepth: 0.85, rowRise: 0.45, seatWidth: 0.5, aisleWidth: 1.2 },
   { stand: "B", front: 42, firstRowHeight: 1.6, rowDepth: 0.85, rowRise: 0.45, seatWidth: 0.5, aisleWidth: 1.2 },
-  { stand: "C", front: 61.5, firstRowHeight: 1.6, rowDepth: 0.85, rowRise: 0.42, seatWidth: 0.5, aisleWidth: 1.2 },
+  { stand: "C", front: 61.5, firstRowHeight: 1.6, rowDepth: 0.85, rowRise: 0.42, seatWidth: 0.5, aisleWidth: 1.2, reverseNumbering: true },
   { stand: "D", front: 61.5, firstRowHeight: 1.6, rowDepth: 0.85, rowRise: 0.42, seatWidth: 0.5, aisleWidth: 1.2 },
 ];
 

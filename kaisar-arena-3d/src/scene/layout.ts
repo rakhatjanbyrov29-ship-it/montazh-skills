@@ -82,7 +82,9 @@ export function buildLayout(cfg: StadiumConfig): StadiumLayout {
 
   for (const stand of ["A", "B", "C", "D"] as StandId[]) {
     const geom = cfg.stands.find((g) => g.stand === stand)!;
-    const list = cfg.sectors.filter((s) => s.stand === stand).sort((a, b) => a.index - b.index);
+    const sorted = cfg.sectors.filter((s) => s.stand === stand).sort((a, b) => a.index - b.index);
+    // list — порядок размещения вдоль трибуны (слева направо, если смотреть с поля)
+    const list = geom.reverseNumbering ? sorted.reverse() : sorted;
     const d = new THREE.Vector3(...STAND_DIR[stand]);
     const t = new THREE.Vector3().crossVectors(d, UP);
     const total = list.reduce((a, s) => a + sectorWidth(s, geom), 0);

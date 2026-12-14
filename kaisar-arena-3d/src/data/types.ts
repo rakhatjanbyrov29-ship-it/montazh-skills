@@ -31,6 +31,8 @@ export interface StandGeometry {
   rowRise: number;
   seatWidth: number;
   aisleWidth: number;
+  /** Нумерация секторов идёт в обратную сторону вдоль трибуны (геометрия не меняется) */
+  reverseNumbering?: boolean;
 }
 
 export interface SeatPalette {
