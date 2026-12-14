@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import "../globals.css";
+import { SiteBackdrop } from "@/components/site/backdrop";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { Providers } from "@/components/site/providers";
-import { getContacts, getSeo } from "@/lib/data";
+import { getBackgroundPhotos, getContacts, getSeo } from "@/lib/data";
 import { getDict, isLocale, locales } from "@/lib/i18n";
 
 export const revalidate = 60;
@@ -34,8 +35,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f7f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1b27" },
+    { media: "(prefers-color-scheme: light)", color: "#f3ece2" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1511" },
   ],
 };
 
@@ -43,11 +44,12 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = getDict(lang);
-  const contacts = await getContacts();
+  const [contacts, backdrop] = await Promise.all([getContacts(), getBackgroundPhotos()]);
   return (
     <html lang={lang === "kz" ? "kk" : "ru"} suppressHydrationWarning>
       <body>
         <Providers>
+          <SiteBackdrop photos={backdrop} />
           <a href="#main" className="skip-link">
             {t.skip}
           </a>

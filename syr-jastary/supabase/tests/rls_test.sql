@@ -100,4 +100,27 @@ do $$ begin
   exception when raise_exception then raise notice 'ok: соңғы owner-ді алып тастауға болмайды'; end;
 end $$;
 reset role;
+
+-- 6) Фондық суреттер (site_settings.background_photos)
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal2"}', false);
+insert into public.site_settings (key, value, is_public)
+  values ('background_photos', '{"photos":[{"id":"a","url":"/img/building.webp"},{"id":"b","url":"/img/b.webp"}]}', true)
+  on conflict (key) do update set value = excluded.value, is_public = excluded.is_public;
+update public.site_settings set value = '{"photos":[{"id":"b","url":"/img/b.webp"},{"id":"a","url":"/img/building.webp"}]}' where key = 'background_photos';
+select pg_temp.check((select value->'photos'->0->>'id' from public.site_settings where key = 'background_photos') = 'b', 'әкімші фон ретін сақтайды');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal2"}', false);
+update public.site_settings set value = '{"photos":[]}' where key = 'background_photos';
+reset role;
+select pg_temp.check((select jsonb_array_length(value->'photos') from public.site_settings where key = 'background_photos') = 2, 'редактор фонды өзгерте алмайды');
+set role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', false);
+select pg_temp.check((select jsonb_array_length(value->'photos') from public.site_settings where key = 'background_photos') = 2, 'келуші фонды көреді');
+do $$ begin
+  begin update public.site_settings set value = '{}' where key = 'background_photos'; raise exception 'FAIL: anon фонды өзгертті';
+  exception when insufficient_privilege then raise notice 'ok: anon фонды өзгерте алмайды'; end;
+end $$;
+reset role;
 \echo 'RLS TESTS PASSED'

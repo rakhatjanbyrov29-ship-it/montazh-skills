@@ -220,3 +220,19 @@ export async function getOpportunityCards(lang: Locale): Promise<Record<Opportun
     }),
   ) as Record<OpportunityCategory, OpportunityCard>;
 }
+
+/* ---------- Беттің фондық суреттері ---------- */
+export type BackgroundPhoto = { id: string; url: string };
+
+/**
+ * Админ «Дизайн» бөлімінде жүктеген суреттер, ретімен.
+ * Бос болса — медиатекадағы жарияланған фотолар, олар да жоқ болса — орталық ғимаратының суреті.
+ */
+export async function getBackgroundPhotos(): Promise<{ url: string }[]> {
+  const s = await getSetting<{ photos?: BackgroundPhoto[] }>("background_photos");
+  const own = (s?.photos ?? []).filter((p) => typeof p?.url === "string" && /^(\/|https:\/\/)/.test(p.url));
+  if (own.length) return own.map((p) => ({ url: p.url }));
+  const media = (await getMedia()).filter((m) => m.kind === "photo" && /^(\/|https:\/\/)/.test(m.url)).slice(0, 8);
+  if (media.length) return media.map((m) => ({ url: m.url }));
+  return [{ url: "/img/building.webp" }];
+}

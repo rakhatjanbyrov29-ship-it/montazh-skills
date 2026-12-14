@@ -7,77 +7,97 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Сыр жастары — бояу жүйесі.
-  Логотиптегі төрт түс (Сыр көгі, күріш жасылы, күн қызғылт сарысы, күміс)
-  және ғимарат қасбетінің сарысы.
+  Сыр жастары — бояу жүйесі: Premium Beige Glassmorphism.
+  Шампань, құм, кілегей және кофе реңктері + мөлдір күңгірт шыны.
+  Логотиптің өз түстері (Сыр көгі, жасыл, қызғылт сары) тек ұсақ белгілерде қалады.
 */
 :root {
-  --paper: #f4f7f8;
-  --paper-2: #e9f0f2;
-  --ink: #0f2638;
-  --ink-soft: #3f5668;
-  --line: #cfdbe1;
+  --paper: #f3ece2; /* ашық бежевый — негізгі фон */
+  --paper-2: #e9dfd0; /* құм */
+  --ink: #2b2119; /* қою кофе — мәтін */
+  --ink-soft: #5f4e40; /* кофе — қосымша мәтін, фонда 7:1 */
+  --line: #d9cbb8;
   --syr: #0a8fd6;
-  --syr-ink: #0565a1;
+  --syr-ink: #7a5130; /* карамель-кофе: сілтемелер мен фокус */
   --deep: #1b45c4;
   --green: #0b8a3e;
   --green-deep: #0d5a37;
   --orange: #ef7d10;
-  --facade: #f2c21a;
+  --facade: #d9b27c; /* шампань-алтын: негізгі батырмалар */
+  --facade-deep: #c79a5f;
   --silver: #a7b2b9;
+
+  /* Шыны беттер */
+  --glass: rgb(255 250 243 / 0.56);
+  --glass-strong: rgb(255 251 246 / 0.78);
+  --glass-border: rgb(255 255 255 / 0.62);
+  --glass-edge: rgb(255 255 255 / 0.85);
+  --glass-shadow: 0 1px 1px rgb(84 58 32 / 0.04), 0 12px 32px -14px rgb(84 58 32 / 0.22);
+  --glass-blur: 20px;
+  --glass-button: rgb(255 255 255 / 0.38);
 
   --background: var(--paper);
   --foreground: var(--ink);
-  --card: #ffffff;
+  --card: #fbf7f1;
   --card-foreground: var(--ink);
-  --popover: #ffffff;
+  --popover: #fbf7f1;
   --popover-foreground: var(--ink);
-  --primary: var(--syr-ink);
-  --primary-foreground: #ffffff;
+  --primary: var(--ink);
+  --primary-foreground: #fbf7f1;
   --secondary: var(--paper-2);
   --secondary-foreground: var(--ink);
   --muted: var(--paper-2);
   --muted-foreground: var(--ink-soft);
   --accent: var(--paper-2);
   --accent-foreground: var(--ink);
-  --destructive: #c0262d;
+  --destructive: #b3261e;
   --border: var(--line);
-  --input: #b9c8d0;
+  --input: #c9b8a2;
   --ring: var(--syr-ink);
   --radius: 0.75rem;
-  --chart-1: var(--syr);
+  --chart-1: var(--syr-ink);
   --chart-2: var(--green);
   --chart-3: var(--orange);
-  --chart-4: var(--deep);
+  --chart-4: var(--facade-deep);
   --chart-5: var(--facade);
-  --sidebar: #ffffff;
+  --sidebar: #fbf7f1;
   --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--syr-ink);
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: #fbf7f1;
   --sidebar-accent: var(--paper-2);
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--line);
   --sidebar-ring: var(--syr-ink);
 }
 
+/* Қараңғы тақырып: эспрессо, көк реңк жоқ */
 .dark {
-  --paper: #0b1b27;
-  --paper-2: #13283a;
-  --ink: #e6eef2;
-  --ink-soft: #a3b6c3;
-  --line: #24405a;
+  --paper: #1b1511;
+  --paper-2: #2a211a;
+  --ink: #f3e9dc;
+  --ink-soft: #c9b6a2;
+  --line: #44372c;
   --syr: #3fb2ee;
-  --syr-ink: #6cc6f4;
+  --syr-ink: #e0bb8d;
   --green: #3cbf6c;
   --orange: #f59a3d;
+  --facade: #d9b27c;
+  --facade-deep: #e6c493;
 
-  --card: #102434;
-  --popover: #102434;
-  --primary: var(--syr-ink);
-  --primary-foreground: #06202f;
-  --input: #2f4d66;
-  --destructive: #ff6b6b;
-  --sidebar: #0e2131;
+  --glass: rgb(48 38 30 / 0.55);
+  --glass-strong: rgb(40 32 25 / 0.82);
+  --glass-border: rgb(255 236 214 / 0.12);
+  --glass-edge: rgb(255 236 214 / 0.22);
+  --glass-shadow: 0 1px 1px rgb(0 0 0 / 0.2), 0 16px 36px -16px rgb(0 0 0 / 0.6);
+  --glass-button: rgb(255 236 214 / 0.07);
+
+  --card: #241c16;
+  --popover: #241c16;
+  --primary: var(--ink);
+  --primary-foreground: #1b1511;
+  --input: #5a4a3c;
+  --destructive: #ff8a80;
+  --sidebar: #211913;
 }
 
 @theme inline {
@@ -95,6 +115,7 @@
   --color-green-deep: var(--green-deep);
   --color-orange: var(--orange);
   --color-facade: var(--facade);
+  --color-facade-deep: var(--facade-deep);
   --color-silver: var(--silver);
 
   --font-sans: "Golos Text Variable", "Golos Text", system-ui, sans-serif;
@@ -172,7 +193,7 @@
   }
   ::selection {
     background: var(--facade);
-    color: #0f2638;
+    color: #2b2119;
   }
 }
 
@@ -211,4 +232,81 @@ html.lenis body {
 }
 .skip-link:focus {
   top: 1rem;
+}
+
+/* ---------- Шыны (frosted glass) ---------- */
+/* Мөлдір бет: артындағы фон 20px бұлдырайды, жоғарғы жиекте нәзік жарық */
+@utility glass {
+  background-color: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-edge),
+    inset 1px 0 0 0 rgb(255 255 255 / 0.08),
+    var(--glass-shadow);
+}
+/* Тығызырақ шыны: мәзір, диалог, формалар */
+@utility glass-strong {
+  background-color: var(--glass-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  backdrop-filter: blur(24px) saturate(1.3);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-edge),
+    var(--glass-shadow);
+}
+/* Шыны батырма (қосымша) */
+@utility glass-button {
+  background-color: var(--glass-button);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 0 var(--glass-edge);
+}
+/* Шампань-алтын негізгі батырма */
+@utility btn-champagne {
+  background-image: linear-gradient(180deg, #e6c597 0%, var(--facade) 55%, var(--facade-deep) 100%);
+  color: #2b2119;
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.55),
+    0 6px 18px -8px rgb(122 81 48 / 0.55);
+}
+
+/* backdrop-filter жоқ браузерлерде мөлдірлікті азайтамыз */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass: rgb(251 247 241 / 0.94);
+    --glass-strong: rgb(251 247 241 / 0.97);
+  }
+  .dark {
+    --glass: rgb(36 28 22 / 0.95);
+    --glass-strong: rgb(36 28 22 / 0.97);
+  }
+}
+
+/* ---------- Фондық суреттер ---------- */
+.site-backdrop__photo {
+  transition: opacity 2.4s ease-in-out;
+  filter: blur(3px) saturate(0.85) sepia(0.12);
+}
+.site-backdrop__left {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%);
+}
+.site-backdrop__right {
+  -webkit-mask-image: linear-gradient(270deg, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%);
+  mask-image: linear-gradient(270deg, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%);
+}
+@media (max-width: 767px) {
+  .site-backdrop__left,
+  .site-backdrop__right {
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.4) 35%, transparent 70%);
+    mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.4) 35%, transparent 70%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-backdrop__photo {
+    transition: none;
+  }
 }

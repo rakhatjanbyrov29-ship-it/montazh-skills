@@ -77,7 +77,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         title={t.news.title}
         action={
           news.length > 0 ? (
-            <Link href={`/${lang}/news`} className="rounded-full px-5 py-2.5 font-medium ring-1 ring-line hover:bg-paper-2">
+            <Link href={`/${lang}/news`} className="glass-button rounded-full px-5 py-2.5 font-medium hover:bg-white/55 dark:hover:bg-white/10">
               {t.news.all}
             </Link>
           ) : undefined

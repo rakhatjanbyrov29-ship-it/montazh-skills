@@ -47,7 +47,7 @@ export default async function EventPage({ params }: PageProps<"/[lang]/events/[i
         )}
         <RichText text={pick(e, "description", lang)} className="mt-8 text-lg leading-relaxed" />
       </div>
-      <aside className="self-start rounded-3xl bg-card p-6 ring-1 ring-line sm:p-10 lg:sticky lg:top-24">
+      <aside className="glass self-start rounded-3xl p-6 sm:p-10 lg:sticky lg:top-24">
         <h2 className="mb-6 text-2xl font-semibold">{t.form.registerTitle}</h2>
         {e.registration_open && !ended ? (
           <RegistrationForm eventId={e.id} t={t} enabled={isSupabaseConfigured} />

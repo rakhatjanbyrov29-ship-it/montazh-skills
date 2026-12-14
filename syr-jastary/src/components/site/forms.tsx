@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 const initial: FormState = { status: "idle" };
 
 const inputCls =
-  "mt-1.5 block w-full rounded-lg border border-input bg-card px-3.5 py-2.5 text-base text-ink placeholder:text-ink-soft/70 aria-invalid:border-destructive";
+  "mt-1.5 block w-full rounded-lg border border-input bg-[var(--glass-strong)] px-3.5 py-2.5 text-base text-ink shadow-[inset_0_1px_2px_rgb(84_58_32/0.06)] backdrop-blur-md placeholder:text-ink-soft/80 aria-invalid:border-destructive";
 
 function Field({
   label,
@@ -148,7 +148,7 @@ export function ApplicationForm({
       <button
         type="submit"
         disabled={pending}
-        className="justify-self-start rounded-full bg-ink px-6 py-3 font-medium text-paper hover:bg-syr-ink disabled:opacity-60"
+        className="justify-self-start rounded-full bg-ink px-6 py-3 font-medium text-paper shadow-[inset_0_1px_0_0_rgb(255_255_255/0.18),0_8px_20px_-10px_rgb(43_33_25/0.6)] transition-colors hover:bg-syr-ink disabled:opacity-60 dark:hover:bg-facade-deep"
       >
         {pending ? t.form.sending : t.form.submit}
       </button>
@@ -199,7 +199,7 @@ export function RegistrationForm({ eventId, t, enabled }: { eventId: string; t: 
       </label>
       {state.status === "invalid" && <Notice tone="error">{t.form.invalid}</Notice>}
       {state.status === "failed" && <Notice tone="error">{t.form.failed}</Notice>}
-      <button type="submit" disabled={pending} className="justify-self-start rounded-full bg-ink px-6 py-3 font-medium text-paper hover:bg-syr-ink disabled:opacity-60">
+      <button type="submit" disabled={pending} className="justify-self-start rounded-full bg-ink px-6 py-3 font-medium text-paper shadow-[inset_0_1px_0_0_rgb(255_255_255/0.18),0_8px_20px_-10px_rgb(43_33_25/0.6)] transition-colors hover:bg-syr-ink disabled:opacity-60 dark:hover:bg-facade-deep">
         {pending ? t.form.sending : t.events.register}
       </button>
     </form>
@@ -215,14 +215,14 @@ export function HeadAppealDialog({ lang, t, enabled }: { lang: Locale; t: Dict; 
       <button
         type="button"
         onClick={() => ref.current?.showModal()}
-        className="rounded-full bg-facade px-6 py-3.5 font-medium text-[#0f2638] hover:bg-[#e3b30c]"
+        className="btn-champagne rounded-full px-6 py-3.5 font-medium transition-[filter] hover:brightness-105"
       >
         {t.leadership.writeToHead}
       </button>
       <dialog
         ref={ref}
         aria-labelledby={titleId}
-        className="m-auto w-[min(40rem,calc(100vw-2rem))] rounded-2xl bg-card p-0 text-ink backdrop:bg-[#0f2638]/60"
+        className="glass-strong m-auto w-[min(40rem,calc(100vw-2rem))] rounded-2xl p-0 text-ink backdrop:bg-[#2b2119]/45 backdrop:backdrop-blur-sm"
         onClick={(e) => {
           if (e.target === ref.current) ref.current?.close();
         }}
@@ -232,7 +232,7 @@ export function HeadAppealDialog({ lang, t, enabled }: { lang: Locale; t: Dict; 
             <h2 id={titleId} className="text-2xl font-semibold">
               {t.form.toHeadTitle}
             </h2>
-            <button type="button" onClick={() => ref.current?.close()} className="rounded-full px-3 py-1.5 text-sm hover:bg-paper-2">
+            <button type="button" onClick={() => ref.current?.close()} className="rounded-full px-3 py-1.5 text-sm hover:bg-white/45 dark:hover:bg-white/10">
               {t.close}
             </button>
           </div>

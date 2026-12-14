@@ -33,7 +33,7 @@ export default async function OpportunityCategoryPage({ params }: PageProps<"/[l
       title={cards[category].title}
       className="pt-16"
       action={
-        <Link href={`/${lang}#opportunities`} className="rounded-full px-5 py-2.5 font-medium ring-1 ring-line hover:bg-paper-2">
+        <Link href={`/${lang}#opportunities`} className="glass-button rounded-full px-5 py-2.5 font-medium hover:bg-white/55 dark:hover:bg-white/10">
           {t.opportunities.title}
         </Link>
       }

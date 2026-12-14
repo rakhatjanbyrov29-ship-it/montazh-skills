@@ -24,10 +24,10 @@ export function Header({ lang, t }: { lang: Locale; t: Dict }) {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/92 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[var(--glass-border)] bg-[var(--glass-strong)] shadow-[inset_0_-1px_0_0_rgb(255_255_255/0.25),0_8px_24px_-18px_rgb(84_58_32/0.35)] backdrop-blur-[22px] backdrop-saturate-150">
       <div className="mx-auto flex h-16 max-w-[88rem] items-center gap-4 px-4 sm:px-6 lg:px-10">
         <Link href={`/${lang}`} className="flex shrink-0 items-center gap-3">
-          <span className="flex size-11 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-line">
+          <span className="flex size-11 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-[var(--glass-border)] shadow-[0_2px_8px_-2px_rgb(84_58_32/0.25)]">
             <Image src="/img/logo.jpg" alt="" width={44} height={47} className="h-auto w-9" priority />
           </span>
           <span className="sr-only font-display text-[0.95rem] leading-tight font-semibold sm:not-sr-only sm:block">
@@ -40,7 +40,7 @@ export function Header({ lang, t }: { lang: Locale; t: Dict }) {
           <ul className="flex items-center gap-0.5 text-[0.9rem]">
             {items.map((it) => (
               <li key={it.href}>
-                <Link href={it.href} className="rounded-full px-2.5 py-2 whitespace-nowrap text-ink-soft hover:bg-paper-2 hover:text-ink">
+                <Link href={it.href} className="rounded-full px-2.5 py-2 whitespace-nowrap text-ink-soft transition-colors hover:bg-white/45 hover:text-ink dark:hover:bg-white/10">
                   {it.label}
                 </Link>
               </li>
@@ -56,7 +56,7 @@ export function Header({ lang, t }: { lang: Locale; t: Dict }) {
             onClick={() => {
               document.cookie = `lang=${other}; path=/; max-age=31536000; samesite=lax`;
             }}
-            className="rounded-full px-3 py-2 text-sm font-medium text-ink hover:bg-paper-2"
+            className="rounded-full px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-white/45 dark:hover:bg-white/10"
           >
             {other === "kz" ? "ҚАЗ" : "РУС"}
             <span className="sr-only"> — {t.switchLang}</span>
@@ -64,7 +64,7 @@ export function Header({ lang, t }: { lang: Locale; t: Dict }) {
           <ThemeToggle labels={{ light: t.themeLight, dark: t.themeDark }} />
           <button
             type="button"
-            className="inline-flex size-10 items-center justify-center rounded-full hover:bg-paper-2 xl:hidden"
+            className="inline-flex size-10 items-center justify-center rounded-full transition-colors hover:bg-white/45 xl:hidden dark:hover:bg-white/10"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? t.close : t.menu}
@@ -79,7 +79,7 @@ export function Header({ lang, t }: { lang: Locale; t: Dict }) {
         id="mobile-nav"
         aria-label={t.menu}
         hidden={!open}
-        className="border-t border-line bg-paper px-4 pt-2 pb-6 xl:hidden"
+        className="border-t border-[var(--glass-border)] px-4 pt-2 pb-6 xl:hidden"
       >
         <ul className="grid gap-1 sm:grid-cols-2">
           {items.map((it) => (
@@ -87,7 +87,7 @@ export function Header({ lang, t }: { lang: Locale; t: Dict }) {
               <Link
                 href={it.href}
                 onClick={() => setOpen(false)}
-                className="block rounded-lg px-3 py-3 font-display text-lg font-medium hover:bg-paper-2"
+                className="block rounded-lg px-3 py-3 font-display text-lg font-medium hover:bg-white/45 dark:hover:bg-white/10"
               >
                 {it.label}
               </Link>

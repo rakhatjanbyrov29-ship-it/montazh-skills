@@ -19,7 +19,7 @@ export function Prides({ lang, t, items }: { lang: Locale; t: Dict; items: Pride
             aria-pressed={cat === c}
             onClick={() => setCat(c)}
             className={cn(
-              "rounded-full px-4 py-2 text-sm ring-1 ring-line hover:bg-paper-2",
+              "glass-button rounded-full px-4 py-2 text-sm hover:bg-white/55 dark:hover:bg-white/10",
               cat === c && "bg-ink text-paper ring-ink hover:bg-ink",
             )}
           >
@@ -28,7 +28,7 @@ export function Prides({ lang, t, items }: { lang: Locale; t: Dict; items: Pride
         ))}
       </div>
       {shown.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-line p-8 text-ink-soft">{t.prides.empty}</p>
+        <p className="mt-8 glass rounded-2xl p-8 text-ink-soft">{t.prides.empty}</p>
       ) : (
         <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {shown.map((p) => (

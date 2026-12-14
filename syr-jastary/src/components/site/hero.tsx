@@ -29,7 +29,7 @@ export function Hero({ lang, t, image }: { lang: Locale; t: Dict; image: string 
   }, []);
 
   return (
-    <section ref={root} aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-ink text-white">
+    <section ref={root} aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-[#2b2119] text-white">
       <div className="absolute inset-0 -z-10">
         <Image
           data-hero-photo
@@ -41,7 +41,7 @@ export function Hero({ lang, t, image }: { lang: Locale; t: Dict; image: string 
           className="object-cover object-[50%_45%]"
         />
         {/* Мәтін оқылуы үшін төменгі бөлігін ғана күңгірттейміз */}
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,25,38,0.05)_0%,rgba(9,25,38,0.15)_40%,rgba(9,25,38,0.86)_78%,rgba(9,25,38,0.96)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(43,33,25,0.05)_0%,rgba(43,33,25,0.18)_40%,rgba(43,33,25,0.82)_76%,rgba(36,27,20,0.94)_100%)]" />
       </div>
 
       <div className="mx-auto flex min-h-[min(92svh,60rem)] max-w-[88rem] flex-col justify-end px-4 pt-40 pb-12 sm:px-6 sm:pb-16 lg:px-10">
@@ -64,13 +64,13 @@ export function Hero({ lang, t, image }: { lang: Locale; t: Dict; image: string 
           <div data-hero-rest className="flex flex-wrap gap-3">
             <Link
               href={`/${lang}#opportunities`}
-              className="rounded-full bg-white px-6 py-3.5 font-medium text-[#0f2638] hover:bg-facade"
+              className="btn-champagne rounded-full px-6 py-3.5 font-medium transition-[filter] hover:brightness-105"
             >
               {t.hero.ctaPrimary}
             </Link>
             <Link
               href={`/${lang}#contacts`}
-              className="rounded-full px-6 py-3.5 font-medium text-white ring-1 ring-white/60 hover:bg-white/10"
+              className="rounded-full bg-white/10 px-6 py-3.5 font-medium text-white shadow-[inset_0_1px_0_0_rgb(255_255_255/0.35)] ring-1 ring-white/45 backdrop-blur-md transition-colors hover:bg-white/20"
             >
               {t.hero.ctaSecondary}
             </Link>

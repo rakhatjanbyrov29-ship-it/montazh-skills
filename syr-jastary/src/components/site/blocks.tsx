@@ -8,10 +8,10 @@ import { ApplicationForm } from "./forms";
 import { RichText } from "./rich-text";
 
 const tones = {
-  green: "bg-[#0a7434] text-white",
-  blue: "bg-[#1b45c4] text-white",
-  orange: "bg-[#ef7d10] text-[#2a1300]",
-  yellow: "bg-[#f2c21a] text-[#0f2638]",
+  green: "bg-[#4b6a47] text-white",
+  blue: "bg-[#4d5f70] text-white",
+  orange: "bg-[#b06c34] text-white",
+  yellow: "bg-[#e2c391] text-[#2b2119]",
   ink: "bg-ink text-paper",
 };
 
@@ -111,7 +111,7 @@ export function BlockRenderer({ blocks, lang, t, contacts, formsEnabled }: { blo
                     </>
                   );
                   return (
-                    <li key={i} className="rounded-2xl bg-card p-6 ring-1 ring-line">
+                    <li key={i} className="glass rounded-2xl p-6">
                       {url ? (
                         <Link href={url} className="block hover:underline">
                           {body}
@@ -130,7 +130,7 @@ export function BlockRenderer({ blocks, lang, t, contacts, formsEnabled }: { blo
                 {b.items.map((btn, i) => {
                   const url = safeUrl(btn.url);
                   return url ? (
-                    <Link key={i} href={url} className={cn("rounded-full px-6 py-3 font-medium", i === 0 ? "bg-ink text-paper" : "ring-1 ring-line hover:bg-paper-2")}>
+                    <Link key={i} href={url} className={cn("rounded-full px-6 py-3 font-medium", i === 0 ? "bg-ink text-paper shadow-[inset_0_1px_0_0_rgb(255_255_255/0.18)]" : "glass-button hover:bg-white/55 dark:hover:bg-white/10")}>
                       {tx(btn.label, lang)}
                     </Link>
                   ) : null;
@@ -144,7 +144,7 @@ export function BlockRenderer({ blocks, lang, t, contacts, formsEnabled }: { blo
                 <h2 className="text-[clamp(1.8rem,3.6vw,2.8rem)] font-bold">{tx(b.title, lang)}</h2>
                 {tx(b.text, lang) && <p className="mt-3 max-w-2xl text-lg opacity-90">{tx(b.text, lang)}</p>}
                 {url && tx(b.label, lang) && (
-                  <Link href={url} className="mt-6 inline-block rounded-full bg-white px-6 py-3 font-medium text-[#0f2638]">
+                  <Link href={url} className="mt-6 inline-block rounded-full bg-white px-6 py-3 font-medium text-[#2b2119]">
                     {tx(b.label, lang)}
                   </Link>
                 )}
@@ -153,9 +153,9 @@ export function BlockRenderer({ blocks, lang, t, contacts, formsEnabled }: { blo
           }
           case "stats":
             return (
-              <dl key={b.id} className="grid gap-px overflow-hidden rounded-2xl bg-line ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
+              <dl key={b.id} className="glass grid gap-px overflow-hidden rounded-2xl sm:grid-cols-2 lg:grid-cols-4">
                 {b.items.map((s, i) => (
-                  <div key={i} className="bg-card p-6">
+                  <div key={i} className="p-6 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-line/60 sm:[&:not(:first-child)]:border-t-0 sm:[&:not(:first-child)]:border-l">
                     <dt className="text-sm text-ink-soft">{tx(s.label, lang)}</dt>
                     <dd className="mt-2 font-display text-4xl font-bold">{s.value}</dd>
                   </div>
@@ -180,7 +180,7 @@ export function BlockRenderer({ blocks, lang, t, contacts, formsEnabled }: { blo
             );
           case "contact":
             return (
-              <div key={b.id} className="rounded-2xl bg-card p-6 ring-1 ring-line">
+              <div key={b.id} className="glass rounded-2xl p-6">
                 <h2 className="text-2xl font-semibold">{t.contacts.title}</h2>
                 {contacts.instagram && (
                   <p className="mt-3">
@@ -196,7 +196,7 @@ export function BlockRenderer({ blocks, lang, t, contacts, formsEnabled }: { blo
             );
           case "form":
             return (
-              <div key={b.id} className="max-w-2xl rounded-2xl bg-card p-6 ring-1 ring-line sm:p-10">
+              <div key={b.id} className="glass max-w-2xl rounded-2xl p-6 sm:p-10">
                 <h2 className="mb-6 text-2xl font-semibold">{tx(b.title, lang) || t.form.feedbackTitle}</h2>
                 <ApplicationForm kind="feedback" lang={lang} t={t} enabled={formsEnabled} />
               </div>

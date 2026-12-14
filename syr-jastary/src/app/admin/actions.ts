@@ -7,6 +7,7 @@ import { requireStaff, type Staff } from "@/lib/admin/auth";
 import { resources, type Field } from "@/lib/admin/resources";
 import { blockTypes } from "@/lib/blocks";
 import { opportunityCategories } from "@/lib/i18n";
+import * as bg from "@/lib/admin/background";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionState = { ok?: boolean; error?: string };
@@ -250,4 +251,60 @@ export async function signOut() {
   const supabase = await createClient();
   await supabase?.auth.signOut();
   redirect("/admin/login");
+}
+
+/* ---------- Фондық суреттер (тек admin / owner, site_settings арқылы) ---------- */
+async function updateBackground(
+  mutate: (list: bg.BgPhoto[], staff: Staff) => Promise<bg.BgPhoto[]> | bg.BgPhoto[],
+): Promise<ActionState> {
+  const staff = await requireStaff("admin");
+  const { data, error: readError } = await staff.supabase.from("site_settings").select("value").eq("key", "background_photos").maybeSingle();
+  if (readError) return { error: humanize(readError.message) };
+  let next: bg.BgPhoto[];
+  try {
+    next = await mutate(bg.normalize(data?.value), staff);
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+  const { error } = await staff.supabase.from("site_settings").upsert({ key: "background_photos", value: { photos: next }, is_public: true });
+  if (error) return { error: humanize(error.message) };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+function imageFiles(form: FormData, name: string): File[] {
+  const files = form.getAll(name).filter((f): f is File => f instanceof File && f.size > 0);
+  if (files.some((f) => !f.type.startsWith("image/"))) throw new Error("Тек сурет жүктеуге болады (jpg, png, webp, avif).");
+  return files;
+}
+
+export async function addBackgroundPhotos(_prev: ActionState, form: FormData): Promise<ActionState> {
+  return updateBackground(async (list, staff) => {
+    const files = imageFiles(form, "files");
+    const link = String(form.get("url") ?? "").trim();
+    if (link && !/^(\/|https:\/\/)/.test(link)) throw new Error("Сілтеме / немесе https:// деп басталуы керек.");
+    if (!files.length && !link) throw new Error("Сурет таңдаңыз немесе сілтеме жазыңыз.");
+    if (list.length + files.length + (link ? 1 : 0) > bg.MAX_BG_PHOTOS) throw new Error(`Ең көбі ${bg.MAX_BG_PHOTOS} сурет.`);
+    const urls: string[] = [];
+    for (const f of files) urls.push(await upload(staff, "background", f));
+    if (link) urls.push(link);
+    return bg.add(list, urls, () => crypto.randomUUID());
+  });
+}
+
+export async function replaceBackgroundPhoto(id: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  return updateBackground(async (list, staff) => {
+    const [file] = imageFiles(form, "file");
+    if (!file) throw new Error("Жаңа сурет таңдаңыз.");
+    if (!list.some((p) => p.id === id)) throw new Error("Сурет табылмады, бетті жаңартыңыз.");
+    return bg.replace(list, id, await upload(staff, "background", file));
+  });
+}
+
+export async function removeBackgroundPhoto(id: string): Promise<ActionState> {
+  return updateBackground((list) => bg.remove(list, id));
+}
+
+export async function moveBackgroundPhoto(id: string, delta: -1 | 1): Promise<ActionState> {
+  return updateBackground((list) => bg.move(list, id, delta));
 }

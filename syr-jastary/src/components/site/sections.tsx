@@ -40,7 +40,7 @@ export function Section({
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {
-  return <p className="rounded-2xl border border-dashed border-line p-8 text-ink-soft">{children}</p>;
+  return <p className="glass rounded-2xl p-8 text-ink-soft">{children}</p>;
 }
 
 /* ---------------- Орталық туралы ---------------- */
@@ -64,7 +64,7 @@ export function Leadership({ lang, t, head, formsEnabled }: { lang: Locale; t: D
       <h2 id="leadership-title" className="mb-10 text-[clamp(2rem,4.4vw,3.5rem)] font-bold">
         {t.leadership.title}
       </h2>
-      <div className="grid overflow-hidden rounded-3xl bg-card ring-1 ring-line md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="glass grid overflow-hidden rounded-3xl md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="relative aspect-[4/5] bg-white md:aspect-auto md:min-h-[38rem]">
           <Image src={head.photo} alt={head.photoAlt[lang]} fill sizes="(min-width:768px) 40vw, 100vw" className="object-cover object-top" />
         </div>
@@ -91,7 +91,7 @@ export function Departments({ lang, t, people }: { lang: Locale; t: Dict; people
       <ul className="grid gap-x-8 gap-y-14 md:grid-cols-3">
         {people.map((p, i) => (
           <li key={p.id} className="flex flex-col">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-white ring-1 ring-line">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_-16px_rgb(84_58_32/0.35)] ring-1 ring-[var(--glass-border)]">
               <Image src={p.photo} alt={p.photoAlt[lang]} fill sizes="(min-width:768px) 30vw, 100vw" className="object-cover object-top" />
             </div>
             <span aria-hidden className={cn("mt-6 block h-1.5 w-14 rounded-full", accents[i % 3])} />
@@ -135,7 +135,7 @@ export function Opportunities({
             <li key={c} className={cn("flex", wideOnDesktop[c])}>
               <Link
                 href={`/${lang}/opportunities/${c}`}
-                className="group relative isolate flex min-h-[14.5rem] w-full flex-col overflow-hidden rounded-2xl bg-[#0b1620] text-white shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:min-h-[17rem] sm:rounded-3xl lg:min-h-[20rem] motion-safe:hover:-translate-y-1 hover:shadow-[0_22px_48px_-18px_rgba(0,0,0,0.55)]"
+                className="group relative isolate flex min-h-[14.5rem] w-full flex-col overflow-hidden rounded-2xl bg-[#2b2119] text-white shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:min-h-[17rem] sm:rounded-3xl lg:min-h-[20rem] motion-safe:hover:-translate-y-1 hover:shadow-[0_22px_48px_-18px_rgba(0,0,0,0.55)]"
               >
                 <Image
                   src={card.image}
@@ -161,7 +161,7 @@ export function Opportunities({
                   </span>
                   <span
                     aria-hidden
-                    className="grid size-8 shrink-0 place-items-center rounded-full bg-black/35 ring-1 ring-white/25 backdrop-blur-md transition-[background-color,color,transform] duration-500 group-hover:bg-white group-hover:text-[#0b1620] motion-safe:group-hover:rotate-45 sm:size-10"
+                    className="grid size-8 shrink-0 place-items-center rounded-full bg-black/35 ring-1 ring-white/25 backdrop-blur-md transition-[background-color,color,transform] duration-500 group-hover:bg-white group-hover:text-[#2b2119] motion-safe:group-hover:rotate-45 sm:size-10"
                   >
                     <ArrowUpRight className="size-4 sm:size-5" />
                   </span>
@@ -302,9 +302,9 @@ export function Stats({ lang, t, items }: { lang: Locale; t: Dict; items: StatIt
   const nf = new Intl.NumberFormat(lang === "ru" ? "ru-RU" : "kk-KZ");
   return (
     <Section id="stats" title={t.stats.title}>
-      <dl className="grid gap-px overflow-hidden rounded-2xl bg-line ring-1 ring-line sm:grid-cols-2 lg:grid-cols-5">
+      <dl className="glass grid gap-px overflow-hidden rounded-2xl sm:grid-cols-2 lg:grid-cols-5">
         {items.map((s) => (
-          <div key={s.key} className="bg-card p-6">
+          <div key={s.key} className="p-6">
             <dt className="text-sm text-ink-soft">{lang === "ru" ? s.label_ru : s.label_kz}</dt>
             <dd className="mt-2 font-display text-4xl font-bold">{nf.format(Number(s.value))}</dd>
           </div>
@@ -373,7 +373,7 @@ export function ContactsSection({ lang, t, contacts, formsEnabled }: { lang: Loc
           </dl>
           {(!address || !contacts.phone) && <p className="mt-8 max-w-md text-sm text-ink-soft">{t.contacts.pending}</p>}
         </div>
-        <div className="rounded-3xl bg-card p-6 ring-1 ring-line sm:p-10">
+        <div className="glass rounded-3xl p-6 sm:p-10">
           <h3 className="mb-6 text-2xl font-semibold">{t.form.feedbackTitle}</h3>
           <ApplicationForm kind="feedback" lang={lang} t={t} enabled={formsEnabled} withDistrict />
         </div>

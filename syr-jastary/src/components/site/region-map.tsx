@@ -79,9 +79,9 @@ export function RegionMap({ lang, t, districts }: { lang: Locale; t: Dict; distr
                 onBlur={() => setHover(null)}
                 className={cn(
                   "cursor-pointer stroke-paper transition-[fill] duration-200 outline-none [stroke-linejoin:round] [stroke-width:2.5]",
-                  id === "qyzylorda" ? "fill-orange" : "fill-[color-mix(in_oklab,var(--green)_22%,var(--paper))]",
-                  isShown && id !== "qyzylorda" && "fill-[color-mix(in_oklab,var(--green)_55%,var(--paper))]",
-                  isActive && id !== "qyzylorda" && "fill-green",
+                  id === "qyzylorda" ? "fill-orange" : "fill-[color-mix(in_oklab,var(--facade-deep)_30%,var(--paper))]",
+                  isShown && id !== "qyzylorda" && "fill-[color-mix(in_oklab,var(--facade-deep)_62%,var(--paper))]",
+                  isActive && id !== "qyzylorda" && "fill-syr-ink",
                   "focus-visible:stroke-ink focus-visible:[stroke-width:4]",
                 )}
               />
@@ -109,7 +109,7 @@ export function RegionMap({ lang, t, districts }: { lang: Locale; t: Dict; distr
                 paintOrder="stroke"
                 className={cn(
                   "pointer-events-none fill-ink stroke-paper font-display text-[22px] font-semibold [stroke-width:5px] [stroke-linejoin:round]",
-                  active === id && !isCity && "fill-white stroke-green",
+                  active === id && !isCity && "fill-white stroke-syr-ink dark:fill-paper",
                 )}
                 aria-hidden
               >
@@ -136,7 +136,7 @@ export function RegionMap({ lang, t, districts }: { lang: Locale; t: Dict; distr
                 onClick={() => setActive(id)}
                 aria-pressed={active === id}
                 className={cn(
-                  "w-full rounded-lg px-3 py-2.5 text-left text-sm ring-1 ring-line hover:bg-paper-2",
+                  "glass-button w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/55 dark:hover:bg-white/10",
                   active === id && "bg-ink text-paper ring-ink hover:bg-ink",
                 )}
               >
@@ -145,7 +145,7 @@ export function RegionMap({ lang, t, districts }: { lang: Locale; t: Dict; distr
             </li>
           ))}
         </ul>
-        <div aria-live="polite" className="mt-6 min-h-36 rounded-2xl bg-card p-6 ring-1 ring-line">
+        <div aria-live="polite" className="glass mt-6 min-h-36 rounded-2xl p-6">
           {!active ? (
             <p className="text-ink-soft">{t.map.choose}</p>
           ) : (

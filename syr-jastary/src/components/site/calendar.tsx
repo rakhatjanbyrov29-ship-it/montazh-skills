@@ -50,15 +50,15 @@ export function EventsCalendar({ lang, t, events, today }: { lang: Locale; t: Di
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,26rem)_1fr]">
-      <div className="rounded-2xl bg-card p-5 ring-1 ring-line">
+      <div className="glass rounded-2xl p-5">
         <div className="mb-4 flex items-center justify-between">
-          <button type="button" onClick={() => move(-1)} className="inline-flex size-10 items-center justify-center rounded-full hover:bg-paper-2" aria-label={t.events.prev}>
+          <button type="button" onClick={() => move(-1)} className="inline-flex size-10 items-center justify-center rounded-full hover:bg-white/45 dark:hover:bg-white/10" aria-label={t.events.prev}>
             <ChevronLeft className="size-5" aria-hidden />
           </button>
           <p className="font-display text-lg font-semibold" aria-live="polite">
             {t.months[cursor.m]} {cursor.y}
           </p>
-          <button type="button" onClick={() => move(1)} className="inline-flex size-10 items-center justify-center rounded-full hover:bg-paper-2" aria-label={t.events.next}>
+          <button type="button" onClick={() => move(1)} className="inline-flex size-10 items-center justify-center rounded-full hover:bg-white/45 dark:hover:bg-white/10" aria-label={t.events.next}>
             <ChevronRight className="size-5" aria-hidden />
           </button>
         </div>
@@ -90,9 +90,9 @@ export function EventsCalendar({ lang, t, events, today }: { lang: Locale; t: Di
                         aria-label={`${d} ${t.months[cursor.m]}${has ? ` — ${byDay.get(k)!.length}` : ""}`}
                         className={cn(
                           "relative mx-auto flex aspect-square w-full max-w-11 items-center justify-center rounded-full",
-                          has ? "font-semibold hover:bg-paper-2" : "text-ink-soft",
+                          has ? "font-semibold hover:bg-white/45 dark:hover:bg-white/10" : "text-ink-soft",
                           isToday && "ring-2 ring-syr-ink",
-                          selected === k && "bg-ink text-paper hover:bg-ink",
+                          selected === k && "bg-ink text-paper shadow-[inset_0_1px_0_0_rgb(255_255_255/0.18)] hover:bg-ink",
                         )}
                       >
                         {d}
@@ -109,7 +109,7 @@ export function EventsCalendar({ lang, t, events, today }: { lang: Locale; t: Di
 
       <div>
         {list.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-line p-8 text-ink-soft">{t.events.empty}</p>
+          <p className="glass rounded-2xl p-8 text-ink-soft">{t.events.empty}</p>
         ) : (
           <ul className="divide-y divide-line border-y border-line">
             {list.map((e) => (
@@ -125,7 +125,7 @@ export function EventsCalendar({ lang, t, events, today }: { lang: Locale; t: Di
                     </p>
                   )}
                 </div>
-                <Link href={`/${lang}/events/${e.id}`} className="justify-self-start rounded-full px-4 py-2 text-sm font-medium ring-1 ring-line hover:bg-paper-2">
+                <Link href={`/${lang}/events/${e.id}`} className="glass-button justify-self-start rounded-full px-4 py-2 text-sm font-medium hover:bg-white/55 dark:hover:bg-white/10">
                   {e.registration_open ? t.events.register : t.news.readMore}
                 </Link>
               </li>
