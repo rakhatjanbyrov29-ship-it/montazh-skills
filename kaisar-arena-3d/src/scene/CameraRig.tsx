@@ -15,7 +15,6 @@ type V = THREE.Vector3;
 const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 const OVERVIEW = { pos: v3(175, 120, 205), target: v3(0, 4, 0) };
-const INTRO = v3(520, 300, 640);
 /** Безопасный объём над полем внутри проёма крыши */
 const SAFE = { x: 56, z: 36, roof: 24 };
 const SKY_Y = 95;
@@ -80,6 +79,7 @@ function route(a: Pose, b: Pose, from: V): V[] {
 export function CameraRig({ layout }: { layout: StadiumLayout }) {
   const controls = useRef<OrbitImpl>(null);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const gl = useThree((s) => s.gl);
   const flight = useRef<{ curve: THREE.CatmullRomCurve3; t0: V; t1: V; p: { u: number } } | null>(null);
   const current = useRef<Pose>(overviewPose());
   const look = useRef(new THREE.Vector3());
@@ -175,20 +175,36 @@ export function CameraRig({ layout }: { layout: StadiumLayout }) {
     return store.subscribe(() => {
       if (store.get().ready && !ready.current) {
         ready.current = true;
-        camera.position.copy(INTRO);
-        current.current = overviewPose(INTRO, OVERVIEW.target);
         ASPECT = camera.aspect;
         const to = overviewPose();
+        // Облёт: начинаем высоко за стадионом, по спирали опускаемся к фасаду и поднимаемся в общий вид
+        const thF = Math.atan2(to.pos.z, to.pos.x), rF = Math.hypot(to.pos.x, to.pos.z), hF = to.pos.y;
+        const pts: V[] = [];
+        const K = 10;
+        for (let k = 0; k <= K; k++) {
+          const u = k / K;
+          const th = thF + Math.PI * 1.3 * (1 - u);
+          const r = rF * (2.3 - 1.55 * Math.sin(Math.min(u / 0.62, 1) * Math.PI * 0.5)) + rF * 0.25 * Math.max(0, (u - 0.62) / 0.38) ** 1.5;
+          const h = hF * (2.6 - 2.2 * Math.sin(Math.min(u / 0.62, 1) * Math.PI * 0.5)) + hF * 0.6 * Math.max(0, (u - 0.62) / 0.38) ** 1.2;
+          pts.push(v3(Math.cos(th) * r, Math.max(h, 34), Math.sin(th) * r));
+        }
+        pts[K] = to.pos.clone();
+        camera.position.copy(pts[0]);
+        current.current = overviewPose(pts[0], OVERVIEW.target);
         const p = { u: 0 };
-        const curve = new THREE.CatmullRomCurve3([INTRO, v3(330, 170, 80), to.pos], false, "centripetal");
-        flight.current = { curve, t0: OVERVIEW.target.clone(), t1: OVERVIEW.target.clone(), p };
+        const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
+        flight.current = { curve, t0: v3(0, 8, 0), t1: OVERVIEW.target.clone(), p };
         if (controls.current) controls.current.enabled = false;
         store.set({ flying: true });
         tween.current?.kill();
+        // касание или колесо мыши во время облёта — ускорить его
+        const hurry = () => tween.current?.timeScale(3.5);
+        window.addEventListener("pointerdown", hurry, { once: true });
+        window.addEventListener("wheel", hurry, { once: true });
         tween.current = gsap.to(p, {
           u: 1,
-          duration: 3.6,
-          ease: "power3.inOut",
+          duration: 8.5,
+          ease: "sine.inOut",
           onComplete: () => {
             flight.current = null;
             current.current = to;
@@ -202,8 +218,8 @@ export function CameraRig({ layout }: { layout: StadiumLayout }) {
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (import.meta.env.DEV || location.search.includes("debug")) (window as unknown as Record<string, unknown>).__kaisarCam = { camera, controls };
-  }, [camera]);
+    if (import.meta.env.DEV || location.search.includes("debug")) Object.assign(window as unknown as Record<string, unknown>, { __kaisarCam: { camera, controls }, __kaisarGL: gl });
+  }, [camera, gl]);
 
   useFrame(() => {
     ASPECT = camera.aspect;

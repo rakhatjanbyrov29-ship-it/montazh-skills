@@ -5,22 +5,23 @@ import type { SectorConfig, StadiumConfig, StandGeometry } from "./types";
  * точное распределение мест по секторам и рядам пока неизвестно.
  * Меняйте числа здесь (позже — в админ-панели), геометрия пересчитается сама.
  *
- * A1–A9: длинная трибуна, B1–B9: противоположная (главная, с прессой),
- * C1–C5: за воротами, фан-зона ФК «Кайсар», D1–D5: гостевая фан-зона.
- * Итого: 9·16·20 + 9·20·22 + 10·16·26 = 2 880 + 3 960 + 4 160 = 11 000.
+ * 20 секторов:
+ * A1–A5: длинная трибуна, B1–B5: противоположная (главная, с ложей прессы),
+ * C1–C5: за воротами, фан-зона ФК «Кайсар», D1–D5: за другими воротами, гостевая фан-зона.
+ * Итого: 5·20·38 + 5·20·38 + 5·17·20 + 5·17·20 = 3 800 + 3 800 + 1 700 + 1 700 = 11 000.
  */
 const make = (stand: SectorConfig["stand"], count: number, rows: number, seatsPerRow: number, zone: SectorConfig["zone"]): SectorConfig[] =>
   Array.from({ length: count }, (_, i) => ({ id: `${stand}${i + 1}`, stand, index: i + 1, rows, seatsPerRow, zone }));
 
 const sectors: SectorConfig[] = [
-  ...make("A", 9, 16, 20, "general"),
-  ...make("B", 9, 20, 22, "main").map((s) => (s.index === 5 ? { ...s, pressRows: [18, 19, 20] } : s)),
-  ...make("C", 5, 16, 26, "home-fans"),
-  ...make("D", 5, 16, 26, "away-fans"),
+  ...make("A", 5, 20, 38, "general"),
+  ...make("B", 5, 20, 38, "main").map((s) => (s.index === 3 ? { ...s, pressRows: [18, 19, 20] } : s)),
+  ...make("C", 5, 17, 20, "home-fans"),
+  ...make("D", 5, 17, 20, "away-fans"),
 ];
 
 const stands: StandGeometry[] = [
-  { stand: "A", front: 42, firstRowHeight: 1.6, rowDepth: 0.85, rowRise: 0.42, seatWidth: 0.5, aisleWidth: 1.2 },
+  { stand: "A", front: 42, firstRowHeight: 1.6, rowDepth: 0.85, rowRise: 0.45, seatWidth: 0.5, aisleWidth: 1.2 },
   { stand: "B", front: 42, firstRowHeight: 1.6, rowDepth: 0.85, rowRise: 0.45, seatWidth: 0.5, aisleWidth: 1.2 },
   { stand: "C", front: 61.5, firstRowHeight: 1.6, rowDepth: 0.85, rowRise: 0.42, seatWidth: 0.5, aisleWidth: 1.2 },
   { stand: "D", front: 61.5, firstRowHeight: 1.6, rowDepth: 0.85, rowRise: 0.42, seatWidth: 0.5, aisleWidth: 1.2 },

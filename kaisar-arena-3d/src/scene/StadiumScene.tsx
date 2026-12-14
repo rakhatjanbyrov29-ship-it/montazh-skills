@@ -1,8 +1,10 @@
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
+import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
-import { store } from "../lib/store";
+import { store, useStore, type Quality } from "../lib/store";
 import { STADIUM_CONFIG } from "../data/stadium.config";
 import { buildLayout } from "./layout";
 import { Stands } from "./Stands";
@@ -13,6 +15,10 @@ import { CameraRig } from "./CameraRig";
 
 export const LAYOUT = buildLayout(STADIUM_CONFIG);
 
+const ORDER: Quality[] = ["low", "medium", "high"];
+const DPR: Record<Quality, number | [number, number]> = { high: [1, 2], medium: [1, 1.5], low: 1 };
+const BLOOM = { day: 0.2, sunset: 0.5, night: 0.75 };
+
 function Ready() {
   useEffect(() => {
     const id = setTimeout(() => store.set({ ready: true }), 250);
@@ -21,18 +27,51 @@ function Ready() {
   return null;
 }
 
+/**
+ * Постобработка: Ambient Occlusion (N8AO), свечение ярких источников (Bloom),
+ * кинематографическая тональная кривая (ACES Filmic), сглаживание (SMAA), лёгкая виньетка.
+ * На слабых устройствах эффекты отключаются (адаптивное качество).
+ */
+function Effects() {
+  const quality = useStore((s) => s.quality);
+  const lighting = useStore((s) => s.lighting);
+  if (quality === "low") return null;
+  return quality === "high" ? (
+    <EffectComposer multisampling={0} key="high">
+      <N8AO aoRadius={1.8} distanceFalloff={1} intensity={1.6} quality="medium" />
+      <Bloom mipmapBlur luminanceThreshold={1.2} luminanceSmoothing={0.3} intensity={BLOOM[lighting]} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <SMAA />
+      <Vignette offset={0.28} darkness={0.42} />
+    </EffectComposer>
+  ) : (
+    <EffectComposer multisampling={0} key="medium">
+      <N8AO aoRadius={1.8} distanceFalloff={1} intensity={1.3} quality="performance" halfRes />
+      <Bloom mipmapBlur luminanceThreshold={1.2} luminanceSmoothing={0.3} intensity={BLOOM[lighting]} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <SMAA />
+    </EffectComposer>
+  );
+}
+
 export function StadiumScene() {
-  const [dpr, setDpr] = useState<number | [number, number]>([1, 1.75]);
   const layout = useMemo(() => LAYOUT, []);
+  const quality = useStore((s) => s.quality);
+  const step = (dir: 1 | -1) => {
+    if (new URLSearchParams(location.search).has("q")) return; // качество задано вручную
+    const { quality: q, maxQuality } = store.get();
+    const i = Math.min(Math.max(ORDER.indexOf(q) + dir, 0), ORDER.indexOf(maxQuality));
+    if (ORDER[i] !== q) store.set({ quality: ORDER[i] });
+  };
   return (
     <Canvas
       shadows="percentage"
-      dpr={dpr}
-      camera={{ position: [520, 300, 640], fov: 45, near: 0.08, far: 6000 }}
-      gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping }}
+      dpr={DPR[quality]}
+      camera={{ position: [520, 300, 640], fov: 42, near: 0.08, far: 6000 }}
+      gl={{ antialias: quality === "low", powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, stencil: false }}
       onPointerMissed={() => store.get().hoveredSector && store.set({ hoveredSector: null })}
     >
-      <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr([1, 1.75])} flipflops={3} onFallback={() => setDpr(1)} />
+      <PerformanceMonitor bounds={() => [28, 55]} onDecline={() => step(-1)} onIncline={() => step(1)} flipflops={4} onFallback={() => step(-1)} />
       <Suspense fallback={null}>
         <Lighting />
         <Pitch />
@@ -44,6 +83,7 @@ export function StadiumScene() {
         <Ready />
       </Suspense>
       <CameraRig layout={layout} />
+      <Effects />
     </Canvas>
   );
 }
