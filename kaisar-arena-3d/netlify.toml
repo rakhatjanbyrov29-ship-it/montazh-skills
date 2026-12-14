@@ -1,0 +1,12 @@
+# Для отдельного сайта на Netlify: Base directory = kaisar-arena-3d
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
