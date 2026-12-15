@@ -1,4 +1,5 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { EXRLoader } from "three/addons/loaders/EXRLoader.js";
 import * as THREE from "three";
 import gsap from "gsap";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -95,7 +96,10 @@ export function Lighting() {
     };
   }, [mode, v]);
 
-  const hdri = useHdri(mode);
+  const [hdriBroken, setHdriBroken] = useState(false);
+  const hdriFailed = () => setHdriBroken(true);
+  const hdriTex = useHdri(mode);
+  const hdri = hdriBroken ? null : hdriTex;
   useFrame((_, dt) => {
     const cu = CLOUDS.uniforms;
     cu.uTime.value += Math.min(dt, 0.1) * 10;
@@ -188,8 +192,9 @@ export function Lighting() {
       {/* Отражения: настоящая HDR-карта неба (Poly Haven, CC0) + свет прожекторов поверх неё.
           Пока она грузится — процедурная карта. */}
       {hdri && (
-        <Suspense fallback={null}>
-          <Environment files={hdri} resolution={256} frames={1} key={"hdr" + mode}>
+        <EnvGuard onFail={hdriFailed}>
+          <Suspense fallback={null}>
+          <Environment map={hdri} resolution={256} frames={1} key={"hdr" + mode}>
             {/* нейтральная подсветка сверху, чтобы цвета кресел и фасада не уходили в оттенок неба */}
             {mode !== "night" && <Lightformer form="rect" intensity={mode === "sunset" ? 2.4 : 4} color={mode === "sunset" ? "#ffd2b0" : "#ffffff"} position={[0, 80, 0]} scale={[300, 300, 1]} rotation-x={Math.PI / 2} />}
             {/* серая «земля» вместо коричневой почвы с фотографии неба */}
@@ -200,7 +205,8 @@ export function Lighting() {
             {mode === "night" && <Lightformer form="rect" intensity={2.5} color="#fff4dc" position={[0, 40, 0]} scale={[120, 80, 1]} rotation-x={Math.PI / 2} />}
             {mode === "sunset" && <Lightformer form="rect" intensity={3} color="#ff8a40" position={[sunPos[0] * 0.25, 12, sunPos[2] * 0.25]} scale={[60, 20, 1]} target={[0, 0, 0]} />}
           </Environment>
-        </Suspense>
+          </Suspense>
+        </EnvGuard>
       )}
       {!hdri && <Environment resolution={256} frames={1} key={mode}>
         {mode === "night" ? (
@@ -228,14 +234,33 @@ const HDRI_LOAD: Record<L, () => Promise<{ default: string }>> = {
   sunset: () => import("@pmndrs/assets/hdri/sunset.exr"),
   night: () => import("@pmndrs/assets/hdri/night.exr"),
 };
+function decodeExr(dataUrl: string) {
+  // разбор прямо из памяти — без fetch(data:), который может блокироваться политикой безопасности страницы
+  const bin = atob(dataUrl.slice(dataUrl.indexOf(",") + 1));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const loader = new EXRLoader();
+  const d = loader.parse(bytes.buffer);
+  const t = new THREE.DataTexture(d.data as unknown as BufferSource as never, d.width, d.height, d.format, d.type);
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  t.colorSpace = THREE.LinearSRGBColorSpace;
+  t.minFilter = THREE.LinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = false;
+  t.flipY = false;
+  t.needsUpdate = true;
+  return t;
+}
 function useHdri(mode: L) {
-  const [map, setMap] = useState<Partial<Record<L, string>>>({});
+  const [map, setMap] = useState<Partial<Record<L, THREE.Texture>>>({});
   useEffect(() => {
     if (map[mode]) return;
     let live = true;
     HDRI_LOAD[mode]()
-      .then((m) => live && setMap((o) => ({ ...o, [mode]: m.default })))
-      .catch(() => {});
+      .then((m) => {
+        if (live) setMap((o) => ({ ...o, [mode]: decodeExr(m.default) }));
+      })
+      .catch((e) => console.warn("HDRI не загрузилась, используется процедурное небо", e));
     return () => {
       live = false;
     };
@@ -243,5 +268,20 @@ function useHdri(mode: L) {
   return map[mode] ?? null;
 }
 
-/** Материал линз прожекторов: ярко светится ночью (bloom). */
+/** Если карта неба не загрузилась или упала при обработке — сцена продолжает работать с процедурным небом. */
+class EnvGuard extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(e: unknown) {
+    console.warn("Окружение HDRI отключено", e);
+    this.props.onFail();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/** Материал линз стадионных прожекторов: ярко светится ночью (bloom). */
 export const FLOOD_HEAD = MAT.floodLens;

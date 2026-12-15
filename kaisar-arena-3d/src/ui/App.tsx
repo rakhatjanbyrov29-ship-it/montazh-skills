@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { StadiumScene, LAYOUT } from "../scene/StadiumScene";
+import { SceneGuard } from "../scene/SceneGuard";
 import { actions, store, useStore, type Lang, type Lighting } from "../lib/store";
 import { useT, type TKey } from "../i18n";
 import { STADIUM_CONFIG } from "../data/stadium.config";
@@ -300,7 +301,9 @@ export function App() {
   return (
     <div className={`app ${overlay ? "has-overlay" : ""} ${sale ? "sale" : ""}`}>
       <div className="stage">
-        <StadiumScene />
+        <SceneGuard>
+          <StadiumScene />
+        </SceneGuard>
       </div>
       <TopBar />
       <MatchBar />
