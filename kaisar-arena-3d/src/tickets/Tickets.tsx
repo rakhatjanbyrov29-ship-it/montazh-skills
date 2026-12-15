@@ -5,8 +5,8 @@ import type { Seat, SeatStatus } from "../data/types";
 import type { SectorLayout } from "../scene/layout";
 import { LAYOUT } from "../scene/StadiumScene";
 import logo from "../assets/fc-kaysar-logo.jpg";
-import { GATE, MATCHES, fmtDate, fmtInt, fmtMoney, matchById, matchFreeCount, matchMinPrice, sectorById, sectorPriceRange, type DemoMatch, type Team } from "./data";
-import { MAX_PER_MATCH, cartActions, isMine, priceOf, qrPayload, seatStatus, tickets, toast, useTickets, type CartItem, type Order } from "./store";
+import { GATE, MATCHES, fmtDate, fmtInt, fmtMoney, matchById, matchMinPrice, sectorById, sectorPriceRange, type DemoMatch, type Team } from "./data";
+import { MAX_PER_MATCH, cartActions, freeCount, isMine, priceOf, qrPayload, seatStatus, tickets, toast, useTickets, type CartItem, type Order } from "./store";
 import { STATUS_COLOR } from "./colors";
 import { Qr } from "./Qr";
 
@@ -73,8 +73,9 @@ export function MatchesPage() {
   const lang = useLang();
   const open = useStore((s) => s.overlay === "matches");
   const current = useStore((s) => s.matchId);
-  useTickets((s) => s.rev);
-  const stats = useMemo(() => new Map(MATCHES.map((m) => [m.id, { min: matchMinPrice(m), free: matchFreeCount(m) }])), []);
+  const rev = useTickets((s) => s.rev);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const stats = useMemo(() => new Map(MATCHES.map((m) => [m.id, { min: matchMinPrice(m), free: freeCount(m) }])), [rev]);
   if (!open) return null;
   return (
     <Sheet kind="page" title={t("upcoming")} onClose={actions.close}>
@@ -309,9 +310,15 @@ export function SeatSale({ seat }: { seat: Seat }) {
     const next = s.seats[seat.index + d];
     if (next && next.row === seat.row) actions.selectSeat(next.id, seat.sectorId);
   };
+  const [adding, setAdding] = useState(false);
   const add = () => {
-    const err = cartActions.add(matchId, seat);
-    toast(err === "taken" ? t("seatTaken") : err === "limit" ? t("limit") : t("added"), err ? "warn" : "ok");
+    if (adding) return;
+    setAdding(true);
+    void Promise.resolve(cartActions.add(matchId, seat)).then((err) => {
+      setAdding(false);
+      const msg = { taken: t("seatTaken"), limit: t("limit"), closed: t("salesClosed"), auth: t("authError"), network: t("netError") };
+      toast(err ? msg[err] : t("added"), err ? "warn" : "ok");
+    });
   };
   return (
     <>
@@ -550,10 +557,22 @@ function CheckoutForm({ total }: { total: number }) {
     if (Object.keys(e2).length) return;
     setBusy(true);
     setTimeout(() => {
-      const o = cartActions.checkout({ name: f.name.trim(), phone: "+7 " + digits.slice(1), email: f.email.trim() });
-      lastOrderId = o.id;
-      setBusy(false);
-      store.set({ overlay: "tickets" });
+      Promise.resolve(cartActions.checkout({ name: f.name.trim(), phone: "+7 " + digits.slice(1), email: f.email.trim() })).then(
+        (o) => {
+          lastOrderId = o.id;
+          setBusy(false);
+          store.set({ overlay: "tickets" });
+        },
+        (e: unknown) => {
+          setBusy(false);
+          const expired = /hold_expired/.test(String((e as { message?: string })?.message ?? e));
+          toast(expired ? t("holdExpired") : t("netError"), "warn");
+          if (expired) {
+            cartActions.clear();
+            store.set({ overlay: "cart" });
+          }
+        },
+      );
     }, 1100);
   };
   const field = (k: "name" | "phone" | "email", type: string, auto: string, mode?: "tel" | "email") => (

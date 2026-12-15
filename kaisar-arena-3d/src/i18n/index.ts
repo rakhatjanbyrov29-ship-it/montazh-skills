@@ -1,4 +1,4 @@
-import { useStore, type Lang } from "../lib/store";
+import { store, useStore, type Lang } from "../lib/store";
 
 const dict = {
   kk: {
@@ -63,6 +63,9 @@ const dict = {
     cartEmptyHint: "Матчты таңдап, 3D-стадионнан орын белгілеңіз.",
     holdFor: "Орындар сіз үшін {t} сақталады",
     holdExpired: "Брон уақыты бітті, орындар босатылды",
+    salesClosed: "Бұл матчқа сату жабық",
+    netError: "Сервермен байланыс жоқ, қайталап көріңіз",
+    authError: "Кіру мүмкін болмады, қайталап көріңіз",
     total: "Барлығы",
     ticketsN: "{n} билет",
     checkout: "Рәсімдеу",
@@ -168,6 +171,9 @@ const dict = {
     cartEmptyHint: "Выберите матч и отметьте место на 3D-стадионе.",
     holdFor: "Места удерживаются за вами {t}",
     holdExpired: "Время брони истекло, места освобождены",
+    salesClosed: "Продажа на этот матч закрыта",
+    netError: "Нет связи с сервером, попробуйте ещё раз",
+    authError: "Не удалось войти, попробуйте ещё раз",
     total: "Итого",
     ticketsN: "{n} бил.",
     checkout: "Оформить заказ",
@@ -273,6 +279,9 @@ const dict = {
     cartEmptyHint: "Pick a match, then choose a seat in the 3D stadium.",
     holdFor: "Seats are held for you for {t}",
     holdExpired: "Hold expired, the seats were released",
+    salesClosed: "Sales for this match are closed",
+    netError: "No connection to the server, please try again",
+    authError: "Could not sign in, please try again",
     total: "Total",
     ticketsN: "{n} tickets",
     checkout: "Checkout",
@@ -327,3 +336,6 @@ export const useT = () => {
     return out;
   };
 };
+
+/** Перевод вне React-компонентов (сообщения от сервера). */
+export const tr = (k: TKey) => dict[store.get().lang][k];

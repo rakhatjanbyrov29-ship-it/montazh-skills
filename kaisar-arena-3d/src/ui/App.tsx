@@ -6,7 +6,8 @@ import { useT, type TKey } from "../i18n";
 import { STADIUM_CONFIG } from "../data/stadium.config";
 import type { StandId } from "../data/types";
 import logo from "../assets/fc-kaysar-logo.jpg";
-import { cartActions, tickets } from "../tickets/store";
+import { cartActions, priceOf, seatStatus, tickets } from "../tickets/store";
+import { MATCHES } from "../tickets/data";
 import { CartSheet, HoldWatcher, MatchBar, MatchesPage, RowPicker, SeatSale, TicketButtons, TicketsPage, Toast, sectorSaleLine } from "../tickets/Tickets";
 
 const Icon = {
@@ -284,7 +285,7 @@ export function App() {
     document.documentElement.lang = store.get().lang;
     const off = store.subscribe(() => (document.documentElement.lang = store.get().lang));
     const dbg = import.meta.env.DEV || location.search.includes("debug");
-    if (dbg) (window as unknown as Record<string, unknown>).__kaisar = { store, actions, layout: LAYOUT, tickets, cartActions };
+    if (dbg) (window as unknown as Record<string, unknown>).__kaisar = { store, actions, layout: LAYOUT, tickets, cartActions, status: seatStatus, priceOf, matches: () => MATCHES };
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       const st = store.get();
