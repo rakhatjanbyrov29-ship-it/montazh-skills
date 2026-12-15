@@ -1,5 +1,5 @@
-import { Suspense, useEffect, useMemo } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Suspense, useMemo, useRef } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
@@ -21,12 +21,27 @@ const BLOOM = { day: 0.2, sunset: 0.45, night: 0.6 };
 /** Цветокоррекция по времени суток: чуть больше контраста и насыщенности, без «кислотности». */
 const GRADE = { day: { sat: 0.06, con: 0.05 }, sunset: { sat: 0.1, con: 0.07 }, night: { sat: -0.03, con: 0.08 } };
 
+/** Заставка уходит только когда видеокарта действительно нарисовала кадры — иначе на месте сцены было бы чёрное полотно. */
 function Ready() {
-  useEffect(() => {
-    const id = setTimeout(() => store.set({ ready: true }), 250);
-    return () => clearTimeout(id);
-  }, []);
+  const frames = useRef(0);
+  useFrame(() => {
+    if (++frames.current === 3) store.set({ ready: true });
+  });
   return null;
+}
+
+/** Браузер может отключить 3D при нехватке памяти: перезапускаем сцену в лёгком качестве, а не оставляем чёрный экран. */
+function onGlCreated({ gl }: { gl: THREE.WebGLRenderer }) {
+  gl.domElement.addEventListener(
+    "webglcontextlost",
+    (e) => {
+      e.preventDefault();
+      console.warn("3D-контекст потерян — перезапуск в лёгком качестве");
+      const lost = store.get().glLost + 1;
+      store.set({ glLost: lost, ready: lost >= 2, quality: "low", maxQuality: "low" });
+    },
+    { once: true },
+  );
 }
 
 /**
@@ -62,6 +77,7 @@ function Effects() {
 export function StadiumScene() {
   const layout = useMemo(() => LAYOUT, []);
   const quality = useStore((s) => s.quality);
+  const lost = useStore((s) => s.glLost);
   const step = (dir: 1 | -1) => {
     if (new URLSearchParams(location.search).has("q")) return; // качество задано вручную
     const { quality: q, maxQuality } = store.get();
@@ -70,6 +86,8 @@ export function StadiumScene() {
   };
   return (
     <Canvas
+      key={lost}
+      onCreated={onGlCreated}
       shadows="percentage"
       dpr={DPR[quality]}
       camera={{ position: [520, 300, 640], fov: 42, near: 0.08, far: 6000 }}

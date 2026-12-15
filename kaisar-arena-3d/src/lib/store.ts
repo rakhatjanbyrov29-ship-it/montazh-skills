@@ -19,6 +19,8 @@ export interface AppState {
   hoveredSeat: string | null;
   flying: boolean;
   ready: boolean;
+  /** сколько раз браузер отключал 3D (нехватка памяти видеокарты); после двух — сообщение вместо сцены */
+  glLost: number;
   sectorPanelOpen: boolean;
   quality: Quality;
   /** верхняя граница качества для этого устройства */
@@ -49,6 +51,7 @@ let state: AppState = {
   hoveredSeat: null,
   flying: false,
   ready: false,
+  glLost: 0,
   sectorPanelOpen: false,
   quality: initialQuality(),
   maxQuality: initialQuality(),

@@ -1,11 +1,14 @@
 import { Component, type ReactNode } from "react";
-import { store } from "../lib/store";
+import { store, useStore } from "../lib/store";
 
 /** Есть ли в браузере WebGL (без него 3D-сцену не нарисовать). */
 export function hasWebGL() {
   try {
     const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    const gl = (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null;
+    // пробный контекст сразу освобождаем: на телефонах число 3D-контекстов ограничено
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return !!gl;
   } catch {
     return false;
   }
@@ -48,8 +51,26 @@ export class SceneGuard extends Component<{ children: ReactNode }, { failed: boo
   componentDidMount() {
     if (this.state.failed) store.set({ ready: true });
   }
+  retry = () => {
+    store.set({ glLost: 0, ready: false });
+    this.setState((s) => ({ failed: !hasWebGL(), key: s.key + 1 }));
+  };
   render() {
-    if (this.state.failed) return <Fallback onRetry={() => this.setState((s) => ({ failed: !hasWebGL(), key: s.key + 1 }))} />;
-    return <div key={this.state.key} style={{ position: "absolute", inset: 0 }}>{this.props.children}</div>;
+    if (this.state.failed) return <Fallback onRetry={this.retry} />;
+    return (
+      <LostGuard onRetry={this.retry}>
+        <div key={this.state.key} style={{ position: "absolute", inset: 0 }}>{this.props.children}</div>
+      </LostGuard>
+    );
   }
+}
+
+/**
+ * Если браузер дважды отключил 3D (не хватило памяти видеокарты), вместо чёрного полотна
+ * показываем понятное сообщение с кнопкой «Повторить». Первый раз сцена сама перезапускается в лёгком качестве.
+ */
+function LostGuard({ children, onRetry }: { children: ReactNode; onRetry: () => void }) {
+  const lost = useStore((s) => s.glLost);
+  if (lost >= 2) return <Fallback onRetry={onRetry} />;
+  return <>{children}</>;
 }
