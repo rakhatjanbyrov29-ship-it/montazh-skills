@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
-import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import { store, useStore, type Quality } from "../lib/store";
@@ -17,7 +17,9 @@ export const LAYOUT = buildLayout(STADIUM_CONFIG);
 
 const ORDER: Quality[] = ["low", "medium", "high"];
 const DPR: Record<Quality, number | [number, number]> = { high: [1, 2], medium: [1, 1.5], low: 1 };
-const BLOOM = { day: 0.2, sunset: 0.5, night: 0.75 };
+const BLOOM = { day: 0.2, sunset: 0.45, night: 0.6 };
+/** Цветокоррекция по времени суток: чуть больше контраста и насыщенности, без «кислотности». */
+const GRADE = { day: { sat: 0.06, con: 0.05 }, sunset: { sat: 0.1, con: 0.07 }, night: { sat: -0.03, con: 0.08 } };
 
 function Ready() {
   useEffect(() => {
@@ -41,6 +43,8 @@ function Effects() {
       <N8AO aoRadius={1.8} distanceFalloff={1} intensity={1.6} quality="medium" />
       <Bloom mipmapBlur luminanceThreshold={1.2} luminanceSmoothing={0.3} intensity={BLOOM[lighting]} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <HueSaturation saturation={GRADE[lighting].sat} />
+      <BrightnessContrast contrast={GRADE[lighting].con} />
       <SMAA />
       <Vignette offset={0.28} darkness={0.42} />
     </EffectComposer>
@@ -49,6 +53,7 @@ function Effects() {
       <N8AO aoRadius={1.8} distanceFalloff={1} intensity={1.3} quality="performance" halfRes />
       <Bloom mipmapBlur luminanceThreshold={1.2} luminanceSmoothing={0.3} intensity={BLOOM[lighting]} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <BrightnessContrast contrast={GRADE[lighting].con} />
       <SMAA />
     </EffectComposer>
   );

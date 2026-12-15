@@ -8,78 +8,15 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitImpl } from "three-stdlib";
 import { store, type AppState } from "../lib/store";
-import type { Seat } from "../data/types";
 import { SHELL, type SectorLayout, type StadiumLayout } from "./layout";
 
-type V = THREE.Vector3;
-const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-
-const OVERVIEW = { pos: v3(175, 120, 205), target: v3(0, 4, 0) };
-/** Безопасный объём над полем внутри проёма крыши */
-const SAFE = { x: 56, z: 36, roof: 24 };
-const SKY_Y = 95;
-
-interface Pose { pos: V; target: V; ladder: V[] }
-
-function sectorPose(s: SectorLayout): Pose {
-  const pos = s.frontCenter.clone().addScaledVector(s.d, -46);
-  pos.y = 25;
-  pos.x = THREE.MathUtils.clamp(pos.x, -SAFE.x + 4, SAFE.x - 4);
-  pos.z = THREE.MathUtils.clamp(pos.z, -SAFE.z + 4, SAFE.z - 4);
-  return { pos, target: s.center.clone(), ladder: [pos, pos.clone().setY(SKY_Y)] };
-}
-
-function seatPose(seat: Seat, s: SectorLayout): Pose {
-  const eye = v3(...seat.eye);
-  // взгляд: вперёд-перпендикулярно трибуне, с наклоном к центру поля
-  const straight = eye.clone().addScaledVector(s.d, -38).setY(0);
-  const target = straight.lerp(v3(0, 0, 0), 0.45);
-  target.y = 0.5;
-  const front = s.frontCenter.clone().addScaledVector(s.d, -5);
-  front.addScaledVector(s.t, (eye.clone().sub(s.frontCenter).dot(s.t)) * 0.8);
-  front.y = s.geom.firstRowHeight + 3;
-  const sp = sectorPose(s);
-  return { pos: eye, target, ladder: [eye, front, ...sp.ladder] };
-}
-
-/** На узком (вертикальном) экране общий вид отодвигается, чтобы стадион помещался целиком */
-let ASPECT = 1.6;
-const overviewPos = () => OVERVIEW.pos.clone().multiplyScalar(THREE.MathUtils.clamp(0.95 / ASPECT, 1, 2.1));
-
-function overviewPose(pos = overviewPos(), target = OVERVIEW.target): Pose {
-  return { pos, target, ladder: [pos, pos.clone().setY(Math.max(pos.y, SKY_Y))] };
-}
-
-function poseFor(st: Pick<AppState, "mode" | "sectorId" | "seatId">, layout: StadiumLayout, live?: { pos: V; target: V }): Pose {
-  const s = st.sectorId ? layout.byId.get(st.sectorId) : undefined;
-  if (st.mode === "seat" && st.seatId && s) {
-    const seat = layout.seatById.get(st.seatId);
-    if (seat) return seatPose(seat, s);
-  }
-  if (st.mode !== "overview" && s) return sectorPose(s);
-  return live ? overviewPose(live.pos, live.target) : overviewPose();
-}
-
-/** Маршрут без прохода сквозь геометрию: «лестница» вверх из точки A, затем вниз в точку B. */
-function route(a: Pose, b: Pose, from: V): V[] {
-  const la = [from, ...a.ladder.slice(1)];
-  const lb = b.ladder;
-  let ia = la.length - 1, ib = lb.length - 1;
-  while (ia > 0 && ib > 0 && la[ia].distanceTo(lb[ib]) < 0.5 && la[ia - 1].distanceTo(lb[ib - 1]) < 0.5) {
-    ia--;
-    ib--;
-  }
-  const pts = [...la.slice(0, ia + 1)];
-  if (la[ia].distanceTo(lb[ib]) < 0.5) ib--;
-  for (let k = ib; k >= 0; k--) pts.push(lb[k]);
-  // убрать дубли
-  return pts.filter((p, i) => i === 0 || p.distanceTo(pts[i - 1]) > 0.3);
-}
+import { OVERVIEW, SAFE, SKY_Y, overviewPose, poseFor, route, setAspect, v3, type Pose, type V } from "./cameraPaths";
 
 export function CameraRig({ layout }: { layout: StadiumLayout }) {
   const controls = useRef<OrbitImpl>(null);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
   const flight = useRef<{ curve: THREE.CatmullRomCurve3; t0: V; t1: V; p: { u: number } } | null>(null);
   const current = useRef<Pose>(overviewPose());
   const look = useRef(new THREE.Vector3());
@@ -175,7 +112,7 @@ export function CameraRig({ layout }: { layout: StadiumLayout }) {
     return store.subscribe(() => {
       if (store.get().ready && !ready.current) {
         ready.current = true;
-        ASPECT = camera.aspect;
+        setAspect(camera.aspect);
         const to = overviewPose();
         // Облёт: начинаем высоко за стадионом, по спирали опускаемся к фасаду и поднимаемся в общий вид
         const thF = Math.atan2(to.pos.z, to.pos.x), rF = Math.hypot(to.pos.x, to.pos.z), hF = to.pos.y;
@@ -218,11 +155,11 @@ export function CameraRig({ layout }: { layout: StadiumLayout }) {
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (import.meta.env.DEV || location.search.includes("debug")) Object.assign(window as unknown as Record<string, unknown>, { __kaisarCam: { camera, controls }, __kaisarGL: gl });
-  }, [camera, gl]);
+    if (import.meta.env.DEV || location.search.includes("debug")) Object.assign(window as unknown as Record<string, unknown>, { __kaisarCam: { camera, controls }, __kaisarGL: gl, __kaisarScene: scene });
+  }, [camera, gl, scene]);
 
   useFrame(() => {
-    ASPECT = camera.aspect;
+    setAspect(camera.aspect);
     const f = flight.current;
     if (f) {
       f.curve.getPointAt(f.p.u, camera.position);

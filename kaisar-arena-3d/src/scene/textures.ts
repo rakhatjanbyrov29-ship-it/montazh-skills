@@ -501,3 +501,30 @@ export function imageTexture(img: HTMLImageElement) {
 }
 
 export { setRepeat };
+
+/** Микрофактура литого пластика (лёгкая «шагрень») — карта нормалей. */
+export function plasticNormal() {
+  const N = 128;
+  const h = new Float32Array(N * N);
+  const r = rng(77);
+  for (let i = 0; i < N * N; i++) h[i] = r();
+  // размытие: мелкое зерно без резких точек
+  const b = new Float32Array(N * N);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      let a = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) a += h[((y + dy + N) % N) * N + ((x + dx + N) % N)];
+      b[y * N + x] = a / 9;
+    }
+  const [c, g] = canvas(N, N);
+  const img = g.createImageData(N, N);
+  for (let i = 0; i < N * N; i++) {
+    const v = Math.round(b[i] * 255);
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = normalFromHeight(c, 1.4);
+  t.repeat.set(5, 5);
+  return t;
+}

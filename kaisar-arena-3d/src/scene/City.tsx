@@ -4,6 +4,8 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { SHELL } from "./layout";
 import { MAT } from "./materials";
 import { buildingTextures, pavingPBR, rng, surfacePBR } from "./textures";
+import { useStore } from "../lib/store";
+import { BuildingDetails, LightPools, Traffic, treeCrown } from "./cityDetail";
 
 // Окружение по фото: площадь из серой плитки с газонами и фонарями вокруг овала,
 // кольцевая дорога, парковки, кварталы 5-этажных кирпичных домов и светлых панельных домов,
@@ -103,21 +105,6 @@ function carGeometries() {
   return { body: strip(body), dark: mergeGeometries([glass, ...wheels].map(strip))! };
 }
 
-/** Дерево: крона из нескольких «облаков». */
-function treeGeometry() {
-  const parts = [
-    [0, 4.6, 0, 2.2],
-    [0.9, 3.9, 0.4, 1.6],
-    [-0.8, 4.0, -0.5, 1.7],
-    [0.2, 5.6, -0.2, 1.5],
-  ].map(([x, y, z, r]) => {
-    const g = new THREE.IcosahedronGeometry(r, 1);
-    g.translate(x, y, z);
-    return g;
-  });
-  return mergeGeometries(parts)!;
-}
-
 export function City() {
   const data = useMemo(() => {
     const r = rng(20251214);
@@ -151,20 +138,6 @@ export function City() {
           cars.push({ x, z, ry: (row % 2 ? Math.PI / 2 : -Math.PI / 2) + (r() - 0.5) * 0.06, y: 0.03 });
           carColors.push(col());
         }
-    // машины на дорогах
-    for (let k = 0; k < 140; k++) {
-      const t = r() * Math.PI * 2;
-      if (r() < 0.45) {
-        const lane = r() < 0.5 ? 4 : 12;
-        cars.push({ x: (PLAZA.a + lane) * Math.cos(t), z: (PLAZA.b + lane) * Math.sin(t), ry: -t + (lane === 4 ? 0 : Math.PI), y: 0.03 });
-      } else {
-        const sgn = r() < 0.5 ? -1 : 1;
-        const lane = (r() < 0.5 ? -1 : 1) * (r() < 0.5 ? 2.4 : 6.4);
-        if (r() < 0.5) cars.push({ x: sgn * (PLAZA.a + 24 + r() * 560), z: lane, ry: lane > 0 ? -Math.PI / 2 : Math.PI / 2, y: 0.02 });
-        else cars.push({ x: lane, z: sgn * (PLAZA.b + 24 + r() * 420), ry: lane > 0 ? Math.PI : 0, y: 0.02 });
-      }
-      carColors.push(col());
-    }
     // газоны и фонари на площади
     const lawns: Placed[] = [];
     const lamps: Placed[] = [];
@@ -249,9 +222,11 @@ export function City() {
     trunk.translate(0, 1.6, 0);
     const dash = new THREE.BoxGeometry(0.18, 0.02, 3);
     const stall = new THREE.BoxGeometry(0.12, 0.02, 5.2);
-    return { lawn, lampPole, lampHead, tree: treeGeometry(), trunk, dash, stall };
+    return { lawn, lampPole, lampHead, tree: treeCrown(), trunk, dash, stall };
   }, []);
-  const treeMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95 }), []);
+  const treeMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95, vertexColors: true }), []);
+  const quality = useStore((s) => s.quality);
+  const ring = useMemo(() => ({ a: PLAZA.a, b: PLAZA.b, from: PLAZA.a + 22, to: 780 }), []);
   const trunkMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#56443a", roughness: 1 }), []);
 
   const surf = useMemo(() => {
@@ -335,6 +310,9 @@ export function City() {
       ))}
       <Instanced geo={car.body} mat={carMat} items={data.cars} colors={data.carColors} cast />
       <Instanced geo={car.dark} mat={carDark} items={data.cars} />
+      <Traffic ring={ring} count={quality === "low" ? 90 : 150} body={car.body} dark={car.dark} bodyMat={carMat} darkMat={carDark} />
+      <BuildingDetails types={TYPES} buildings={data.buildings} lowQuality={quality === "low"} />
+      <LightPools lamps={data.lamps} />
       <Instanced geo={geos.lawn} mat={surf.lawn} items={data.lawns} />
       <Instanced geo={geos.lampPole} mat={MAT.darkSteel} items={data.lamps} />
       <Instanced geo={geos.lampHead} mat={MAT.lampHead} items={data.lamps} />

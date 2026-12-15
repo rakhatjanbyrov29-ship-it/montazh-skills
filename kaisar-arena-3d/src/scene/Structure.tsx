@@ -6,7 +6,11 @@ import logoUrl from "../assets/fc-kaysar-logo.jpg";
 import { FIELD, ROOF_OPENING, SHELL, roofProfile } from "./layout";
 import { MAT, TEX } from "./materials";
 import { Beams, unitBox, unitCyl, type Beam } from "./geo";
-import { ledBoardTexture, netTexture, pitchPBR, scoreboardTexture } from "./textures";
+import { ledBoardTexture, netTexture, scoreboardTexture } from "./textures";
+import { makeGrass } from "./grass";
+import { BEAMS, beamGeometry, beamMaterial } from "./atmosphere";
+import { CornerFlags, Dugouts, Entrances, upgradeGoldMaterial, useScoreClock } from "./stadiumDetail";
+import { useFrame } from "@react-three/fiber";
 
 const dummy = new THREE.Object3D();
 
@@ -25,7 +29,7 @@ const ellipseNormal = (p: THREE.Vector3) => new THREE.Vector3(p.x / SHELL.a ** 2
 
 /** Плоская лента по эллипсу (прямоугольное сечение w×h) — горизонтальные пояса фасада. */
 function ellipseBand(a: number, b: number, y: number, w: number, h: number, seg = 360) {
-  const pos: number[] = [], idx: number[] = [];
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
   const prof: [number, number][] = [
     [-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2],
   ];
@@ -33,7 +37,10 @@ function ellipseBand(a: number, b: number, y: number, w: number, h: number, seg 
     const phi = (i / seg) * Math.PI * 2;
     const p = ellipsePt(phi, a, b, y);
     const n = ellipseNormal(p);
-    for (const [dx, dy] of prof) pos.push(p.x + n.x * dx, p.y + dy, p.z + n.z * dx);
+    prof.forEach(([dx, dy], k) => {
+      pos.push(p.x + n.x * dx, p.y + dy, p.z + n.z * dx);
+      uv.push((i / seg) * 180, k / 4);
+    });
   }
   for (let i = 0; i < seg; i++)
     for (let k = 0; k < 4; k++) {
@@ -42,6 +49,7 @@ function ellipseBand(a: number, b: number, y: number, w: number, h: number, seg 
     }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
@@ -56,7 +64,43 @@ function ellipseTube(a: number, b: number, y: number, r: number) {
 
 /** Поле: PBR-газон, искусственная трава вокруг, ворота с сетками, флажки, скамейки, LED-борта. */
 export function Pitch() {
-  const grass = useMemo(() => pitchPBR(), []);
+  const grass = useMemo(() => makeGrass(), []);
+  const quality = useStore((s) => s.quality);
+  const layers = quality === "high" ? 10 : quality === "medium" ? 6 : 0;
+  const shellRef = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const m = shellRef.current;
+    if (!m) return;
+    const sh = (grass.shell.userData as { shader?: { uniforms: { uLayers: { value: number } } } }).shader;
+    if (sh) sh.uniforms.uLayers.value = layers;
+    for (let i = 0; i < layers; i++) {
+      dummy.position.set(0, 0.066 + (i + 1) * (0.045 / layers), 0);
+      dummy.rotation.set(-Math.PI / 2, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      m.setMatrixAt(i, dummy.matrix);
+    }
+    m.count = layers;
+    m.instanceMatrix.needsUpdate = true;
+  }, [layers, grass]);
+  useFrame(({ camera }, dt) => {
+    grass.uniforms.uCam.value.copy(camera.position);
+    // бегущая строка на LED-бортах
+    LED_MATS.forEach((m) => {
+      if (m.map) m.map.offset.x = (m.map.offset.x + Math.min(dt, 0.1) * 0.045) % 1;
+    });
+    const m = shellRef.current;
+    if (!m) return;
+    const sh = (grass.shell.userData as { shader?: { uniforms: { uLayers: { value: number } } } }).shader;
+    if (sh) sh.uniforms.uLayers.value = layers;
+    // ворс рисуется только в квадрате вокруг камеры и только когда она низко над газоном
+    const near = camera.position.y < 14 && Math.abs(camera.position.x) < FIELD.length / 2 + 25 && Math.abs(camera.position.z) < FIELD.width / 2 + 25;
+    m.visible = near && layers > 0;
+    if (near) {
+      m.position.x = THREE.MathUtils.clamp(camera.position.x, -FIELD.length / 2, FIELD.length / 2);
+      m.position.z = THREE.MathUtils.clamp(camera.position.z, -FIELD.width / 2, FIELD.width / 2);
+    }
+  });
   const net = useMemo(() => netTexture(), []);
   const led = useMemo(() => {
     const t = ledBoardTexture();
@@ -83,26 +127,16 @@ export function Pitch() {
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]} receiveShadow material={MAT.surround}>
         <planeGeometry args={[124, 85]} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.06, 0]} receiveShadow>
-        <planeGeometry args={[FIELD.length, FIELD.width]} />
-        <meshStandardMaterial map={grass.map} normalMap={grass.normalMap} normalScale={new THREE.Vector2(0.7, 0.7)} roughness={0.92} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.06, 0]} receiveShadow material={grass.base}>
+        <planeGeometry args={[FIELD.length + 8, FIELD.width + 7]} />
       </mesh>
+      <instancedMesh ref={shellRef} args={[undefined, grass.shell, 12]} receiveShadow frustumCulled={false} raycast={() => null}>
+        <planeGeometry args={[56, 56]} />
+      </instancedMesh>
       {[-1, 1].map((s) => (
         <Goal key={s} side={s} net={net} />
       ))}
-      {[-1, 1].flatMap((sx) =>
-        [-1, 1].map((sz) => (
-          <group key={`${sx}${sz}`} position={[(sx * FIELD.length) / 2, 0, (sz * FIELD.width) / 2]}>
-            <mesh position={[0, 0.75, 0]} material={MAT.white} castShadow>
-              <cylinderGeometry args={[0.025, 0.025, 1.5, 8]} />
-            </mesh>
-            <mesh position={[0.18 * -sx, 1.33, 0]} castShadow>
-              <planeGeometry args={[0.36, 0.26]} />
-              <meshStandardMaterial color="#d71920" side={THREE.DoubleSide} />
-            </mesh>
-          </group>
-        )),
-      )}
+      <CornerFlags />
       {boards.map(([x, z, len, ry], i) => {
         const t = led.clone();
         t.repeat.set(len / 30, 1);
@@ -119,22 +153,7 @@ export function Pitch() {
           </group>
         );
       })}
-      {/* скамейки запасных */}
-      {[-1, 1].map((s) => (
-        <group key={s} position={[s * 9, 0, -38.6]}>
-          <mesh position={[0, 1.1, 0]}>
-            <boxGeometry args={[12, 2.2, 1.8]} />
-            <meshPhysicalMaterial color="#cfe3ef" transparent opacity={0.28} roughness={0.05} metalness={0} />
-          </mesh>
-          <mesh position={[0, 0.45, -0.4]} material={MAT.darkWall} castShadow>
-            <boxGeometry args={[11.6, 0.9, 0.8]} />
-          </mesh>
-          <mesh position={[0, 0.55, 0.1]} castShadow>
-            <boxGeometry args={[11.4, 0.12, 0.5]} />
-            <meshStandardMaterial color="#c8141b" roughness={0.5} />
-          </mesh>
-        </group>
-      ))}
+      <Dugouts />
     </group>
   );
 }
@@ -188,6 +207,7 @@ function Goal({ side, net }: { side: number; net: THREE.Texture }) {
 
 /** Табло (LED) в углу за трибуной D, как на фото. Логотип клуба — без изменений. */
 function Scoreboard() {
+  const clock = useScoreClock();
   const [board, setBoard] = useState(() => scoreboardTexture(null));
   useEffect(() => {
     const img = new Image();
@@ -205,6 +225,11 @@ function Scoreboard() {
       <mesh position={[0, 0, -0.03]}>
         <planeGeometry args={[10.6, 4.64]} />
         <meshBasicMaterial map={board} toneMapped={false} color={new THREE.Color(1.6, 1.6, 1.6)} onUpdate={(m) => (MAT_DYNAMIC.board = m)} />
+      </mesh>
+      {/* идущие часы матча поверх надписи 90:00 */}
+      <mesh position={[4.31, 2.07, -0.02]}>
+        <planeGeometry args={[1.59, 0.53]} />
+        <meshBasicMaterial map={clock} toneMapped={false} color={new THREE.Color(1.6, 1.6, 1.6)} />
       </mesh>
     </group>
   );
@@ -301,8 +326,22 @@ export function Roof() {
   const poles = useMemo(() => lamps.map(({ p }) => [p.clone().setY(p.y - 3.4), p.clone().setY(p.y - 0.25)] as Beam), [lamps]);
   const heads = useRef<THREE.InstancedMesh>(null);
   const lens = useRef<THREE.InstancedMesh>(null);
+  const beams = useRef<THREE.InstancedMesh>(null);
+  const beamGeo = useMemo(() => beamGeometry(), []);
+  const beamMat = useMemo(() => beamMaterial(), []);
+  // лучи включаются только когда видны (вечер/ночь, взгляд снаружи): иначе они мешали бы расчёту затенения
+  useFrame(({ camera }) => {
+    if (beams.current) beams.current.visible = BEAMS.uniforms.uI.value > 0.002 && camera.position.length() > 90;
+  });
   useLayoutEffect(() => {
     lamps.forEach(({ p, look }, i) => {
+      // луч света: конус от прожектора к полю
+      const len = p.distanceTo(look);
+      dummy.position.copy(p);
+      dummy.scale.set(len * 0.11, len * 0.11, len);
+      dummy.lookAt(look);
+      dummy.updateMatrix();
+      beams.current!.setMatrixAt(i, dummy.matrix);
       dummy.position.copy(p);
       dummy.scale.set(1.15, 0.8, 0.45);
       dummy.lookAt(look);
@@ -313,7 +352,7 @@ export function Roof() {
       dummy.updateMatrix();
       lens.current!.setMatrixAt(i, dummy.matrix);
     });
-    for (const m of [heads.current!, lens.current!]) {
+    for (const m of [heads.current!, lens.current!, beams.current!]) {
       m.instanceMatrix.needsUpdate = true;
       m.computeBoundingSphere();
     }
@@ -380,6 +419,7 @@ export function Roof() {
         <Beams beams={poles} w={0.14} h={0.14} geometry={unitCyl} material={MAT.steel} cast={false} />
         <instancedMesh ref={heads} args={[unitBox, MAT.darkSteel, lamps.length]} />
         <instancedMesh ref={lens} args={[unitBox, MAT.floodLens, lamps.length]} />
+        <instancedMesh ref={beams} args={[beamGeo, beamMat, lamps.length]} raycast={() => null} renderOrder={5} />
       </group>
       {/* борт крыши и подсветка остаются на месте: это часть фасада */}
       <mesh geometry={fascia} material={MAT.gold} castShadow receiveShadow />
@@ -391,6 +431,7 @@ export function Roof() {
 
 /** Овальный фасад: тёмное остекление с импостами и золотая треугольная решётка (как на фото). */
 export function Facade() {
+  useMemo(() => upgradeGoldMaterial(), []);
   const glassGeo = useMemo(() => {
     const g = new THREE.CylinderGeometry(1, 1, SHELL.height - 0.4, 240, 1, true);
     g.scale(SHELL.a - 1.4, 1, SHELL.b - 1.4);
@@ -424,6 +465,7 @@ export function Facade() {
   return (
     <group>
       <mesh geometry={glassGeo} material={MAT.glass} receiveShadow />
+      <Entrances />
       <Beams beams={lattice} w={0.62} h={1.1} material={MAT.gold} normal={ellipseNormal} />
       {bands.map((g, i) => (
         <mesh key={i} geometry={g} material={MAT.gold} castShadow receiveShadow />

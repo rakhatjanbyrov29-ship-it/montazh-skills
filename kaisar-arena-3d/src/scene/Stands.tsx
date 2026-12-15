@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { actions, store, useStore } from "../lib/store";
 import logoUrl from "../assets/fc-kaysar-logo.jpg";
 import { roofYAt, type SectorLayout, type StadiumLayout } from "./layout";
 import { MAT } from "./materials";
 import { Beams, boxUV, unitCyl, type Beam } from "./geo";
+import { buildSeatLODs } from "./seatModel";
+import { plasticNormal } from "./textures";
 import { imageTexture, pressTexture, sectorSignTexture } from "./textures";
 import { seatStatus, useTickets } from "../tickets/store";
 import { STATUS_COLOR } from "../tickets/colors";
@@ -14,62 +15,14 @@ import { STATUS_COLOR } from "../tickets/colors";
 const UP = new THREE.Vector3(0, 1, 0);
 const RED = new THREE.Color("#d71920");
 
+/** Кресла: геометрия из seatModel.ts, три уровня детализации. */
+const LODS = buildSeatLODs();
 /**
- * Пластиковое кресло стадиона (сиденье сложено, как на фото): изогнутая спинка-«ковш»,
- * откидное сиденье с фаской и крепление к ступени. Смотрит в +Z (к полю).
+ * До какого расстояния (м) от камеры до сектора показывать детальные (HI) и средние (MID) кресла.
+ * Даже на телефоне ближайшие кресла остаются детальными.
  */
-function seatHi() {
-  const R = 0.62, r = 0.585, a = 0.37;
-  const back = new THREE.Shape();
-  back.absarc(0, -0.48, R, Math.PI / 2 - a, Math.PI / 2 + a, false);
-  back.absarc(0, -0.48, r, Math.PI / 2 + a, Math.PI / 2 - a, true);
-  back.closePath();
-  const bg = new THREE.ExtrudeGeometry(back, { depth: 0.5, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 1, curveSegments: 7 });
-  bg.rotateX(-Math.PI / 2);
-  bg.rotateX(-0.1);
-  bg.translate(0, 0.42, -0.03);
-
-  const pan = new THREE.Shape();
-  const w = 0.42, h = 0.4, k = 0.06;
-  pan.moveTo(-w / 2 + k, 0);
-  pan.lineTo(w / 2 - k, 0);
-  pan.quadraticCurveTo(w / 2, 0, w / 2, k);
-  pan.lineTo(w / 2, h - k);
-  pan.quadraticCurveTo(w / 2, h, w / 2 - k, h);
-  pan.lineTo(-w / 2 + k, h);
-  pan.quadraticCurveTo(-w / 2, h, -w / 2, h - k);
-  pan.lineTo(-w / 2, k);
-  pan.quadraticCurveTo(-w / 2, 0, -w / 2 + k, 0);
-  const pg = new THREE.ExtrudeGeometry(pan, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 1, curveSegments: 3 });
-  pg.rotateX(0.2);
-  pg.translate(0, 0.38, 0.03);
-
-  const rail = new THREE.BoxGeometry(0.44, 0.05, 0.07);
-  rail.translate(0, 0.39, -0.02);
-  const foot = new THREE.BoxGeometry(0.05, 0.38, 0.05);
-  foot.translate(0, 0.19, -0.05);
-  const strip = (g: THREE.BufferGeometry) => {
-    const o = g.index ? g.toNonIndexed() : g;
-    for (const k of Object.keys(o.attributes)) if (!["position", "normal", "uv"].includes(k)) o.deleteAttribute(k);
-    return o;
-  };
-  return mergeGeometries([bg, pg, rail, foot].map(strip))!;
-}
-
-/** Упрощённое кресло для дальнего плана (LOD). */
-function seatLo() {
-  const back = new THREE.BoxGeometry(0.46, 0.5, 0.06);
-  back.translate(0, 0.67, -0.12);
-  back.rotateX(-0.1);
-  const pan = new THREE.BoxGeometry(0.42, 0.4, 0.05);
-  pan.translate(0, 0.58, 0.02);
-  return mergeGeometries([back, pan])!;
-}
-
-const SEAT_HI = seatHi();
-const SEAT_LO = seatLo();
-/** До какого расстояния (м) показывать детальные кресла — зависит от качества графики */
-const LOD_DIST = { high: 95, medium: 65, low: 0 } as const;
+const LOD_DIST = { high: { hi: 46, mid: 150 }, medium: { hi: 34, mid: 110 }, low: { hi: 22, mid: 72 } } as const;
+const plasticGrain = plasticNormal();
 
 /** Ступенчатый профиль трибуны, вытянутый вдоль сектора. */
 function tierGeometry(s: SectorLayout) {
@@ -95,7 +48,9 @@ function tierGeometry(s: SectorLayout) {
 }
 
 const dummy = new THREE.Object3D();
-type SeatMeshes = Map<string, { mesh: THREE.InstancedMesh; center: THREE.Vector3 }>;
+type SeatMeshes = Map<string, { mesh: THREE.InstancedMesh; metal: THREE.InstancedMesh; box: THREE.Box3 }>;
+const SEAT_METAL = new THREE.MeshStandardMaterial({ color: "#6d737b", metalness: 0.85, roughness: 0.38, envMapIntensity: 1.1 });
+const noRaycast = () => {};
 
 function SectorBlock({ s, registry, logo }: { s: SectorLayout; registry: SeatMeshes; logo: THREE.Texture | null }) {
   const id = s.config.id;
@@ -104,26 +59,48 @@ function SectorBlock({ s, registry, logo }: { s: SectorLayout; registry: SeatMes
   const interactiveSeats = useStore((st) => st.sectorId === id && st.mode === "sector");
   const tier = useMemo(() => tierGeometry(s), [s]);
   const tierMat = useMemo(() => MAT.concrete.clone(), []);
-  const seatMat = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.0, envMapIntensity: 1.4 }), []);
+  // матовый пластик с мягким бликом и микрофактурой
+  const seatMat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        roughness: 0.52,
+        metalness: 0,
+        clearcoat: 0.22,
+        clearcoatRoughness: 0.5,
+        envMapIntensity: 1.15,
+        normalMap: plasticGrain,
+        normalScale: new THREE.Vector2(0.35, 0.35),
+      }),
+    [],
+  );
   const inst = useRef<THREE.InstancedMesh>(null);
+  const metalRef = useRef<THREE.InstancedMesh>(null);
   const matchId = useStore((st) => st.matchId);
   const rev = useTickets((t) => t.rev);
 
   useLayoutEffect(() => {
     const m = inst.current!;
+    const mt = metalRef.current!;
     const c = new THREE.Color();
+    const box = new THREE.Box3();
     s.seats.forEach((seat, i) => {
       dummy.position.set(...seat.position);
       dummy.rotation.set(0, seat.rotationY, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       m.setMatrixAt(i, dummy.matrix);
+      mt.setMatrixAt(i, dummy.matrix);
       m.setColorAt(i, c.set(seat.color));
+      box.expandByPoint(dummy.position);
     });
+    box.expandByScalar(0.8);
     m.instanceMatrix.needsUpdate = true;
+    mt.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
     m.computeBoundingSphere();
-    registry.set(id, { mesh: m, center: s.center });
+    mt.computeBoundingSphere();
+    mt.raycast = noRaycast;
+    registry.set(id, { mesh: m, metal: mt, box });
     return () => void registry.delete(id);
   }, [s, id, registry]);
 
@@ -133,7 +110,9 @@ function SectorBlock({ s, registry, logo }: { s: SectorLayout; registry: SeatMes
     const c = new THREE.Color();
     s.seats.forEach((seat, i) => {
       const st = matchId ? seatStatus(matchId, seat) : "free";
-      m.setColorAt(i, st === "free" ? c.set(seat.color) : c.set(STATUS_COLOR[st]));
+      // лёгкая естественная разница выцветания пластика (±3%), цвета кресел не меняются
+      const wear = 0.97 + 0.06 * (((i * 2654435761) >>> 0) / 4294967296);
+      m.setColorAt(i, st === "free" ? c.set(seat.color).multiplyScalar(wear) : c.set(STATUS_COLOR[st]));
     });
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }, [s, matchId, rev]);
@@ -200,7 +179,7 @@ function SectorBlock({ s, registry, logo }: { s: SectorLayout; registry: SeatMes
       <mesh geometry={tier} material={tierMat} castShadow receiveShadow onPointerOver={interactiveSeats ? undefined : over} onPointerMove={interactiveSeats ? tierMove : undefined} onPointerOut={interactiveSeats ? seatOut : out} onClick={click} name={`tier-${id}`} />
       <instancedMesh
         ref={inst}
-        args={[SEAT_LO, seatMat, s.seats.length]}
+        args={[LODS.lo.plastic, seatMat, s.seats.length]}
         castShadow
         receiveShadow
         onPointerOver={interactiveSeats ? undefined : over}
@@ -208,6 +187,7 @@ function SectorBlock({ s, registry, logo }: { s: SectorLayout; registry: SeatMes
         onPointerMove={interactiveSeats ? seatMove : undefined}
         onClick={interactiveSeats ? seatClick : click}
       />
+      <instancedMesh ref={metalRef} args={[LODS.hi.metal!, SEAT_METAL, s.seats.length]} visible={false} castShadow receiveShadow />
       <SectorDecor s={s} logo={logo} />
     </group>
   );
@@ -411,14 +391,19 @@ export function Stands({ layout }: { layout: StadiumLayout }) {
     img.onload = () => setLogo(imageTexture(img));
     img.src = logoUrl;
   }, []);
-  // LOD кресел: детальная модель только рядом с камерой
+  // LOD кресел: детальная модель рядом с камерой, средняя — дальше, простая — вдали.
+  // Сектор, в котором стоит зритель, всегда детальный.
   const frame = useRef(0);
   useFrame(({ camera }) => {
-    if (frame.current++ % 6) return;
+    if (frame.current++ % 5) return;
     const lim = LOD_DIST[quality];
-    registry.forEach(({ mesh, center }) => {
-      const want = camera.position.distanceTo(center) < lim ? SEAT_HI : SEAT_LO;
-      if (mesh.geometry !== want) mesh.geometry = want;
+    const st = store.get();
+    registry.forEach(({ mesh, metal, box }, sid) => {
+      const d = box.distanceToPoint(camera.position);
+      const lod = (st.mode === "seat" && st.sectorId === sid) || d < lim.hi ? LODS.hi : d < lim.mid ? LODS.mid : LODS.lo;
+      if (mesh.geometry !== lod.plastic) mesh.geometry = lod.plastic;
+      metal.visible = !!lod.metal;
+      if (lod.metal && metal.geometry !== lod.metal) metal.geometry = lod.metal;
     });
   });
   return (
