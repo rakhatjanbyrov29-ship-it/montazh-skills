@@ -8,10 +8,9 @@ let layout: StadiumLayout | null = null;
 const LAYOUT_FOR_DATA = () => (layout ??= buildLayout(STADIUM_CONFIG));
 
 /**
- * Единая точка доступа к данным. Сейчас — локальная демо-реализация.
- * На следующем этапе сюда добавится SupabaseDataSource (таблицы sectors, seats,
- * seat_prices, bookings с RLS — см. docs/ARCHITECTURE.md и supabase/schema.sql),
- * а интерфейс и 3D-сцена менять не придётся.
+ * Единая точка доступа к конфигурации стадиона (демо).
+ * Матчи, цены и занятость мест в режиме Supabase приходят через src/services/remote.ts
+ * (см. supabase/README.md); 3D-сцена и интерфейс от режима не зависят.
  */
 export interface StadiumDataSource {
   getConfig(): Promise<StadiumConfig>;

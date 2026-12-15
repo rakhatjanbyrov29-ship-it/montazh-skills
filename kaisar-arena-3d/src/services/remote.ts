@@ -12,9 +12,20 @@
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import type { DemoMatch, Team } from "../tickets/data";
 
-const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-export const remoteEnabled = !!(URL && KEY);
+const URL = import.meta.env.VITE_SUPABASE_URL;
+const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+/** Защита от ошибки: если в сайт по ошибке вписали секретный ключ service_role — не подключаемся вовсе. */
+function isServiceKey(k: string) {
+  if (k.startsWith("sb_secret_")) return true;
+  try {
+    return JSON.parse(atob(k.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).role === "service_role";
+  } catch {
+    return false;
+  }
+}
+const SECRET_LEAK = !!KEY && isServiceKey(KEY);
+if (SECRET_LEAK) console.error("VITE_SUPABASE_ANON_KEY содержит секретный ключ service_role. Supabase отключён — замените на публичный ключ anon.");
+export const remoteEnabled = !!(URL && KEY) && !SECRET_LEAK;
 
 export interface Lock {
   status: "held" | "sold" | "blocked";
