@@ -22,11 +22,25 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     build: {
       chunkSizeWarningLimit: 1800,
-      rollupOptions: {
+      rolldownOptions: {
         // три страницы: сайт, админ-панель (/admin) и контроль входа (/control). Админка и контроль не загружают 3D.
         input: { main: "index.html", admin: "admin.html", control: "control.html" },
         output: {
-          manualChunks: (id: string) => (id.includes("node_modules/three/") ? "three" : id.includes("@react-three") ? "r3f" : undefined),
+          // React — общий для всех страниц; база — отдельно; 3D (three, R3F) — только для сайта со стадионом;
+          // постобработка — отдельно, грузится лишь при среднем и высоком качестве. Админка и контроль входа 3D не скачивают.
+          codeSplitting: {
+            includeDependenciesRecursively: false,
+            groups: [
+              { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 40 },
+              { name: "supabase", test: /node_modules[\\/]@supabase[\\/]/, priority: 40 },
+              { name: "effects", test: /node_modules[\\/](postprocessing|n8ao|@react-three[\\/]postprocessing)[\\/]/, priority: 30 },
+              {
+                name: "three",
+                test: /node_modules[\\/](three|three-stdlib|@react-three[\\/](fiber|drei)|gsap|maath|@monogrid|its-fine|zustand|suspend-react|react-use-measure|use-sync-external-store|@babel)[\\/]/,
+                priority: 20,
+              },
+            ],
+          },
         },
       },
     },

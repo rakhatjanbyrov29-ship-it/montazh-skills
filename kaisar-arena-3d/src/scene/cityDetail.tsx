@@ -259,7 +259,8 @@ export function LightPools({ lamps }: { lamps: { x: number; z: number; ry: numbe
 }
 
 /** Крона дерева: неровная поверхность из нескольких объёмов, внизу темнее (самозатенение). */
-export function treeCrown() {
+/** Крона дерева из шести «облаков» листвы. detail 2 — для высокого качества, 1 — для среднего и низкого (в 2,25 раза меньше треугольников). */
+export function treeCrown(detail = 2) {
   const lobes = [
     [0, 4.7, 0, 2.3],
     [1.1, 4.0, 0.5, 1.6],
@@ -269,7 +270,7 @@ export function treeCrown() {
     [0.8, 5.0, -1.0, 1.3],
   ];
   const parts = lobes.map(([x, y, z, r], li) => {
-    const g = new THREE.IcosahedronGeometry(r, 2);
+    const g = new THREE.IcosahedronGeometry(r, detail);
     const p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) {
       const vx = p.getX(i), vy = p.getY(i), vz = p.getZ(i);

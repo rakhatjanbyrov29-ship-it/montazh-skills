@@ -127,7 +127,7 @@ export function priceOf(matchId: string, seat: Seat) {
   return seatPrice(matchById.get(matchId)!, sectorById(seat.sectorId), seat.row);
 }
 
-export type CartError = "taken" | "limit" | "closed" | "auth" | "network" | null;
+export type CartError = "taken" | "limit" | "busy" | "closed" | "auth" | "network" | null;
 const asCartError = (e: unknown): CartError => {
   const r = remote.toRemoteError(e);
   return r === "expired" ? "taken" : r;

@@ -60,10 +60,11 @@ export interface Catalog {
 }
 
 /** Ошибки сервера, понятные интерфейсу. */
-export type RemoteError = "taken" | "limit" | "expired" | "closed" | "auth" | "network";
+export type RemoteError = "taken" | "limit" | "busy" | "expired" | "closed" | "auth" | "network";
 export function toRemoteError(e: unknown): RemoteError {
   const msg = String((e as { message?: string })?.message ?? e);
   if (/seat_taken/.test(msg)) return "taken";
+  if (/rate_limited/.test(msg)) return "busy";
   if (/limit/.test(msg)) return "limit";
   if (/hold_expired/.test(msg)) return "expired";
   if (/sales_closed/.test(msg)) return "closed";
@@ -110,8 +111,22 @@ function localKickoff(iso: string): { date: [number, number, number]; time: stri
   return { date: [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()], time: `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}` };
 }
 
-export async function loadCatalog(): Promise<Catalog> {
-  const sb = await client();
+interface CatalogRows {
+  teams: TeamRow[];
+  matches: MatchRow[];
+  zones: { zone: string; base_price: number }[];
+  overrides: { match_id: string; sector_id: string; price: number }[];
+  sectors: { sector_id: string; base_price: number }[];
+  avail: { match_id: string; taken: number }[];
+}
+/** Пятый SQL-файл ещё не выполнен — функции нет (PostgREST отвечает PGRST202 / 404). */
+const missingFn = (e: { code?: string; message?: string } | null) => !!e && (e.code === "PGRST202" || /could not find the function/i.test(e.message ?? ""));
+
+/** Каталог одним запросом (пятый SQL-файл); без него — шесть запросов, как раньше. */
+async function catalogRows(sb: SupabaseClient): Promise<CatalogRows> {
+  const one = await sb.rpc("public_catalog");
+  if (!one.error) return one.data as CatalogRows;
+  if (!missingFn(one.error)) throw one.error;
   const [teams, matches, zones, over, avail, sectorPrices] = await Promise.all([
     sb.from("teams").select("id,name_kk,name_ru,name_en,short,color,ink"),
     sb.from("matches").select("id,home_team_id,away_team_id,kickoff,competition,round,price_factor,big,status").in("status", ["on_sale", "closed"]).gt("kickoff", new Date().toISOString()).order("kickoff"),
@@ -121,11 +136,24 @@ export async function loadCatalog(): Promise<Catalog> {
     sb.from("sector_prices").select("sector_id,base_price"),
   ]);
   for (const r of [teams, matches, zones, over, avail]) if (r.error) throw r.error;
-  // таблица sector_prices появляется после третьего SQL-файла; без неё — цены по зонам, как раньше
+  return {
+    teams: teams.data as TeamRow[],
+    matches: matches.data as MatchRow[],
+    zones: zones.data as CatalogRows["zones"],
+    overrides: over.data as CatalogRows["overrides"],
+    // таблица sector_prices появляется после третьего SQL-файла; без неё — цены по зонам, как раньше
+    sectors: sectorPrices.error ? [] : (sectorPrices.data as CatalogRows["sectors"]),
+    avail: avail.data as CatalogRows["avail"],
+  };
+}
+
+export async function loadCatalog(): Promise<Catalog> {
+  const sb = await client();
+  const rows = await catalogRows(sb);
   const team = new Map<string, Team>(
-    (teams.data as TeamRow[]).map((t) => [t.id, { id: t.id, name: { kk: t.name_kk, ru: t.name_ru, en: t.name_en }, short: t.short, color: t.color, ink: t.ink }]),
+    rows.teams.map((t) => [t.id, { id: t.id, name: { kk: t.name_kk, ru: t.name_ru, en: t.name_en }, short: t.short, color: t.color, ink: t.ink }]),
   );
-  const list: DemoMatch[] = (matches.data as MatchRow[])
+  const list: DemoMatch[] = rows.matches
     .filter((m) => team.has(m.home_team_id) && team.has(m.away_team_id))
     .map((m) => ({
       id: m.id,
@@ -141,10 +169,10 @@ export async function loadCatalog(): Promise<Catalog> {
     }));
   return {
     matches: list,
-    zoneBase: Object.fromEntries((zones.data as { zone: string; base_price: number }[]).map((z) => [z.zone, z.base_price])),
-    overrides: new Map((over.data as { match_id: string; sector_id: string; price: number }[]).map((o) => [`${o.match_id}|${o.sector_id}`, o.price])),
-    sectorBase: new Map(sectorPrices.error ? [] : (sectorPrices.data as { sector_id: string; base_price: number }[]).map((p) => [p.sector_id, p.base_price])),
-    taken: new Map((avail.data as { match_id: string; taken: number }[]).map((a) => [a.match_id, a.taken])),
+    zoneBase: Object.fromEntries(rows.zones.map((z) => [z.zone, z.base_price])),
+    overrides: new Map(rows.overrides.map((o) => [`${o.match_id}|${o.sector_id}`, o.price])),
+    sectorBase: new Map(rows.sectors.map((p) => [p.sector_id, p.base_price])),
+    taken: new Map(rows.avail.map((a) => [a.match_id, a.taken])),
   };
 }
 
@@ -156,6 +184,16 @@ const toMs = (s: string | null) => (s ? new Date(s).getTime() : null);
 export async function loadLocks(matchId: string): Promise<Map<string, Lock>> {
   const sb = await client();
   const out = new Map<string, Lock>();
+  // пятый SQL-файл: вся карта одним компактным ответом
+  const one = await sb.rpc("seat_map", { p_match: matchId });
+  if (!one.error) {
+    const m = one.data as { sold: string[]; blocked: string[]; held: Record<string, string> };
+    for (const id of m.sold) out.set(id, { status: "sold", expiresAt: null });
+    for (const id of m.blocked) out.set(id, { status: "blocked", expiresAt: null });
+    for (const [id, exp] of Object.entries(m.held)) out.set(id, { status: "held", expiresAt: toMs(exp) });
+    return out;
+  }
+  if (!missingFn(one.error)) throw one.error;
   for (let from = 0; ; from += 1000) {
     const { data, error } = await sb.from("seat_locks").select("seat_id,status,expires_at").eq("match_id", matchId).order("seat_id").range(from, from + 999);
     if (error) throw error;

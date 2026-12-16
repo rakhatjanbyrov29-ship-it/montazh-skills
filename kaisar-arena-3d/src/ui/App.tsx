@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { StadiumScene, LAYOUT } from "../scene/StadiumScene";
 import { SceneGuard } from "../scene/SceneGuard";
-import { actions, store, useStore, type Lang, type Lighting } from "../lib/store";
+import { actions, store, useStore, type Lang, type Lighting, GUESS } from "../lib/store";
 import { useT, type TKey } from "../i18n";
 import { STADIUM_CONFIG } from "../data/stadium.config";
 import type { StandId } from "../data/types";
@@ -285,7 +285,7 @@ export function App() {
     document.documentElement.lang = store.get().lang;
     const off = store.subscribe(() => (document.documentElement.lang = store.get().lang));
     const dbg = import.meta.env.DEV || location.search.includes("debug");
-    if (dbg) (window as unknown as Record<string, unknown>).__kaisar = { store, actions, layout: LAYOUT, tickets, cartActions, status: seatStatus, priceOf, matches: () => MATCHES };
+    if (dbg) (window as unknown as Record<string, unknown>).__kaisar = { store, actions, layout: LAYOUT, tickets, cartActions, status: seatStatus, priceOf, matches: () => MATCHES, guess: GUESS };
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       const st = store.get();

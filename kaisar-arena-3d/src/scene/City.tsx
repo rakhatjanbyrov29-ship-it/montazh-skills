@@ -222,10 +222,11 @@ export function City() {
     trunk.translate(0, 1.6, 0);
     const dash = new THREE.BoxGeometry(0.18, 0.02, 3);
     const stall = new THREE.BoxGeometry(0.12, 0.02, 5.2);
-    return { lawn, lampPole, lampHead, tree: treeCrown(), trunk, dash, stall };
+    return { lawn, lampPole, lampHead, trunk, dash, stall };
   }, []);
   const treeMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95, vertexColors: true }), []);
   const quality = useStore((s) => s.quality);
+  const treeGeo = useMemo(() => treeCrown(quality === "high" ? 2 : 1), [quality]);
   const ring = useMemo(() => ({ a: PLAZA.a, b: PLAZA.b, from: PLAZA.a + 22, to: 780 }), []);
   const trunkMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#56443a", roughness: 1 }), []);
 
@@ -316,7 +317,7 @@ export function City() {
       <Instanced geo={geos.lawn} mat={surf.lawn} items={data.lawns} />
       <Instanced geo={geos.lampPole} mat={MAT.darkSteel} items={data.lamps} />
       <Instanced geo={geos.lampHead} mat={MAT.lampHead} items={data.lamps} />
-      <Instanced geo={geos.tree} mat={treeMat} items={data.trees} colors={data.treeColors} cast />
+      <Instanced key={quality === "high" ? "t2" : "t1"} geo={treeGeo} mat={treeMat} items={data.trees} colors={data.treeColors} cast />
       <Instanced geo={geos.trunk} mat={trunkMat} items={data.trees} />
     </group>
   );

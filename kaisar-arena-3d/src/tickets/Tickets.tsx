@@ -317,7 +317,7 @@ export function SeatSale({ seat }: { seat: Seat }) {
     setAdding(true);
     void Promise.resolve(cartActions.add(matchId, seat)).then((err) => {
       setAdding(false);
-      const msg = { taken: t("seatTaken"), limit: t("limit"), closed: t("salesClosed"), auth: t("authError"), network: t("netError") };
+      const msg = { taken: t("seatTaken"), limit: t("limit"), busy: t("tooFast"), closed: t("salesClosed"), auth: t("authError"), network: t("netError") };
       toast(err ? msg[err] : t("added"), err ? "warn" : "ok");
     });
   };

@@ -1,10 +1,14 @@
 import { useSyncExternalStore } from "react";
+import { guessQuality, type Quality } from "./quality";
+
+/** Первоначальная оценка устройства (видеокарта, память, экран). */
+export const GUESS = typeof window === "undefined" ? { quality: "medium" as const, max: "medium" as const, gpu: "", reason: "" } : guessQuality();
 
 export type Lang = "kk" | "ru" | "en";
 export type Lighting = "day" | "sunset" | "night";
 export type ViewMode = "overview" | "sector" | "seat";
 /** Качество графики: подбирается автоматически по устройству и частоте кадров */
-export type Quality = "high" | "medium" | "low";
+export type { Quality };
 /** Страницы продажи билетов поверх 3D-стадиона */
 export type Overlay = "matches" | "cart" | "checkout" | "tickets" | null;
 
@@ -54,7 +58,7 @@ let state: AppState = {
   glLost: 0,
   sectorPanelOpen: false,
   quality: initialQuality(),
-  maxQuality: initialQuality(),
+  maxQuality: typeof window === "undefined" ? "medium" : GUESS.max,
   matchId: null,
   overlay: null,
   pickRow: null,
@@ -62,13 +66,7 @@ let state: AppState = {
 
 function initialQuality(): Quality {
   if (typeof window === "undefined") return "medium";
-  const q = new URLSearchParams(location.search).get("q");
-  if (q === "high" || q === "medium" || q === "low") return q;
-  const coarse = window.matchMedia?.("(pointer: coarse)").matches;
-  const small = Math.min(window.innerWidth, window.innerHeight) < 700;
-  const cores = navigator.hardwareConcurrency ?? 4;
-  if (coarse || small) return cores >= 8 ? "medium" : "low";
-  return "high";
+  return GUESS.quality;
 }
 const listeners = new Set<() => void>();
 

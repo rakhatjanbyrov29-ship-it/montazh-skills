@@ -1,10 +1,9 @@
-import { Suspense, useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Suspense, lazy, useEffect, useMemo, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
-import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
-import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
-import { store, useStore, type Quality } from "../lib/store";
+import { GUESS, store, useStore, type Quality } from "../lib/store";
+import { rememberQuality } from "../lib/quality";
 import { STADIUM_CONFIG } from "../data/stadium.config";
 import { buildLayout } from "./layout";
 import { Stands } from "./Stands";
@@ -17,15 +16,51 @@ export const LAYOUT = buildLayout(STADIUM_CONFIG);
 
 const ORDER: Quality[] = ["low", "medium", "high"];
 const DPR: Record<Quality, number | [number, number]> = { high: [1, 2], medium: [1, 1.5], low: 1 };
-const BLOOM = { day: 0.2, sunset: 0.45, night: 0.6 };
-/** Цветокоррекция по времени суток: чуть больше контраста и насыщенности, без «кислотности». */
-const GRADE = { day: { sat: 0.06, con: 0.05 }, sunset: { sat: 0.1, con: 0.07 }, night: { sat: -0.03, con: 0.08 } };
 
 /** Заставка уходит только когда видеокарта действительно нарисовала кадры — иначе на месте сцены было бы чёрное полотно. */
 function Ready() {
   const frames = useRef(0);
   useFrame(() => {
     if (++frames.current === 3) store.set({ ready: true });
+  });
+  return null;
+}
+
+/**
+ * Тени считаются не каждый кадр. Солнце и стадион неподвижны, поэтому карта теней пересчитывается
+ * только при движении солнца (смена времени суток), в первые секунды, после смены качества и для страховки — дважды в секунду.
+ * Картинка та же, а видеокарта рисует сцену примерно вдвое реже.
+ */
+function ShadowCache() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const quality = useStore((s) => s.quality);
+  const until = useRef(3); // первые 3 секунды — каждый кадр, пока сцена достраивается
+  const next = useRef(0);
+  const last = useRef(new THREE.Vector3(Infinity, 0, 0));
+  const sun = useRef<THREE.DirectionalLight | null>(null);
+  const clock = useThree((s) => s.clock);
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    return () => {
+      gl.shadowMap.autoUpdate = true;
+    };
+  }, [gl]);
+  useEffect(() => {
+    until.current = clock.elapsedTime + 1;
+    sun.current = null;
+  }, [quality, clock]);
+  useFrame(({ clock: c }) => {
+    const t = c.elapsedTime;
+    if (!sun.current) scene.traverse((o) => void (!sun.current && (o as THREE.DirectionalLight).isDirectionalLight && o.castShadow && (sun.current = o as THREE.DirectionalLight)));
+    const p = sun.current?.position;
+    const moved = !!p && p.distanceToSquared(last.current) > 1e-4;
+    if (p) last.current.copy(p);
+    if (moved || t < until.current || t >= next.current) {
+      gl.shadowMap.needsUpdate = true;
+      if (t >= next.current) next.current = t + 0.5;
+    }
   });
   return null;
 }
@@ -44,33 +79,15 @@ function onGlCreated({ gl }: { gl: THREE.WebGLRenderer }) {
   );
 }
 
-/**
- * Постобработка: Ambient Occlusion (N8AO), свечение ярких источников (Bloom),
- * кинематографическая тональная кривая (ACES Filmic), сглаживание (SMAA), лёгкая виньетка.
- * На слабых устройствах эффекты отключаются (адаптивное качество).
- */
+/** Постобработка грузится отдельным файлом и только там, где включена (на слабых устройствах не скачивается). */
+const EffectsLazy = lazy(() => import("./Effects").then((m) => ({ default: m.Effects })));
 function Effects() {
   const quality = useStore((s) => s.quality);
-  const lighting = useStore((s) => s.lighting);
   if (quality === "low") return null;
-  return quality === "high" ? (
-    <EffectComposer multisampling={0} key="high">
-      <N8AO aoRadius={1.8} distanceFalloff={1} intensity={1.6} quality="medium" />
-      <Bloom mipmapBlur luminanceThreshold={1.2} luminanceSmoothing={0.3} intensity={BLOOM[lighting]} />
-      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      <HueSaturation saturation={GRADE[lighting].sat} />
-      <BrightnessContrast contrast={GRADE[lighting].con} />
-      <SMAA />
-      <Vignette offset={0.28} darkness={0.42} />
-    </EffectComposer>
-  ) : (
-    <EffectComposer multisampling={0} key="medium">
-      <N8AO aoRadius={1.8} distanceFalloff={1} intensity={1.3} quality="performance" halfRes />
-      <Bloom mipmapBlur luminanceThreshold={1.2} luminanceSmoothing={0.3} intensity={BLOOM[lighting]} />
-      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      <BrightnessContrast contrast={GRADE[lighting].con} />
-      <SMAA />
-    </EffectComposer>
+  return (
+    <Suspense fallback={null}>
+      <EffectsLazy />
+    </Suspense>
   );
 }
 
@@ -82,7 +99,10 @@ export function StadiumScene() {
     if (new URLSearchParams(location.search).has("q")) return; // качество задано вручную
     const { quality: q, maxQuality } = store.get();
     const i = Math.min(Math.max(ORDER.indexOf(q) + dir, 0), ORDER.indexOf(maxQuality));
-    if (ORDER[i] !== q) store.set({ quality: ORDER[i] });
+    if (ORDER[i] !== q) {
+      store.set({ quality: ORDER[i] });
+      rememberQuality(ORDER[i], GUESS.gpu);
+    }
   };
   return (
     <Canvas
@@ -105,6 +125,7 @@ export function StadiumScene() {
         <City />
         <Ready />
       </Suspense>
+      <ShadowCache />
       <CameraRig layout={layout} />
       <Effects />
     </Canvas>
