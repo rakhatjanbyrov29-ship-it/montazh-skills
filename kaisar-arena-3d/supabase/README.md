@@ -52,8 +52,12 @@
 ## Тестовый сайт на Netlify (отдельный сайт)
 
 1. Netlify → **Add new project → Import an existing project → GitHub** → репозиторий `montazh-skills`.
-2. **Branch to deploy**: ветка с этим кодом. **Base directory**: `kaisar-arena-3d`. Остальное Netlify возьмёт
-   из `netlify.toml` (сборка `npm run build`, папка `dist`).
+2. **Branch to deploy**: ветка с этим кодом. **Base directory**: `kaisar-arena-3d` — обязательно.
+   Если оставить пустым, Netlify прочитает корневой `netlify.toml` другого проекта (syr-jastary) и соберёт его.
+   **Package directory** — пусто. Остальное Netlify возьмёт из `kaisar-arena-3d/netlify.toml`
+   (сборка `npm run build`, папка `dist`). Если в полях Build command / Publish directory остались
+   значения от Next.js (`.next`), очистите их. Плагин Next.js этому сайту не нужен: если он установлен
+   в разделе Plugins этого сайта, удалите его там.
 3. **Environment variables** (до первой сборки): `VITE_SUPABASE_URL` = Project URL,
    `VITE_SUPABASE_ANON_KEY` = публичный ключ (`sb_publishable_…`). Секретный ключ не вписывать — сборка остановится.
 4. **Deploy**. Сайт — адрес Netlify, админ-панель — тот же адрес + `/admin`.
