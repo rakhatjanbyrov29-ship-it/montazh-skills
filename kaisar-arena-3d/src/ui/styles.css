@@ -370,3 +370,5 @@ dd.st-sold, dd.st-blocked { color: #aab1b9; }
   .order h3 { color: #000; }
   .eticket { break-inside: avoid; box-shadow: none; border: 1px solid #bbb; }
 }
+.fanlink { color: var(--gold); font-weight: 700; font-size: 13.5px; }
+.fanlink:hover { text-decoration: underline; }

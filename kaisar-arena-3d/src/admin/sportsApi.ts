@@ -155,3 +155,54 @@ export async function saveLineup(fid: string, side: Side, rows: { starter: boole
       .select("id"),
   );
 }
+
+// ── голосования «Лучший игрок матча» ──
+export interface PollRow {
+  id: string;
+  slug: string;
+  fixture_id: string | null;
+  title_kk: string | null;
+  title_ru: string | null;
+  title_en: string | null;
+  status: "draft" | "open" | "closed";
+  closes_at: string | null;
+  hide_results: boolean;
+  results_published: boolean;
+  ip_limit: number;
+  created_at: string;
+}
+const POLL_COLS = "id,slug,fixture_id,title_kk,title_ru,title_en,status,closes_at,hide_results,results_published,ip_limit,created_at";
+export async function loadPolls(): Promise<PollRow[]> {
+  return ok(await db().from("polls").select(POLL_COLS).order("created_at", { ascending: false }).limit(200)) as PollRow[];
+}
+export async function savePoll(p: Partial<PollRow> & { id?: string }): Promise<PollRow> {
+  const { id, created_at: _c, slug: _s, ...rest } = p;
+  void _c;
+  void _s;
+  if (id) return ok(await db().from("polls").update(rest).eq("id", id).select(POLL_COLS).single()) as PollRow;
+  return ok(await db().from("polls").insert(rest).select(POLL_COLS).single()) as PollRow;
+}
+export async function deletePoll(id: string) {
+  ok(await db().from("polls").delete().eq("id", id).select("id").single());
+}
+export async function loadPollOptions(pollId: string): Promise<string[]> {
+  return (ok(await db().from("poll_options").select("player_id,sort").eq("poll_id", pollId).order("sort")) as { player_id: string }[]).map((r) => r.player_id);
+}
+export async function setPollOptions(pollId: string, players: string[]) {
+  ok(await db().from("poll_options").delete().eq("poll_id", pollId).select("player_id"));
+  if (players.length) ok(await db().from("poll_options").insert(players.map((player_id, sort) => ({ poll_id: pollId, player_id, sort }))).select("player_id"));
+}
+export interface PollStats {
+  total: number;
+  void: number;
+  ips: number;
+  by_player: Record<string, number>;
+  top_ips: { ip: string; n: number; void: boolean }[];
+  by_hour: [string, number][];
+}
+export async function pollStats(pollId: string): Promise<PollStats> {
+  return ok(await db().rpc("poll_stats", { p_poll: pollId })) as PollStats;
+}
+export async function pollVoidIp(pollId: string, ip: string, v: boolean): Promise<number> {
+  return ok(await db().rpc("poll_void_ip", { p_poll: pollId, p_ip: ip, p_void: v })) as number;
+}

@@ -80,6 +80,9 @@ function client() {
   ));
 }
 
+/** Общий клиент Supabase сайта (кабинет болельщика и голосование используют ту же сессию). */
+export const getClient = () => client();
+
 /** Сессия зрителя. Без регистрации — анонимный вход (его нужно включить в Supabase Auth). */
 let sessionP: Promise<string> | null = null;
 export function ensureSession(): Promise<string> {

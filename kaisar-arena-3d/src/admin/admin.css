@@ -236,3 +236,12 @@ table.standings th, table.standings td { padding: 7px 8px; text-align: center; b
 table.standings .l { text-align: left; }
 table.standings tr.club td { background: rgba(215, 25, 32, 0.18); }
 table.standings .form { letter-spacing: 0.1em; color: var(--muted); }
+
+/* голосования */
+.polls li { flex-wrap: wrap; align-items: flex-start; }
+.polls .grow { display: grid; gap: 4px; flex: 1 1 320px; }
+.polls .grow small { display: block; }
+.polls .row { flex: 1 1 100%; }
+.pill.on { background: var(--red); color: #fff; }
+.pollbar { height: 8px; margin-top: 6px; border-radius: 4px; overflow: hidden; background: #2a2630; }
+.pollbar i { display: block; height: 100%; background: var(--red); }

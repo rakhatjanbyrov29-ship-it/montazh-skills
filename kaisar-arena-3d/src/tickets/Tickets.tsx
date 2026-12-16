@@ -7,7 +7,7 @@ import { LAYOUT } from "../scene/StadiumScene";
 import logo from "../assets/fc-kaysar-logo.jpg";
 import { clubLogo } from "../sports/clubs";
 import { GATE, MATCHES, fmtDate, fmtInt, fmtMoney, matchById, matchMinPrice, sectorById, sectorPriceRange, type DemoMatch, type Team } from "./data";
-import { MAX_PER_MATCH, cartActions, freeCount, isMine, priceOf, qrPayload, seatStatus, tickets, toast, useTickets, type CartItem, type Order } from "./store";
+import { MAX_PER_MATCH, REMOTE, cartActions, freeCount, isMine, priceOf, qrPayload, seatStatus, tickets, toast, useTickets, type CartItem, type Order } from "./store";
 import { STATUS_COLOR } from "./colors";
 import { Qr } from "./Qr";
 
@@ -25,6 +25,7 @@ const P = {
   squad: <path d="M8.5 4 5 5.5 3 10l3 1.2V20h12v-8.8l3-1.2-2-4.5L15.5 4a3.5 3.5 0 0 1-7 0z" />,
   live: <path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 8l3.3 2.4-1.3 3.9H10l-1.3-3.9zM12 8V3.6M15.3 10.4l4-1.3M14 14.3l2.5 3.6M10 14.3l-2.5 3.6M8.7 10.4l-4-1.3" />,
   clock: <path d="M12 7v5l3 2M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z" />,
+  user: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" />,
   exit: <path d="M14 4.5h4.5v15H14M10 8l-4 4 4 4M6 12h10" />,
   download: <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />,
 };
@@ -178,6 +179,12 @@ export function TicketButtons() {
         <I d="live" />
         <span className="wide">{t("matchCenter")}</span>
       </a>
+      {REMOTE && (
+        <a href="/fan" className="tb" aria-label={t("fanCenter")} title={t("fanCenter")}>
+          <I d="user" />
+          <span className="wide">{t("fanCenter")}</span>
+        </a>
+      )}
       <button onClick={() => actions.open("matches")} className="tb">
         <I d="ticket" />
         <span>{t("tickets")}</span>
@@ -732,6 +739,11 @@ export function TicketsPage() {
             {t("upcoming")}
           </button>
         </div>
+      )}
+      {REMOTE && orders.length > 0 && (
+        <p className="muted">
+          <a className="fanlink" href="/fan">{t("keepInCabinet")}</a>
+        </p>
       )}
       {orders.map((o) => (
         <section key={o.id} className="order">

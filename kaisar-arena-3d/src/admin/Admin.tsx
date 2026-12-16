@@ -6,12 +6,13 @@ import { Seats } from "./Seats";
 import { Teams } from "./Teams";
 import { Attendance, Orders } from "./Orders";
 import { LiveAdmin, SquadAdmin, TableAdmin } from "./Sports";
+import { PollsAdmin } from "./Polls";
 import { myRole } from "./sportsApi";
 
 type Data = Awaited<ReturnType<typeof api.loadAll>>;
-type Tab = "prices" | "matches" | "seats" | "teams" | "tickets" | "orders" | "attendance" | "squad" | "live" | "table";
+type Tab = "prices" | "matches" | "seats" | "teams" | "tickets" | "orders" | "attendance" | "squad" | "live" | "table" | "polls";
 type StaffRole = "admin" | "editor";
-const SPORTS: Tab[] = ["squad", "live", "table"];
+const SPORTS: Tab[] = ["squad", "live", "table", "polls"];
 const SECTORS = ["A", "B", "C", "D"].flatMap((s) => [1, 2, 3, 4, 5].map((i) => `${s}${i}`));
 const money = (n: number) => n.toLocaleString("ru-RU") + " ₸";
 
@@ -147,6 +148,7 @@ function Panel({ email, role, onOut }: { email: string; role: StaffRole; onOut: 
     { id: "squad", name: "Состав" },
     { id: "live", name: "Матч-центр" },
     { id: "table", name: "Таблица" },
+    { id: "polls", name: "Голосования" },
   ];
   const tabs = admin ? all : all.filter((t) => t.id === "teams" || SPORTS.includes(t.id));
   return (
@@ -171,6 +173,8 @@ function Panel({ email, role, onOut }: { email: string; role: StaffRole; onOut: 
         <LiveAdmin say={say} />
       ) : tab === "table" ? (
         <TableAdmin say={say} />
+      ) : tab === "polls" ? (
+        <PollsAdmin say={say} />
       ) : tab === "teams" ? (
         <Teams say={say} onChanged={() => void reload()} />
       ) : !data ? (

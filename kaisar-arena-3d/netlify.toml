@@ -67,6 +67,24 @@
   to = "/match.html"
   status = 200
 
+# кабинет болельщика
+[[redirects]]
+  from = "/fan"
+  to = "/fan.html"
+  status = 200
+
+[[headers]]
+  for = "/fan*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    X-Frame-Options = "DENY"
+
+# голосование «Лучший игрок матча»: постоянная ссылка /vote/<код> (для Instagram Stories)
+[[redirects]]
+  from = "/vote/*"
+  to = "/vote.html"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

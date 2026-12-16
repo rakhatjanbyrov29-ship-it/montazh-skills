@@ -37,6 +37,8 @@ const dict = {
     tickets: "Билеттер",
     squad: "Құрам",
     matchCenter: "Матч орталығы",
+    fanCenter: "Кабинет",
+    keepInCabinet: "Билеттерді жанкүйер кабинетінде сақтау →",
     matches: "Матчтар",
     upcoming: "Алдағы матчтар",
     upcomingSub: "Kaisar Arena · үй матчтары",
@@ -157,6 +159,8 @@ const dict = {
     tickets: "Билеты",
     squad: "Состав",
     matchCenter: "Матч-центр",
+    fanCenter: "Кабинет",
+    keepInCabinet: "Сохранить билеты в кабинете болельщика →",
     matches: "Матчи",
     upcoming: "Ближайшие матчи",
     upcomingSub: "Kaisar Arena · домашние матчи",
@@ -277,6 +281,8 @@ const dict = {
     tickets: "Tickets",
     squad: "Squad",
     matchCenter: "Match Centre",
+    fanCenter: "Account",
+    keepInCabinet: "Keep your tickets in your fan account →",
     matches: "Matches",
     upcoming: "Upcoming matches",
     upcomingSub: "Kaisar Arena · home matches",
@@ -364,6 +370,8 @@ const dict = {
 } satisfies Record<Lang, Record<string, string>>;
 
 export type TKey = keyof typeof dict.kk;
+/** Тексты сайта на всех языках (нужны отдельным страницам, например кабинету болельщика для PDF-билета). */
+export const DICT = dict;
 export const useT = () => {
   const lang = useStore((s) => s.lang);
   return (k: TKey, vars?: Record<string, string | number>) => {
