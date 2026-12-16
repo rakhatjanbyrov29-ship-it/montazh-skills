@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import logo from "../assets/fc-kaysar-logo.jpg";
 import * as api from "./api";
 import type { Match, MatchStatus, Team, Ticket } from "./api";
+import { Seats } from "./Seats";
+import { Teams } from "./Teams";
 
 type Data = Awaited<ReturnType<typeof api.loadAll>>;
-type Tab = "prices" | "matches" | "tickets";
+type Tab = "prices" | "matches" | "seats" | "teams" | "tickets";
 const SECTORS = ["A", "B", "C", "D"].flatMap((s) => [1, 2, 3, 4, 5].map((i) => `${s}${i}`));
 const money = (n: number) => n.toLocaleString("ru-RU") + " ₸";
 
@@ -122,6 +124,8 @@ function Panel({ email, onOut }: { email: string; onOut: () => void }) {
   const tabs: { id: Tab; name: string }[] = [
     { id: "prices", name: "Цены" },
     { id: "matches", name: "Матчи" },
+    { id: "seats", name: "Места" },
+    { id: "teams", name: "Команды" },
     { id: "tickets", name: "Билеты" },
   ];
   return (
@@ -146,6 +150,10 @@ function Panel({ email, onOut }: { email: string; onOut: () => void }) {
         <Prices data={data} reload={reload} say={say} />
       ) : tab === "matches" ? (
         <Matches data={data} reload={reload} say={say} />
+      ) : tab === "seats" ? (
+        <Seats matches={data.matches} teams={data.teams} say={say} onChanged={() => void reload()} />
+      ) : tab === "teams" ? (
+        <Teams say={say} onChanged={() => void reload()} />
       ) : (
         <Tickets data={data} say={say} reload={reload} />
       )}
@@ -209,8 +217,66 @@ function Prices({ data, reload, say }: { data: Data; reload: () => Promise<void>
           {dirty && <button className="btn ghost" onClick={() => setZones(data.zones)}>Отменить</button>}
         </div>
       </section>
+      <SectorPrices data={data} say={say} />
       <Overrides data={data} say={say} />
     </>
+  );
+}
+
+/** Постоянные цены секторов: заменяют цену зоны для сектора на всех матчах. */
+function SectorPrices({ data, say }: { data: Data; say: Say }) {
+  const [saved, setSaved] = useState<Record<string, number> | null>(null);
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    try {
+      const p = await api.loadSectorPrices();
+      setSaved(p);
+      setDraft(Object.fromEntries(SECTORS.map((s) => [s, p[s] != null ? String(p[s]) : ""])));
+    } catch (e) {
+      say(api.errText(e), true);
+    }
+  }, [say]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  if (!saved) return null;
+  const changed = SECTORS.filter((s) => (draft[s] ?? "") !== (saved[s] != null ? String(saved[s]) : ""));
+  const zoneOf = (s: string) => ({ A: "general", B: "main", C: "home-fans", D: "away-fans" } as const)[s[0] as "A"];
+  const save = async () => {
+    setBusy(true);
+    try {
+      for (const s of changed) await api.setSectorPrice(s, draft[s] === "" ? null : Math.max(0, Math.round(Number(draft[s]) || 0)));
+      await load();
+      say("Цены секторов сохранены. Зрители увидят их после обновления страницы.");
+    } catch (e) {
+      say(api.errText(e), true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="card">
+      <h2>Постоянные цены секторов</h2>
+      <p className="muted">
+        Базовая цена сектора на всех матчах вместо цены зоны. Дальше как обычно: × коэффициент матча, ряды 1–4 дешевле на 10 %, ряды 5–14 дороже на 10 %. Пустое поле — цена зоны.
+      </p>
+      <div className="sgrid">
+        {SECTORS.map((s) => (
+          <label key={s}>
+            {s}
+            <span className="money">
+              <input type="number" inputMode="numeric" min={0} step={1} placeholder={String(data.zones[zoneOf(s)])} value={draft[s] ?? ""} onChange={(e) => setDraft({ ...draft, [s]: e.target.value })} />
+              <i>₸</i>
+            </span>
+          </label>
+        ))}
+      </div>
+      <div className="row">
+        <button className="btn red" disabled={!changed.length || busy} onClick={save}>{busy ? "Сохраняем…" : `Сохранить${changed.length ? ` (${changed.length})` : ""}`}</button>
+        {changed.length > 0 && <button className="btn ghost" onClick={() => void load()}>Отменить</button>}
+      </div>
+    </section>
   );
 }
 

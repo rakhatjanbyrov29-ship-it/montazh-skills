@@ -52,6 +52,7 @@ export interface Catalog {
   matches: DemoMatch[];
   zoneBase: Record<string, number>;
   overrides: Map<string, number>; // `${matchId}|${sectorId}` -> цена
+  sectorBase: Map<string, number>; // sectorId -> постоянная базовая цена
   taken: Map<string, number>; // matchId -> занято мест
 }
 
@@ -108,14 +109,16 @@ function localKickoff(iso: string): { date: [number, number, number]; time: stri
 
 export async function loadCatalog(): Promise<Catalog> {
   const sb = await client();
-  const [teams, matches, zones, over, avail] = await Promise.all([
+  const [teams, matches, zones, over, avail, sectorPrices] = await Promise.all([
     sb.from("teams").select("id,name_kk,name_ru,name_en,short,color,ink"),
     sb.from("matches").select("id,home_team_id,away_team_id,kickoff,competition,round,price_factor,big,status").in("status", ["on_sale", "closed"]).gt("kickoff", new Date().toISOString()).order("kickoff"),
     sb.from("zone_prices").select("zone,base_price"),
     sb.from("price_overrides").select("match_id,sector_id,price"),
     sb.rpc("match_availability"),
+    sb.from("sector_prices").select("sector_id,base_price"),
   ]);
   for (const r of [teams, matches, zones, over, avail]) if (r.error) throw r.error;
+  // таблица sector_prices появляется после третьего SQL-файла; без неё — цены по зонам, как раньше
   const team = new Map<string, Team>(
     (teams.data as TeamRow[]).map((t) => [t.id, { id: t.id, name: { kk: t.name_kk, ru: t.name_ru, en: t.name_en }, short: t.short, color: t.color, ink: t.ink }]),
   );
@@ -137,6 +140,7 @@ export async function loadCatalog(): Promise<Catalog> {
     matches: list,
     zoneBase: Object.fromEntries((zones.data as { zone: string; base_price: number }[]).map((z) => [z.zone, z.base_price])),
     overrides: new Map((over.data as { match_id: string; sector_id: string; price: number }[]).map((o) => [`${o.match_id}|${o.sector_id}`, o.price])),
+    sectorBase: new Map(sectorPrices.error ? [] : (sectorPrices.data as { sector_id: string; base_price: number }[]).map((p) => [p.sector_id, p.base_price])),
     taken: new Map((avail.data as { match_id: string; taken: number }[]).map((a) => [a.match_id, a.taken])),
   };
 }

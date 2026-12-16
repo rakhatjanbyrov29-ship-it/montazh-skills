@@ -60,14 +60,17 @@ export const matchById = new Map(MATCHES.map((m) => [m.id, m]));
 export const ZONE_BASE: Record<SectorConfig["zone"], number> = { general: 3000, main: 5000, "home-fans": 2000, "away-fans": 2500 };
 /** Отдельные цены сектора на матч (`${matchId}|${sectorId}`), таблица price_overrides. */
 let OVERRIDES = new Map<string, number>();
+/** Постоянные базовые цены секторов (вместо цены зоны), таблица sector_prices. */
+let SECTOR_BASE = new Map<string, number>();
 
 /** Режим Supabase: подменяет тестовые матчи и цены данными из базы. */
-export function applyCatalog(c: { matches: DemoMatch[]; zoneBase: Record<string, number>; overrides: Map<string, number> }) {
+export function applyCatalog(c: { matches: DemoMatch[]; zoneBase: Record<string, number>; overrides: Map<string, number>; sectorBase?: Map<string, number> }) {
   MATCHES.splice(0, MATCHES.length, ...c.matches);
   matchById.clear();
   for (const m of MATCHES) matchById.set(m.id, m);
   for (const z of Object.keys(ZONE_BASE) as SectorConfig["zone"][]) if (typeof c.zoneBase[z] === "number") ZONE_BASE[z] = c.zoneBase[z];
   OVERRIDES = c.overrides;
+  SECTOR_BASE = c.sectorBase ?? new Map();
 }
 
 const SECTORS = new Map(STADIUM_CONFIG.sectors.map((s) => [s.id, s]));
@@ -80,8 +83,10 @@ export const GATE: Record<SectorConfig["stand"], number> = { A: 1, B: 2, C: 3, D
 export function seatPrice(match: DemoMatch, sector: SectorConfig, row: number) {
   const fixed = OVERRIDES.get(`${match.id}|${sector.id}`);
   if (fixed !== undefined) return fixed;
-  const base = ZONE_BASE[sector.zone];
-  const centre = (sector.zone === "general" || sector.zone === "main") && sector.index >= 2 && sector.index <= 4 ? 1.2 : 1;
+  const own = SECTOR_BASE.get(sector.id);
+  const base = own ?? ZONE_BASE[sector.zone];
+  // наценка за центр трибуны — только для цены зоны; у постоянной цены сектора её нет
+  const centre = own === undefined && (sector.zone === "general" || sector.zone === "main") && sector.index >= 2 && sector.index <= 4 ? 1.2 : 1;
   const rowK = row <= 4 ? 0.9 : row <= 14 ? 1.1 : 1;
   return Math.max(1000, Math.round((base * centre * rowK * match.priceFactor) / 500) * 500);
 }
