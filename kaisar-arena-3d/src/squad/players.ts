@@ -19,15 +19,36 @@ const POS = {
   am: { kk: "Шабуылдаушы жартылай қорғаушы", ru: "Атакующий полузащитник", en: "Attacking midfielder" },
   lam: { kk: "Сол жақ шабуылдаушы жартылай қорғаушы", ru: "Левый атакующий полузащитник", en: "Left attacking midfielder" },
   ram: { kk: "Оң жақ шабуылдаушы жартылай қорғаушы", ru: "Правый атакующий полузащитник", en: "Right attacking midfielder" },
+  lw: { kk: "Сол жақ шабуылшы", ru: "Левый вингер", en: "Left winger" },
+  rw: { kk: "Оң жақ шабуылшы", ru: "Правый вингер", en: "Right winger" },
   cf: { kk: "Орталық шабуылшы", ru: "Центральный нападающий", en: "Centre-forward" },
 } satisfies Record<string, T3>;
-type Pos = keyof typeof POS;
+export type Pos = keyof typeof POS;
+export const POS_CODES = Object.keys(POS) as Pos[];
+export const posName = (code: string): T3 => (POS as Record<string, T3>)[code] ?? { kk: code, ru: code, en: code };
 
 const NAT = {
   kz: { kk: "Қазақстан", ru: "Казахстан", en: "Kazakhstan" },
   rs: { kk: "Сербия", ru: "Сербия", en: "Serbia" },
   ng: { kk: "Нигерия", ru: "Нигерия", en: "Nigeria" },
+  ru: { kk: "Ресей", ru: "Россия", en: "Russia" },
+  uz: { kk: "Өзбекстан", ru: "Узбекистан", en: "Uzbekistan" },
+  kg: { kk: "Қырғызстан", ru: "Кыргызстан", en: "Kyrgyzstan" },
+  by: { kk: "Беларусь", ru: "Беларусь", en: "Belarus" },
+  ua: { kk: "Украина", ru: "Украина", en: "Ukraine" },
+  ge: { kk: "Грузия", ru: "Грузия", en: "Georgia" },
+  am: { kk: "Армения", ru: "Армения", en: "Armenia" },
+  br: { kk: "Бразилия", ru: "Бразилия", en: "Brazil" },
+  hr: { kk: "Хорватия", ru: "Хорватия", en: "Croatia" },
+  me: { kk: "Черногория", ru: "Черногория", en: "Montenegro" },
+  ba: { kk: "Босния және Герцеговина", ru: "Босния и Герцеговина", en: "Bosnia and Herzegovina" },
+  gh: { kk: "Гана", ru: "Гана", en: "Ghana" },
+  cm: { kk: "Камерун", ru: "Камерун", en: "Cameroon" },
+  ci: { kk: "Кот-д’Ивуар", ru: "Кот-д’Ивуар", en: "Ivory Coast" },
+  sn: { kk: "Сенегал", ru: "Сенегал", en: "Senegal" },
 } satisfies Record<string, T3>;
+export const NAT_CODES = Object.keys(NAT);
+export const natName = (code: string): T3 => (NAT as Record<string, T3>)[code] ?? { kk: code.toUpperCase(), ru: code.toUpperCase(), en: code.toUpperCase() };
 
 export interface Player {
   no: number;
@@ -35,9 +56,11 @@ export interface Player {
   first: T3;
   last: T3;
   nat: T3;
-  born: string; // ГГГГ-ММ-ДД
+  born: string; // ГГГГ-ММ-ДД (пусто — не указана)
   pos: T3;
   other: T3[];
+  /** Фото из админ-панели. Нет — встроенный портрет по номеру. */
+  photo?: string | null;
 }
 
 const p = (no: number, line: Line, first: [string, string], last: [string, string], nat: keyof typeof NAT, born: string, pos: Pos, other: Pos[] = []): Player => ({

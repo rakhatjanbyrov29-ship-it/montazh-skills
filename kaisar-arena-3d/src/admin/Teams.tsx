@@ -14,7 +14,7 @@ export function Crest({ t, size = 44 }: { t: Pick<TeamFull, "short" | "color" | 
 }
 
 /** Поле выбора картинки: уменьшает её и отдаёт data:image/… */
-function ImagePick({ label, value, max, onChange, say }: { label: string; value: string | null; max: number; onChange: (v: string | null) => void; say: Say }) {
+export function ImagePick({ label, value, max, onChange, say }: { label: string; value: string | null; max: number; onChange: (v: string | null) => void; say: Say }) {
   return (
     <div className="imgpick">
       <span className="lbl">{label}</span>

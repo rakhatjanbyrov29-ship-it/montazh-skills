@@ -5,9 +5,13 @@ import type { Match, MatchStatus, Team, Ticket } from "./api";
 import { Seats } from "./Seats";
 import { Teams } from "./Teams";
 import { Attendance, Orders } from "./Orders";
+import { LiveAdmin, SquadAdmin, TableAdmin } from "./Sports";
+import { myRole } from "./sportsApi";
 
 type Data = Awaited<ReturnType<typeof api.loadAll>>;
-type Tab = "prices" | "matches" | "seats" | "teams" | "tickets" | "orders" | "attendance";
+type Tab = "prices" | "matches" | "seats" | "teams" | "tickets" | "orders" | "attendance" | "squad" | "live" | "table";
+type StaffRole = "admin" | "editor";
+const SPORTS: Tab[] = ["squad", "live", "table"];
 const SECTORS = ["A", "B", "C", "D"].flatMap((s) => [1, 2, 3, 4, 5].map((i) => `${s}${i}`));
 const money = (n: number) => n.toLocaleString("ru-RU") + " ₸";
 
@@ -26,12 +30,20 @@ function useNote() {
 export function Admin() {
   const [state, setState] = useState<"boot" | "login" | "denied" | "in">("boot");
   const [email, setEmail] = useState<string | null>(null);
+  const [role, setRole] = useState<StaffRole>("admin");
 
   const check = useCallback(async () => {
     const e = await api.currentEmail();
     setEmail(e);
     if (!e) return setState("login");
-    setState((await api.isAdmin().catch(() => false)) ? "in" : "denied");
+    // администратор — всё; спортивный редактор — только состав, матчи и таблица
+    const r = await myRole().catch(() => null);
+    if (r === "admin" || r === "editor") {
+      setRole(r);
+      return setState("in");
+    }
+    if (r === null && (await api.isAdmin().catch(() => false))) return setRole("admin"), setState("in");
+    setState("denied");
   }, []);
   useEffect(() => {
     if (api.configured) void check();
@@ -52,13 +64,13 @@ export function Admin() {
     return (
       <Shell>
         <section className="card narrow">
-          <h2>Нет прав администратора</h2>
-          <p>Аккаунт {email} вошёл, но роль admin ему не назначена.</p>
+          <h2>Нет доступа</h2>
+          <p>Аккаунт {email} вошёл, но ему не назначена роль администратора или спортивного редактора.</p>
           <button className="btn" onClick={() => api.signOut().then(check)}>Выйти</button>
         </section>
       </Shell>
     );
-  return <Panel email={email!} onOut={() => api.signOut().then(check)} />;
+  return <Panel email={email!} role={role} onOut={() => api.signOut().then(check)} />;
 }
 
 function Shell({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
@@ -113,16 +125,18 @@ function Login({ onDone }: { onDone: () => void }) {
   );
 }
 
-function Panel({ email, onOut }: { email: string; onOut: () => void }) {
-  const [tab, setTab] = useState<Tab>("prices");
+function Panel({ email, role, onOut }: { email: string; role: StaffRole; onOut: () => void }) {
+  const admin = role === "admin";
+  const [tab, setTab] = useState<Tab>(admin ? "prices" : "live");
   const [data, setData] = useState<Data | null>(null);
   const [note, say] = useNote();
-  const reload = useCallback(() => api.loadAll().then(setData).catch((e) => say(api.errText(e), true)), [say]);
+  // продажа билетов нужна только администратору: редактор эти данные не загружает
+  const reload = useCallback(() => (admin ? api.loadAll().then(setData).catch((e) => say(api.errText(e), true)) : Promise.resolve()), [say, admin]);
   useEffect(() => {
     void reload();
   }, [reload]);
 
-  const tabs: { id: Tab; name: string }[] = [
+  const all: { id: Tab; name: string }[] = [
     { id: "prices", name: "Цены" },
     { id: "matches", name: "Матчи" },
     { id: "seats", name: "Места" },
@@ -130,12 +144,16 @@ function Panel({ email, onOut }: { email: string; onOut: () => void }) {
     { id: "tickets", name: "Билеты" },
     { id: "orders", name: "Заказы" },
     { id: "attendance", name: "Посещаемость" },
+    { id: "squad", name: "Состав" },
+    { id: "live", name: "Матч-центр" },
+    { id: "table", name: "Таблица" },
   ];
+  const tabs = admin ? all : all.filter((t) => t.id === "teams" || SPORTS.includes(t.id));
   return (
     <Shell
       right={
         <div className="who">
-          <span>{email}</span>
+          <span>{email}{!admin && " · спортивный редактор"}</span>
           <button className="btn ghost" onClick={onOut}>Выйти</button>
         </div>
       }
@@ -147,7 +165,15 @@ function Panel({ email, onOut }: { email: string; onOut: () => void }) {
           </button>
         ))}
       </nav>
-      {!data ? (
+      {tab === "squad" ? (
+        <SquadAdmin say={say} isAdmin={admin} />
+      ) : tab === "live" ? (
+        <LiveAdmin say={say} />
+      ) : tab === "table" ? (
+        <TableAdmin say={say} />
+      ) : tab === "teams" ? (
+        <Teams say={say} onChanged={() => void reload()} />
+      ) : !data ? (
         <p className="muted center">Загрузка данных…</p>
       ) : tab === "prices" ? (
         <Prices data={data} reload={reload} say={say} />
@@ -155,8 +181,6 @@ function Panel({ email, onOut }: { email: string; onOut: () => void }) {
         <Matches data={data} reload={reload} say={say} />
       ) : tab === "seats" ? (
         <Seats matches={data.matches} teams={data.teams} say={say} onChanged={() => void reload()} />
-      ) : tab === "teams" ? (
-        <Teams say={say} onChanged={() => void reload()} />
       ) : tab === "orders" ? (
         <Orders matches={data.matches} teams={data.teams} say={say} />
       ) : tab === "attendance" ? (

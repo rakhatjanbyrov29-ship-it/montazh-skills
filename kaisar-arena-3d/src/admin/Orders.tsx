@@ -371,7 +371,7 @@ function Staff({ say }: { say: Say }) {
           {list.map((s) => (
             <li key={s.user_id}>
               <span>
-                {s.email} · <b>{s.role === "admin" ? "администратор" : "контролёр"}</b>
+                {s.email} · <b>{s.role === "admin" ? "администратор" : s.role === "editor" ? "спортивный редактор" : "контролёр"}</b>
               </span>
               {s.role === "controller" && (
                 <button className="btn ghost sm" onClick={() => remove(s.email)}>

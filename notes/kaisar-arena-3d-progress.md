@@ -67,6 +67,15 @@
   (открывает список матчей). Латиница имён для EN — транслитерация, уточнить у клуба. Остальные пункты этапа 6
   пользователь пришлёт отдельно.
 
+## Этап 6 — матч-центр и таблица (сделано)
+- Страница /match (match.html, src/match/), данные через src/sports/provider.ts (ручной источник, интерфейс для API),
+  таблица src/sports/standings.ts (только подтверждённые результаты, tiebreak из rules турнира).
+- SQL 20261219000100_stage6_sports.sql: роль editor, is_editor(), поля игроков + 13 игроков, tournaments/fixtures/events/stats/lineups/adjustments,
+  version-триггеры, sports_snapshot/fixture_live/sports_rev. Тест stage6_test.sql в run-local.sh.
+- Админка: вкладки Состав/Матч-центр/Таблица (src/admin/Sports.tsx, sportsApi.ts); редактор видит только спортивные вкладки.
+- /squad читает игроков из базы с запасным встроенным составом. E2E e6.cjs: 34/34. Отчёт docs/STAGE6-REPORT.md.
+- Пользователь должен выполнить шестой SQL; затем проверить прод только чтением. Добавить остальные клубы КПЛ (16), сверить регламент.
+
 ## Не завершено
 1. Сайт на Netlify — отдельный проект, создаёт пользователь по шагам в `kaisar-arena-3d/supabase/README.md`
    (Base directory = `kaisar-arena-3d`, ветка `claude/kind-turing-ezkdvn`, две переменные окружения);

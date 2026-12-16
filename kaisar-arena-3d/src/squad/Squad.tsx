@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ageOf, LINES, PLAYERS, type Lang, type Line, type Player } from "./players";
 import { ageText, dateText, lineName, saveLang, savedLang, tt } from "./i18n";
 import crest from "../assets/squad/crest.webp";
+import { loadSquad } from "./remote";
 
 // портреты: p<номер>.webp (2×) и p<номер>-s.webp (1×)
 const IMG = import.meta.glob("../assets/squad/p*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
@@ -16,6 +17,11 @@ const LANGS: [Lang, string][] = [
 export function Squad() {
   const [lang, setLang] = useState<Lang>(savedLang);
   const [active, setActive] = useState<Line | "all">("all");
+  // встроенный состав сразу, затем — актуальный из базы (его ведёт редактор в админ-панели)
+  const [players, setPlayers] = useState<Player[]>(PLAYERS);
+  useEffect(() => {
+    loadSquad().then((list) => list && setPlayers(list));
+  }, []);
   const sections = useRef<Partial<Record<Line, HTMLElement | null>>>({});
 
   useEffect(() => {
@@ -58,6 +64,7 @@ export function Squad() {
         </a>
         <nav className="links">
           <a href="/">{tt(lang, "stadium")}</a>
+          <a href="/match">{tt(lang, "match")}</a>
           <a href="/#tickets" className="cta">
             {tt(lang, "tickets")}
           </a>
@@ -77,7 +84,7 @@ export function Squad() {
           <div className="hero-text">
             <h1>{tt(lang, "title")}</h1>
             <p>
-              {tt(lang, "lead")} · <b>{PLAYERS.length}</b> {tt(lang, "players")}
+              {tt(lang, "lead")} · <b>{players.length}</b> {tt(lang, "players")}
             </p>
           </div>
           <img className="hero-crest" src={crest} alt="FC Kaysar" width="220" height="265" />
@@ -88,14 +95,15 @@ export function Squad() {
             {(["all", ...LINES] as const).map((l) => (
               <button key={l} className={active === l ? "on" : ""} aria-current={active === l} onClick={() => go(l)}>
                 {l === "all" ? tt(lang, "all") : lineName(lang, l)}
-                {l !== "all" && <span className="n">{PLAYERS.filter((p) => p.line === l).length}</span>}
+                {l !== "all" && <span className="n">{players.filter((p) => p.line === l).length}</span>}
               </button>
             ))}
           </div>
         </nav>
 
         {LINES.map((line) => {
-          const list = PLAYERS.filter((p) => p.line === line);
+          const list = players.filter((p) => p.line === line);
+          if (!list.length) return null;
           return (
             <section key={line} className="line" data-line={line} ref={(el) => void (sections.current[line] = el)} aria-labelledby={`h-${line}`}>
               <h2 id={`h-${line}`}>
@@ -129,8 +137,8 @@ function Card({ p, lang, index }: { p: Player; lang: Lang; index: number }) {
           {p.no}
         </span>
         <img
-          src={src(p.no, true)}
-          srcSet={`${src(p.no, true)} 1x, ${src(p.no, false)} 2x`}
+          src={p.photo ?? src(p.no, true) ?? crest}
+          srcSet={p.photo || !src(p.no, true) ? undefined : `${src(p.no, true)} 1x, ${src(p.no, false)} 2x`}
           alt={`${p.first[lang]} ${p.last[lang]}`}
           loading={first ? "eager" : "lazy"}
           decoding="async"
@@ -157,7 +165,13 @@ function Card({ p, lang, index }: { p: Player; lang: Lang; index: number }) {
           <div>
             <dt>{tt(lang, "born")}</dt>
             <dd>
-              {dateText(p.born)} <span className="age">{ageText(lang, ageOf(p.born))}</span>
+              {p.born ? (
+                <>
+                  {dateText(p.born)} <span className="age">{ageText(lang, ageOf(p.born))}</span>
+                </>
+              ) : (
+                "—"
+              )}
             </dd>
           </div>
         </dl>

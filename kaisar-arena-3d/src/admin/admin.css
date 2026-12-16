@@ -191,3 +191,48 @@ label.grow { flex: 1 1 260px; }
 .staff form input { flex: 1 1 240px; width: auto; }
 .staff .list li span { margin-left: 0; font-weight: 500; }
 .staff .list li button { margin-left: auto; }
+
+/* ── спортивные вкладки: состав, матч-центр, таблица ── */
+textarea { width: 100%; padding: 8px 12px; font: 500 15px/1.45 Montserrat, system-ui, sans-serif; color: var(--ink); background: #0d0b10; border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
+.small { font-size: 12.5px; }
+.grow { flex: 1; display: grid; gap: 2px; }
+.grow small { color: var(--muted); font-size: 12.5px; }
+.list li .grow b { font-weight: 700; }
+.list li.off { opacity: 0.55; }
+.btn.danger { color: #ff8a8a; border-color: rgba(255, 138, 138, 0.4); }
+.chips.pick { margin-bottom: 14px; }
+.chips.pick .chip { cursor: pointer; color: var(--muted); }
+.chips.pick .chip.on { background: var(--red); border-color: var(--red); color: #fff; }
+.pill.st-live, .pill.st-ht { background: var(--red); color: #fff; }
+.pill.st-finished { background: rgba(46, 160, 90, 0.2); color: #7fe0a3; }
+.pill.st-postponed, .pill.st-cancelled { background: rgba(201, 162, 74, 0.18); color: var(--gold-2); }
+.fxlist li { flex-wrap: wrap; }
+.live-head { text-align: center; }
+.lh-teams { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.lh-score { font: 700 44px/1 Oswald, sans-serif; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.lh-min { color: #ff8a8a; font-variant-numeric: tabular-nums; }
+.center-t { text-align: center; margin: 8px 0; }
+.phase { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+label.inline { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; }
+label.inline input { width: 80px; min-height: 40px; }
+.scorebox { padding: 10px 0; }
+.scorebox .big { min-width: 40px; text-align: center; font: 700 30px/1 Oswald, sans-serif; font-variant-numeric: tabular-nums; }
+label.check.confirm { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(46, 160, 90, 0.1); border: 1px solid rgba(46, 160, 90, 0.35); }
+.evform { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.evlist .em { min-width: 52px; font: 700 18px/1 Oswald, sans-serif; color: var(--gold-2); }
+.sttable { width: 100%; max-width: 520px; border-collapse: collapse; margin-bottom: 12px; }
+.sttable th { font-size: 13px; color: var(--muted); font-weight: 600; padding: 4px 8px; }
+.sttable td { padding: 4px; }
+.sttable input { text-align: center; }
+.lineup-ed h4 { margin: 4px 0 10px; font: 600 18px Oswald, sans-serif; }
+.lineup-ed small.ok { color: #7fe0a3; }
+.lineup-ed small.warn { color: var(--gold-2); }
+.tblist { margin: 0 0 10px; padding-left: 22px; }
+.tblist li { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
+.tblist li span { flex: 1; }
+.tscroll { overflow-x: auto; }
+table.standings { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+table.standings th, table.standings td { padding: 7px 8px; text-align: center; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.standings .l { text-align: left; }
+table.standings tr.club td { background: rgba(215, 25, 32, 0.18); }
+table.standings .form { letter-spacing: 0.1em; color: var(--muted); }

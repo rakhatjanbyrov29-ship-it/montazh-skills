@@ -57,11 +57,13 @@ export function errText(e: unknown): string {
   const m = String((e as { message?: string })?.message ?? e);
   if (/Invalid login credentials/i.test(m)) return "Неверная почта или пароль.";
   if (/Email not confirmed/i.test(m)) return "Почта не подтверждена. В Supabase: Authentication → Users → пользователь → Confirm email.";
-  if (/row-level security|permission denied|forbidden/i.test(m)) return "Нет прав администратора.";
+  if (/row-level security|permission denied|forbidden/i.test(m)) return "Нет прав на это действие.";
   if (/Failed to fetch|NetworkError|fetch failed/i.test(m)) return "Нет связи с сервером. Проверьте интернет.";
   if (/Cannot coerce|0 rows|no rows/i.test(m)) return "Изменение не сохранено: нет прав администратора или запись не найдена.";
   if (/foreign key|23503|still referenced/i.test(m)) return "Нельзя удалить: команда участвует в матчах. Сначала удалите или измените эти матчи.";
   if (/duplicate key|23505/i.test(m)) return "Такая запись уже есть (совпадает код).";
+  if (/does not exist|could not find|schema cache/i.test(m) && /fixture|tournament|standing_adjustments|first_en|pos_code|other_pos|is_editor|sports_/i.test(m))
+    return "В базе нет таблиц матч-центра. Выполните шестой SQL-файл (20261219000100_stage6_sports.sql).";
   if (/admin_attendance|admin_scan_timeline|admin_staff|admin_set_role_by_email|ticket_scans|payments|tickets_1\.code|column tickets\.code/i.test(m)) return "В базе нет функций электронных билетов. Выполните четвёртый SQL-файл (20261217000100_stage4_tickets.sql).";
   if (/admin_close_seats|admin_seat_stats|sector_prices|logo_url|Could not find the function/i.test(m)) return "В базе нет функций админ-панели. Выполните третий SQL-файл (20261216000100_stage3_admin.sql).";
   if (/check constraint|violates/i.test(m)) return "Значение не подходит: " + m;
@@ -292,9 +294,9 @@ export async function recentScans(matchId: string): Promise<ScanRow[]> {
     await db().from("ticket_scans").select("id,result,created_at,tickets(code,seat_id)").eq("match_id", matchId).order("created_at", { ascending: false }).limit(30),
   ) as unknown as ScanRow[];
 }
-export async function staff(): Promise<{ user_id: string; email: string; role: "admin" | "controller" }[]> {
-  return ok(await db().rpc("admin_staff")) as { user_id: string; email: string; role: "admin" | "controller" }[];
+export async function staff(): Promise<{ user_id: string; email: string; role: "admin" | "controller" | "editor" }[]> {
+  return ok(await db().rpc("admin_staff")) as { user_id: string; email: string; role: "admin" | "controller" | "editor" }[];
 }
-export async function setRoleByEmail(email: string, role: "fan" | "controller"): Promise<boolean> {
+export async function setRoleByEmail(email: string, role: "fan" | "controller" | "editor"): Promise<boolean> {
   return ok(await db().rpc("admin_set_role_by_email", { p_email: email, p_role: role })) === true;
 }

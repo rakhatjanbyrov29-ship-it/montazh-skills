@@ -61,6 +61,12 @@
   to = "/squad.html"
   status = 200
 
+# матч-центр и турнирная таблица
+[[redirects]]
+  from = "/match"
+  to = "/match.html"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
