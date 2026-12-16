@@ -23,6 +23,8 @@ export default defineConfig(({ mode }) => {
     build: {
       chunkSizeWarningLimit: 1800,
       rollupOptions: {
+        // две страницы: сайт и админ-панель (/admin). Админка не загружает 3D.
+        input: { main: "index.html", admin: "admin.html" },
         output: {
           manualChunks: (id: string) => (id.includes("node_modules/three/") ? "three" : id.includes("@react-three") ? "r3f" : undefined),
         },
