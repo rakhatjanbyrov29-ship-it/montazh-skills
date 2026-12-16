@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import * as api from "./api";
+import { clubLogo } from "../sports/clubs";
+import kaisarLogo from "../assets/squad/crest.webp";
 import type { Player, Position, TeamFull } from "./api";
 
 type Say = (text: string, bad?: boolean) => void;
 
 /** Логотип или монограмма команды. */
-export function Crest({ t, size = 44 }: { t: Pick<TeamFull, "short" | "color" | "ink" | "logo_url">; size?: number }) {
-  return t.logo_url ? (
-    <img className="crest" src={t.logo_url} alt="" width={size} height={size} />
+export function Crest({ t, size = 44 }: { t: Pick<TeamFull, "short" | "color" | "ink" | "logo_url"> & { id?: string; is_home_club?: boolean }; size?: number }) {
+  const src = t.logo_url || (t.is_home_club ? kaisarLogo : clubLogo(t.id));
+  return src ? (
+    <img className="crest" src={src} alt="" width={size} height={size} loading="lazy" decoding="async" />
   ) : (
     <span className="crest mono" style={{ width: size, height: size, background: t.color, color: t.ink }}>{t.short}</span>
   );
@@ -165,7 +168,7 @@ function TeamForm({ init, isNew, say, done }: { init: TeamFull; isNew: boolean; 
         </label>
       </div>
       {isNew && <p className="muted">Код команды: {id || "—"} (из английского названия, потом не меняется).</p>}
-      <ImagePick label="Логотип (PNG, JPG или WebP; уменьшится до 256 px)" value={t.logo_url} max={256} onChange={(v) => set({ logo_url: v })} say={say} />
+      <ImagePick label="Логотип (PNG, JPG или WebP; уменьшится до 256 px). Если не загружен — показывается встроенная эмблема клуба" value={t.logo_url} max={256} onChange={(v) => set({ logo_url: v })} say={say} />
       <div className="row">
         <button className="btn red" disabled={busy}>{busy ? "Сохраняем…" : "Сохранить"}</button>
         <button type="button" className="btn ghost" onClick={() => done(false)}>Отмена</button>

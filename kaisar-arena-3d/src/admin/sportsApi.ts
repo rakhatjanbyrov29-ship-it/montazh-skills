@@ -77,10 +77,17 @@ export async function saveTournament(t: Omit<Tournament, "rules"> & { rules: Rul
 export async function deleteTournament(id: string) {
   ok(await db().from("tournaments").delete().eq("id", id).select("id").single());
 }
+/** Нет колонки excluded — седьмой SQL-файл ещё не выполнен. */
+const noExcluded = (e: { code?: string; message?: string } | null) => !!e && (e.code === "42703" || /excluded/i.test(e.message ?? ""));
 export async function loadTournamentTeams(tid: string): Promise<string[]> {
-  return (ok(await db().from("tournament_teams").select("team_id").eq("tournament_id", tid)) as { team_id: string }[]).map((r) => r.team_id);
+  const r = await db().from("tournament_teams").select("team_id").eq("tournament_id", tid).eq("excluded", false);
+  if (noExcluded(r.error)) return (ok(await db().from("tournament_teams").select("team_id").eq("tournament_id", tid)) as { team_id: string }[]).map((x) => x.team_id);
+  return (ok(r) as { team_id: string }[]).map((x) => x.team_id);
 }
+/** Убрать клуб из турнира: строка остаётся с пометкой excluded, матчи и поправки не удаляются. */
 export async function setTournamentTeam(tid: string, team: string, on: boolean) {
+  const r = await db().from("tournament_teams").upsert({ tournament_id: tid, team_id: team, excluded: !on }).select("team_id").single();
+  if (!noExcluded(r.error)) return void ok(r);
   if (on) ok(await db().from("tournament_teams").upsert({ tournament_id: tid, team_id: team }).select("team_id").single());
   else ok(await db().from("tournament_teams").delete().eq("tournament_id", tid).eq("team_id", team));
 }

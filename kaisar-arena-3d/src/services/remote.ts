@@ -167,6 +167,12 @@ export async function loadCatalog(): Promise<Catalog> {
       big: m.big,
       closed: m.status !== "on_sale",
     }));
+  // логотипы, заменённые в админ-панели, — только для соперников из списка матчей
+  const ids = [...new Set(list.flatMap((m) => [m.home.id, m.away.id]))].filter((id) => id !== "kaisar");
+  if (ids.length) {
+    const r = await sb.from("teams").select("id,logo_url").in("id", ids).not("logo_url", "is", null);
+    if (!r.error) for (const row of r.data as { id: string; logo_url: string }[]) { const t = team.get(row.id); if (t) t.logo = row.logo_url; }
+  }
   return {
     matches: list,
     zoneBase: Object.fromEntries(rows.zones.map((z) => [z.zone, z.base_price])),

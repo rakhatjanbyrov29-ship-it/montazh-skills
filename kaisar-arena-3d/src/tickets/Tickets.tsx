@@ -5,6 +5,7 @@ import type { Seat, SeatStatus } from "../data/types";
 import type { SectorLayout } from "../scene/layout";
 import { LAYOUT } from "../scene/StadiumScene";
 import logo from "../assets/fc-kaysar-logo.jpg";
+import { clubLogo } from "../sports/clubs";
 import { GATE, MATCHES, fmtDate, fmtInt, fmtMoney, matchById, matchMinPrice, sectorById, sectorPriceRange, type DemoMatch, type Team } from "./data";
 import { MAX_PER_MATCH, cartActions, freeCount, isMine, priceOf, qrPayload, seatStatus, tickets, toast, useTickets, type CartItem, type Order } from "./store";
 import { STATUS_COLOR } from "./colors";
@@ -37,6 +38,8 @@ const useLang = () => useStore((s) => s.lang);
 
 function TeamMark({ team, size = 34 }: { team: Team; size?: number }) {
   if (team.id === "kaisar") return <img className="tmark" src={logo} alt="" width={size} height={size} style={{ width: size, height: size }} />;
+  const src = clubLogo(team.id, team.logo);
+  if (src) return <img className="tmark club" src={src} alt="" width={size} height={size} style={{ width: size, height: size }} loading="lazy" decoding="async" />;
   return (
     <span className="tmark mono-mark" style={{ width: size, height: size, background: team.color, color: team.ink, fontSize: size * 0.3 }} aria-hidden>
       {team.short}

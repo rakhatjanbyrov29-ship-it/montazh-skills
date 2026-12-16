@@ -19,7 +19,11 @@ grant execute on function t.n(text) to anon, authenticated;
 select t.ok((select count(*) from public.players where team_id = 'kaisar' and active and first_en is not null) = 13, 'состав: 13 футболистов «Кайсара»');
 select t.ok((select count(*) from public.players where team_id = 'kaisar' and first_en is not null and born is not null and pos_code is not null) = 13, 'состав: имена на трёх языках, даты, позиции');
 select t.ok((select other_pos from public.players where team_id = 'kaisar' and shirt_number = 11) = '{lam,am}', 'состав: другие позиции');
-select t.ok((select count(*) from public.tournament_teams where tournament_id = 'kpl-2026') = 11, 'турнир: подтверждённые клубы');
+select t.ok((select count(*) from public.tournament_teams where tournament_id = 'kpl-2026' and not excluded) = 16, 'турнир: 16 клубов КПЛ-2026');
+select t.ok(exists (select 1 from public.tournament_teams where tournament_id = 'kpl-2026' and team_id = 'taraz' and excluded), 'турнир: Тараз исключён, строка сохранена');
+select t.ok(exists (select 1 from public.teams where id = 'taraz'), 'турнир: команда Тараз не удалена');
+select t.ok(jsonb_array_length(public.sports_snapshot() -> 'tteams') = 16, 'снимок: 16 участников');
+select t.ok(not (public.sports_snapshot() -> 'tteams') @> '[["kpl-2026", "taraz"]]', 'снимок: Тараза нет в таблице');
 select t.ok((select count(*) from public.fixtures) = 0, 'результаты не выдуманы: матчей нет');
 
 -- ── администратор назначает редактора ──
@@ -117,9 +121,11 @@ update public.teams set color = '#3a3d44' where id = 'elimai';
 -- ── повторный запуск миграции безопасен ──
 set client_min_messages = warning;
 \i migrations/20261219000100_stage6_sports.sql
+\i migrations/20261220000100_stage6_kpl16.sql
 reset client_min_messages;
 \o /dev/null
 select t.ok((select count(*) from public.players where team_id = 'kaisar' and active) = (select count(*) from public.players where team_id = 'kaisar' and active and first_en is not null) + 1, 'повторный запуск не дублирует игроков');
+select t.ok(jsonb_array_length(public.sports_snapshot() -> 'tteams') = 16 and exists (select 1 from public.tournament_teams where team_id = 'taraz' and excluded), 'повторный запуск: 16 клубов, Тараз исключён');
 
 select t.ok((select bool_and(rowsecurity) from pg_tables where schemaname = 'public'), 'RLS включён на всех таблицах');
 select t.ok(not exists (

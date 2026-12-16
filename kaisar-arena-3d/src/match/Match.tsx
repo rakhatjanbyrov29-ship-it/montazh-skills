@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import crest from "../assets/squad/crest.webp";
+import { clubLogo } from "../sports/clubs";
 import { saveLang, savedLang } from "../squad/i18n";
 import { emptySnapshot, manualProvider, sportsConfigured, type SportsProvider } from "../sports/provider";
 import { computeStandings, type Row } from "../sports/standings";
@@ -209,7 +210,8 @@ export function Match() {
 // ───────────────────────── эмблема ─────────────────────────
 
 function Logo({ t, size = 56 }: { t: Team | undefined; size?: number }) {
-  if (t?.logo) return <img className="logo" src={t.logo} alt="" width={size} height={size} loading="lazy" decoding="async" />;
+  const src = t?.home ? t.logo : clubLogo(t?.id, t?.logo);
+  if (src) return <img className="logo" src={src} alt="" width={size} height={size} loading="lazy" decoding="async" />;
   if (t?.home) return <img className="logo" src={crest} alt="" width={size} height={size} />;
   return (
     <span className="logo mono" style={{ width: size, height: size, background: t?.color ?? "#333", color: t?.ink ?? "#fff", fontSize: size * 0.3 }} aria-hidden>

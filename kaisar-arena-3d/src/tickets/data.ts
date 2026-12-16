@@ -17,6 +17,8 @@ export interface Team {
   short: string;
   color: string;
   ink: string;
+  /** логотип, загруженный в админ-панели (иначе — встроенная эмблема клуба) */
+  logo?: string | null;
 }
 
 export const TEAMS = {

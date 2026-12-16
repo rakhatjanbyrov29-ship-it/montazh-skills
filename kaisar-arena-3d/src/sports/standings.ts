@@ -28,7 +28,10 @@ const counted = (f: Fixture, tournament: string) =>
 
 export function computeStandings(opts: { tournament: string; teams: string[]; fixtures: Fixture[]; adjust: Adjustment[]; rules?: Partial<Rules> | null }): Row[] {
   const rules = { ...DEFAULT_RULES, ...(opts.rules ?? {}) };
-  const games = opts.fixtures.filter((f) => counted(f, opts.tournament)).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+  // только участники турнира: матчи и поправки исключённых клубов в таблицу не попадают
+  const member = new Set(opts.teams);
+  const inside = (id: string) => member.size === 0 || member.has(id);
+  const games = opts.fixtures.filter((f) => counted(f, opts.tournament) && inside(f.home_team_id) && inside(f.away_team_id)).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   const rows = new Map<string, Row>();
   const row = (id: string) => {
     let r = rows.get(id);
@@ -54,7 +57,7 @@ export function computeStandings(opts: { tournament: string; teams: string[]; fi
       h.form.push({ r: "D", fixture: g.id }), a.form.push({ r: "D", fixture: g.id });
     }
   }
-  for (const x of opts.adjust) if (x.t === opts.tournament) {
+  for (const x of opts.adjust) if (x.t === opts.tournament && inside(x.team)) {
     const r = row(x.team);
     r.adj += x.points;
     r.pts += x.points;
