@@ -90,9 +90,10 @@ label.check { display: flex; align-items: center; gap: 10px; color: var(--ink); 
   background: #1f3a2a; border: 1px solid #2f6b47; font-weight: 600; z-index: 10; }
 .note.bad { background: #3a1f22; border-color: #7a2f36; }
 
-/* вкладки на телефоне прокручиваются */
-.tabs { overflow-x: auto; scrollbar-width: none; }
+/* вкладки: на компьютере переносятся на вторую строку, на телефоне прокручиваются (полоса прокрутки видна) */
+.tabs { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .tabs button { flex: none; }
+@media (min-width: 700px) { .tabs { flex-wrap: wrap; overflow-x: visible; row-gap: 0; } }
 
 /* постоянные цены секторов */
 .sgrid { display: grid; gap: 0 10px; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
