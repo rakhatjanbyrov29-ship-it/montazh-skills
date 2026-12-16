@@ -62,6 +62,8 @@ export function errText(e: unknown): string {
   if (/Cannot coerce|0 rows|no rows/i.test(m)) return "Изменение не сохранено: нет прав администратора или запись не найдена.";
   if (/foreign key|23503|still referenced/i.test(m)) return "Нельзя удалить: команда участвует в матчах. Сначала удалите или измените эти матчи.";
   if (/duplicate key|23505/i.test(m)) return "Такая запись уже есть (совпадает код).";
+  if (/does not exist|could not find|schema cache/i.test(m) && /media_templates|media_assets/i.test(m))
+    return "В базе нет таблиц медиа-центра. Выполните девятый SQL-файл (20261222000100_stage8_media.sql).";
   if (/does not exist|could not find|schema cache/i.test(m) && /polls|poll_|fan_claim|my_attendance|my_ticket_matches/i.test(m))
     return "В базе нет таблиц голосований и кабинета болельщика. Выполните восьмой SQL-файл (20261221000100_stage7_fan.sql).";
   if (/does not exist|could not find|schema cache/i.test(m) && /fixture|tournament|standing_adjustments|first_en|pos_code|other_pos|is_editor|sports_/i.test(m))

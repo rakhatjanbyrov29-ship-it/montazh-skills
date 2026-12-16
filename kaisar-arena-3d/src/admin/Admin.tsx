@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import logo from "../assets/fc-kaysar-logo.jpg";
 import * as api from "./api";
 import type { Match, MatchStatus, Team, Ticket } from "./api";
@@ -9,10 +9,13 @@ import { LiveAdmin, SquadAdmin, TableAdmin } from "./Sports";
 import { PollsAdmin } from "./Polls";
 import { myRole } from "./sportsApi";
 
+// Медиа-центр грузится только при открытии вкладки (шрифты и генератор постеров не утяжеляют остальную админку)
+const MediaCenter = lazy(() => import("../media/Media"));
+
 type Data = Awaited<ReturnType<typeof api.loadAll>>;
-type Tab = "prices" | "matches" | "seats" | "teams" | "tickets" | "orders" | "attendance" | "squad" | "live" | "table" | "polls";
+type Tab = "prices" | "matches" | "seats" | "teams" | "tickets" | "orders" | "attendance" | "squad" | "live" | "table" | "polls" | "media";
 type StaffRole = "admin" | "editor";
-const SPORTS: Tab[] = ["squad", "live", "table", "polls"];
+const SPORTS: Tab[] = ["squad", "live", "table", "polls", "media"];
 const SECTORS = ["A", "B", "C", "D"].flatMap((s) => [1, 2, 3, 4, 5].map((i) => `${s}${i}`));
 const money = (n: number) => n.toLocaleString("ru-RU") + " ₸";
 
@@ -149,6 +152,7 @@ function Panel({ email, role, onOut }: { email: string; role: StaffRole; onOut: 
     { id: "live", name: "Матч-центр" },
     { id: "table", name: "Таблица" },
     { id: "polls", name: "Голосования" },
+    { id: "media", name: "Медиа-центр" },
   ];
   const tabs = admin ? all : all.filter((t) => t.id === "teams" || SPORTS.includes(t.id));
   return (
@@ -175,6 +179,10 @@ function Panel({ email, role, onOut }: { email: string; role: StaffRole; onOut: 
         <TableAdmin say={say} />
       ) : tab === "polls" ? (
         <PollsAdmin say={say} />
+      ) : tab === "media" ? (
+        <Suspense fallback={<p className="muted center">Загрузка медиа-центра…</p>}>
+          <MediaCenter say={say} />
+        </Suspense>
       ) : tab === "teams" ? (
         <Teams say={say} onChanged={() => void reload()} />
       ) : !data ? (
