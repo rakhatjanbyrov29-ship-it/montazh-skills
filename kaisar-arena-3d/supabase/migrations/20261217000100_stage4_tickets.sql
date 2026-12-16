@@ -293,3 +293,4 @@ grant execute on function public.gate_counts(text) to authenticated;
 grant execute on function public.admin_attendance(text) to authenticated;
 grant execute on function public.admin_scan_timeline(text) to authenticated;
 -- confirm_payment — только сервер (service_role), сайту недоступна
+grant execute on function public.confirm_payment(uuid, text, text, int) to service_role;
