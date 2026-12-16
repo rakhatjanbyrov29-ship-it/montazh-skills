@@ -10,4 +10,6 @@ psql -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/supabase-stub.sql 2>/dev/null
 for f in migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$f"; done
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/stage3_test.sql 2>&1 | sed -n 's/.*NOTICE:  //p; s/.*ERROR:  /ОШИБКА: /p; /ПРОЙДЕНЫ/p'
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/stage3_admin_test.sql 2>&1 | sed -n 's/.*NOTICE:  //p; s/.*ERROR:  /ОШИБКА: /p; /ПРОЙДЕНЫ/p'
+psql -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/stage4_test.sql 2>&1 | sed -n 's/.*NOTICE:  //p; s/.*ERROR:  /ОШИБКА: /p; /ПРОЙДЕНЫ/p'
 bash tests/race-local.sh "$DB"
+bash tests/race-scan-local.sh "$DB"

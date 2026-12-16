@@ -23,6 +23,7 @@ const P = {
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   clock: <path d="M12 7v5l3 2M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z" />,
   exit: <path d="M14 4.5h4.5v15H14M10 8l-4 4 4 4M6 12h10" />,
+  download: <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />,
 };
 export const I = ({ d, s = 20 }: { d: keyof typeof P; s?: number }) => (
   <svg viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -551,7 +552,7 @@ function CheckoutForm({ total }: { total: number }) {
     const e2: typeof err = {};
     if (f.name.trim().length < 3) e2.name = "errName";
     if (!/^[78]7\d{9}$/.test(digits)) e2.phone = "errPhone";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e2.email = "errEmail";
+    if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e2.email = "errEmail";
     if (!f.agree) e2.agree = "errAgree";
     setErr(e2);
     if (Object.keys(e2).length) return;
@@ -565,6 +566,7 @@ function CheckoutForm({ total }: { total: number }) {
         },
         (e: unknown) => {
           setBusy(false);
+          if (/email_required/.test(String((e as { message?: string })?.message ?? e))) return setErr({ email: "errEmail" });
           const expired = /hold_expired/.test(String((e as { message?: string })?.message ?? e));
           toast(expired ? t("holdExpired") : t("netError"), "warn");
           if (expired) {
@@ -577,7 +579,7 @@ function CheckoutForm({ total }: { total: number }) {
   };
   const field = (k: "name" | "phone" | "email", type: string, auto: string, mode?: "tel" | "email") => (
     <label className={`field ${err[k] ? "bad" : ""}`}>
-      <span>{t(k)}</span>
+      <span>{t(k === "email" ? "emailOpt" : k)}</span>
       <input
         type={type}
         autoComplete={auto}
@@ -633,9 +635,51 @@ function CheckoutForm({ total }: { total: number }) {
   );
 }
 
+// ---------- PDF ----------
+type Tfn = ReturnType<typeof useT>;
+type Lang = "kk" | "ru" | "en";
+const ticketNo = (o: Order, i: CartItem) => i.code ?? `${o.id}-${i.seatId}`;
+function ticketView(o: Order, i: CartItem, t: Tfn, lang: Lang) {
+  const m = matchById.get(i.matchId)!;
+  const sector = sectorById(i.sectorId);
+  return {
+    title: "KAISAR ARENA",
+    city: t("city"),
+    badge: t("testPay"),
+    home: { name: m.home.name[lang], color: m.home.color },
+    away: { name: m.away.name[lang], color: m.away.color },
+    round: roundLabel(m, t),
+    date: fmtDate(m, lang).full ?? "",
+    time: m.time,
+    labels: { date: t("date"), time: t("kickoff"), gate: t("gate"), sector: t("sector"), row: t("row"), seat: t("seat"), holder: t("holder"), price: t("price"), ticket: t("ticketNo"), order: t("order") },
+    gate: String(GATE[sector.stand]),
+    sector: i.sectorId,
+    row: String(i.row),
+    seat: String(i.number),
+    holder: o.buyer.name,
+    price: fmtMoney(i.price),
+    ticketCode: ticketNo(o, i),
+    orderCode: o.id,
+    qr: qrPayload(o, i),
+    note: t("gateNote"),
+    used: i.used ? t("entered") : undefined,
+  };
+}
+async function savePdf(o: Order, items: CartItem[], t: Tfn, lang: Lang, name: string) {
+  toast(t("pdfMaking"));
+  try {
+    const { downloadTicketsPdf } = await import("./pdf");
+    await downloadTicketsPdf(items.map((i) => ticketView(o, i, t, lang)), name);
+  } catch (e) {
+    console.error(e);
+    toast(t("pdfError"), "warn");
+  }
+}
+
 // ---------- электронные билеты ----------
 export function TicketsPage() {
   const t = useT();
+  const lang = useLang();
   const open = useStore((s) => s.overlay === "tickets");
   const orders = useTickets((s) => s.orders);
   if (!open) return null;
@@ -682,6 +726,11 @@ export function TicketsPage() {
             {t("order")} {o.id}
             <small>{t("orderLine", { d: dmy(o.createdAt), n: o.items.length, p: fmtMoney(o.total) })}</small>
           </h3>
+          {o.items.length > 1 && (
+            <button className="ghost sm pdfall" onClick={() => savePdf(o, o.items, t, lang, `kaisar-arena-${o.id}.pdf`)}>
+              <I d="download" s={16} /> {t("pdfAll")}
+            </button>
+          )}
           <div className="tgrid">
             {o.items.map((i, k) => (
               <TicketCard key={i.seatId + i.matchId} o={o} i={i} fresh={o.id === fresh} delay={k * 90} />
@@ -701,14 +750,14 @@ function TicketCard({ o, i, fresh, delay }: { o: Order; i: CartItem; fresh: bool
   const d = fmtDate(m, lang);
   const sector = sectorById(i.sectorId);
   return (
-    <article className={`eticket ${fresh ? "fresh" : ""}`} style={{ animationDelay: `${delay}ms` }}>
+    <article className={`eticket ${fresh ? "fresh" : ""} ${i.used ? "used" : ""}`} style={{ animationDelay: `${delay}ms` }}>
       <header>
         <img src={logo} alt="FC Kaysar" />
         <div>
           <b>KAISAR ARENA</b>
           <span>{t("city")}</span>
         </div>
-        <span className="test">{t("testTicket")}</span>
+        <span className="test">{i.qr ? t("testPay") : t("testTicket")}</span>
       </header>
       <div className="et-match">
         <h4>
@@ -752,12 +801,20 @@ function TicketCard({ o, i, fresh, delay }: { o: Order; i: CartItem; fresh: bool
           <b>{o.buyer.name}</b>
           <span>{t("price")}</span>
           <b>{fmtMoney(i.price)}</b>
+          <span>{t("ticketNo")}</span>
+          <b className="mono tcode">{ticketNo(o, i)}</b>
+          {i.used && <span className="entered">{t("entered")}</span>}
           <span className="mono">
             {o.id} · {i.seatId}
           </span>
-          <button className="ghost sm" onClick={() => showSeat(i)}>
-            <I d="eye" s={16} /> {t("showSeat")}
-          </button>
+          <div className="et-act">
+            <button className="ghost sm" onClick={() => showSeat(i)}>
+              <I d="eye" s={16} /> {t("showSeat")}
+            </button>
+            <button className="ghost sm" onClick={() => savePdf(o, [i], t, lang, `kaisar-arena-${ticketNo(o, i)}.pdf`)}>
+              <I d="download" s={16} /> {t("pdf")}
+            </button>
+          </div>
         </div>
       </div>
     </article>

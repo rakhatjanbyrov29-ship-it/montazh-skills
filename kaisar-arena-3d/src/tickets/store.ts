@@ -27,6 +27,10 @@ export interface CartItem {
   price: number;
   /** QR-токен билета из базы (режим Supabase) */
   qr?: string;
+  /** номер билета T-XXXXXXXXXX (режим Supabase) */
+  code?: string;
+  /** билет уже прошёл контроль на входе */
+  used?: boolean;
 }
 export interface Buyer {
   name: string;
@@ -185,9 +189,12 @@ export const cartActions = {
   },
 };
 
-/** Текст QR-кода тестового билета. Только латиница и цифры, помечен как недействительный. */
+/**
+ * Текст QR-кода. Режим Supabase: KAISAR1:<токен> — случайные 128 бит, которые знает только база;
+ * контролёр проверяет их на сервере (scan_ticket). Демо-режим: заведомо недействительный текст.
+ */
 export const qrPayload = (o: Order, i: CartItem) =>
-  i.qr ? `KAISAR-ARENA|TEST-NOT-VALID|${o.id}|${i.qr}` : `KAISAR-ARENA-DEMO|NOT-VALID|${o.id}|${i.matchId}|${i.seatId}`;
+  i.qr ? `KAISAR1:${i.qr}` : `KAISAR-ARENA-DEMO|NOT-VALID|${o.id}|${i.matchId}|${i.seatId}`;
 
 /** Свободных мест на матч (для списка матчей). */
 export function freeCount(m: DemoMatch) {
@@ -242,7 +249,7 @@ async function syncMine() {
   const byOrder = new Map<string, Order>();
   for (const t of tix) {
     const o = byOrder.get(t.orderId) ?? { id: t.code, uuid: t.orderId, createdAt: t.createdAt, buyer: t.buyer, items: [], total: t.total };
-    o.items.push({ matchId: t.matchId, seatId: t.seatId, ...parseSeat(t.seatId), price: t.price, qr: t.qr });
+    o.items.push({ matchId: t.matchId, seatId: t.seatId, ...parseSeat(t.seatId), price: t.price, qr: t.qr, code: t.ticketCode, used: t.status === "used" });
     byOrder.set(t.orderId, o);
   }
   const cart = holds.map((h) => ({ matchId: h.matchId, seatId: h.seatId, ...parseSeat(h.seatId), price: h.price }));

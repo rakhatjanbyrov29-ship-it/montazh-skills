@@ -47,6 +47,9 @@ export interface RemoteTicket {
   seatId: string;
   price: number;
   qr: string;
+  /** номер билета T-XXXXXXXXXX (после четвёртого SQL-файла) */
+  ticketCode?: string;
+  status: "valid" | "used";
 }
 export interface Catalog {
   matches: DemoMatch[];
@@ -218,36 +221,46 @@ export async function checkout(buyer: { name: string; phone: string; email: stri
   await ensureSession();
   const sb = await client();
   const { data, error } = await sb.rpc("checkout_test", { p_name: buyer.name, p_phone: buyer.phone, p_email: buyer.email });
+  // база без четвёртого SQL-файла ещё требует email — просим его ввести, бронь при этом сохраняется
+  if (error && !buyer.email && /buyer_email/.test(error.message)) throw new Error("email_required");
   if (error) throw error;
   return (data as { order_id: string }[])[0].order_id;
 }
 
 interface TicketRow {
+  code?: string;
+  status: "valid" | "used";
   match_id: string;
   seat_id: string;
   price: number;
   qr_token: string;
-  orders: { id: string; code: string; created_at: string; buyer_name: string; buyer_phone: string; buyer_email: string; total: number };
+  orders: { id: string; code: string; created_at: string; buyer_name: string; buyer_phone: string; buyer_email: string | null; total: number };
 }
 /** Мои билеты (только свои — это гарантирует RLS на сервере). */
 export async function myTickets(): Promise<RemoteTicket[]> {
   if (!(await hasSession())) return [];
   const sb = await client();
-  const { data, error } = await sb
-    .from("tickets")
-    .select("match_id,seat_id,price,qr_token,orders!inner(id,code,created_at,buyer_name,buyer_phone,buyer_email,total)")
-    .eq("status", "valid")
-    .order("created_at", { ascending: false });
+  const query = (cols: string) =>
+    sb
+      .from("tickets")
+      .select(cols + "match_id,seat_id,price,qr_token,status,orders!inner(id,code,created_at,buyer_name,buyer_phone,buyer_email,total)")
+      .in("status", ["valid", "used"])
+      .order("created_at", { ascending: false });
+  let { data, error } = await query("code,");
+  // база без четвёртого SQL-файла: номеров билетов ещё нет
+  if (error && /code/.test(error.message)) ({ data, error } = await query(""));
   if (error) throw error;
   return (data as unknown as TicketRow[]).map((r) => ({
     orderId: r.orders.id,
     code: r.orders.code,
     createdAt: new Date(r.orders.created_at).getTime(),
-    buyer: { name: r.orders.buyer_name, phone: r.orders.buyer_phone, email: r.orders.buyer_email },
+    buyer: { name: r.orders.buyer_name, phone: r.orders.buyer_phone, email: r.orders.buyer_email ?? "" },
     total: r.orders.total,
     matchId: r.match_id,
     seatId: r.seat_id,
     price: r.price,
     qr: r.qr_token,
+    ticketCode: r.code,
+    status: r.status,
   }));
 }

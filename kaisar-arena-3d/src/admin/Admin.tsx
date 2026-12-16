@@ -4,9 +4,10 @@ import * as api from "./api";
 import type { Match, MatchStatus, Team, Ticket } from "./api";
 import { Seats } from "./Seats";
 import { Teams } from "./Teams";
+import { Attendance, Orders } from "./Orders";
 
 type Data = Awaited<ReturnType<typeof api.loadAll>>;
-type Tab = "prices" | "matches" | "seats" | "teams" | "tickets";
+type Tab = "prices" | "matches" | "seats" | "teams" | "tickets" | "orders" | "attendance";
 const SECTORS = ["A", "B", "C", "D"].flatMap((s) => [1, 2, 3, 4, 5].map((i) => `${s}${i}`));
 const money = (n: number) => n.toLocaleString("ru-RU") + " ₸";
 
@@ -127,6 +128,8 @@ function Panel({ email, onOut }: { email: string; onOut: () => void }) {
     { id: "seats", name: "Места" },
     { id: "teams", name: "Команды" },
     { id: "tickets", name: "Билеты" },
+    { id: "orders", name: "Заказы" },
+    { id: "attendance", name: "Посещаемость" },
   ];
   return (
     <Shell
@@ -154,6 +157,10 @@ function Panel({ email, onOut }: { email: string; onOut: () => void }) {
         <Seats matches={data.matches} teams={data.teams} say={say} onChanged={() => void reload()} />
       ) : tab === "teams" ? (
         <Teams say={say} onChanged={() => void reload()} />
+      ) : tab === "orders" ? (
+        <Orders matches={data.matches} teams={data.teams} say={say} />
+      ) : tab === "attendance" ? (
+        <Attendance matches={data.matches} teams={data.teams} say={say} />
       ) : (
         <Tickets data={data} say={say} reload={reload} />
       )}

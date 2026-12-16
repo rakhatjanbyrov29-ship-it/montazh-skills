@@ -314,6 +314,11 @@ dd.st-sold, dd.st-blocked { color: #aab1b9; }
 .et-info .mono { color: #776c60; font-size: 11px; margin: 0; }
 .eticket .ghost { margin-top: 6px; justify-self: start; border-color: #d3cab8; background: transparent; color: #17130f; }
 .eticket .ghost:hover { border-color: var(--red); }
+.et-info .tcode { font-size: 15px; letter-spacing: 0.06em; color: #9f1118; }
+.et-info .entered { justify-self: start; margin: 2px 0 4px; padding: 3px 8px; border-radius: 6px; background: #17130f; color: #f6f3ec; font-size: 11px; font-weight: 800; letter-spacing: 0.03em; }
+.et-act { display: flex; flex-wrap: wrap; gap: 6px; }
+.eticket.used .qr { opacity: 0.35; }
+.order .pdfall { margin: -4px 0 10px; }
 
 /* всплывающее сообщение */
 .toast { position: fixed; left: 50%; bottom: calc(96px + var(--safe-b)); transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: rgba(12, 12, 14, 0.9); border: 1px solid var(--line); font-size: 13.5px; font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); animation: toast-in 0.4s var(--ease) both; max-width: calc(100% - 24px); }
@@ -356,7 +361,7 @@ dd.st-sold, dd.st-blocked { color: #aab1b9; }
 @media print {
   html, body, #root { height: auto; overflow: visible; background: #fff; }
   .app { position: static; }
-  .stage, .top, .toolbar, .hint, .matchbar, .info, .sectors, .loader, .toast, .sheet-head, .success, .demo, .eticket .ghost, .tip { display: none !important; }
+  .stage, .top, .toolbar, .hint, .matchbar, .info, .sectors, .loader, .toast, .sheet-head, .success, .demo, .eticket .ghost, .pdfall, .tip { display: none !important; }
   .overlay { position: static; background: none; backdrop-filter: none; display: block; }
   .sheet { box-shadow: none !important; border: 0; background: none !important; max-height: none !important; width: auto !important; backdrop-filter: none !important; }
   .sheet::before { display: none; }
