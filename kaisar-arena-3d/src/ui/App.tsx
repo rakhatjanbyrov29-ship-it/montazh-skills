@@ -294,6 +294,11 @@ export function App() {
       else actions.overview();
     };
     window.addEventListener("keydown", key);
+    // переход со страницы состава по кнопке «Билеты»: сразу открываем список матчей
+    if (location.hash === "#tickets") {
+      actions.open("matches");
+      history.replaceState(null, "", location.pathname + location.search);
+    }
     return () => {
       off();
       window.removeEventListener("keydown", key);

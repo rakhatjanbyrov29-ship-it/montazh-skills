@@ -55,6 +55,12 @@
     X-Frame-Options = "DENY"
     Permissions-Policy = "camera=(self), geolocation=(), microphone=(), payment=()"
 
+# состав клуба
+[[redirects]]
+  from = "/squad"
+  to = "/squad.html"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

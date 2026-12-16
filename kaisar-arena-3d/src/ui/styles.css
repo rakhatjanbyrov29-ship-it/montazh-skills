@@ -142,6 +142,7 @@ dd.free { font-size: 15px; color: #7be08f; padding-top: 4px; }
 .top-right { display: flex; gap: 8px; align-items: flex-start; }
 .tk-buttons { display: flex; padding: 4px; gap: 2px; }
 .tb { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; min-height: 36px; border-radius: 12px; font-size: 12.5px; font-weight: 700; color: var(--muted); transition: background 0.2s var(--ease), color 0.2s; }
+a.tb { text-decoration: none; }
 .tb:hover, .cartbtn.has { color: #fff; }
 .tb:hover { background: rgba(255, 255, 255, 0.08); }
 .count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--red); color: #fff; font-size: 11.5px; font-weight: 800; display: grid; place-items: center; font-variant-numeric: tabular-nums; animation: pop 0.45s var(--ease); }
