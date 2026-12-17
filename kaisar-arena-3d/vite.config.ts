@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => {
       chunkSizeWarningLimit: 1800,
       rolldownOptions: {
         // три страницы: сайт, админ-панель (/admin) и контроль входа (/control). Админка и контроль не загружают 3D.
-        input: { main: "index.html", admin: "admin.html", control: "control.html", squad: "squad.html", match: "match.html", fan: "fan.html", vote: "vote.html" },
+        input: { main: "index.html", admin: "admin.html", control: "control.html", squad: "squad.html", match: "match.html", fan: "fan.html", vote: "vote.html", clubs: "clubs.html" },
         output: {
           // React — общий для всех страниц; база — отдельно; 3D (three, R3F) — только для сайта со стадионом;
           // постобработка — отдельно, грузится лишь при среднем и высоком качестве. Админка и контроль входа 3D не скачивают.

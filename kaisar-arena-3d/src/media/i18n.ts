@@ -17,6 +17,13 @@ export const L = {
   table: { kk: "Турнирлік кесте", ru: "Турнирная таблица", en: "League table" },
   calendar: { kk: "Алдағы матчтар", ru: "Ближайшие матчи", en: "Upcoming fixtures" },
   birthday: { kk: "Туған күніңмен!", ru: "С днём рождения!", en: "Happy birthday!" },
+  pstats: { kk: "Маусым статистикасы", ru: "Статистика сезона", en: "Season stats" },
+  games: { kk: "Матч", ru: "Матчи", en: "Matches" },
+  minutes: { kk: "Минут", ru: "Минуты", en: "Minutes" },
+  goals: { kk: "Гол", ru: "Голы", en: "Goals" },
+  assists: { kk: "Пас", ru: "Передачи", en: "Assists" },
+  yellow: { kk: "Сары қағаз", ru: "Жёлтые", en: "Yellow cards" },
+  red: { kk: "Қызыл қағаз", ru: "Красные", en: "Red cards" },
   home: { kk: "Үйде", ru: "Дома", en: "Home" },
   away: { kk: "Қонақта", ru: "В гостях", en: "Away" },
   ht: { kk: "1-тайм", ru: "1-й тайм", en: "1st half" },
@@ -42,6 +49,7 @@ export const HEAD: Record<Kind, string | T3> = {
   table: L.table,
   calendar: L.calendar,
   birthday: L.birthday,
+  pstats: L.pstats,
 };
 export const head = (k: Kind, lang: Lang) => {
   const h = HEAD[k];
@@ -60,6 +68,7 @@ export const KIND_NAME: Record<Kind, string> = {
   table: "Турнирная таблица",
   calendar: "Календарь матчей",
   birthday: "День рождения футболиста",
+  pstats: "Статистика игрока за сезон",
 };
 export const STYLE_NAME = { minimal: "Минимализм", dynamic: "Динамичный", cinematic: "Кинематограф" } as const;
 

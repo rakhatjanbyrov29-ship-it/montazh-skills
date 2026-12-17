@@ -233,6 +233,28 @@ function SourcePick({ db, d, set, goals }: { db: DB; d: Design; set: (p: Partial
         </select>
       </label>
     );
+  if (k === "pstats") {
+    const byClub = new Map<string, typeof db.pstats>();
+    for (const x of [...db.pstats].sort((a, b) => b.goals - a.goals || b.minutes - a.minutes)) byClub.set(x.team, [...(byClub.get(x.team) ?? []), x]);
+    const order = [...byClub.keys()].sort((a, b) => Number(b === db.home?.id) - Number(a === db.home?.id) || (db.teams.get(a)?.name.ru ?? a).localeCompare(db.teams.get(b)?.name.ru ?? b, "ru"));
+    if (!db.pstats.length) return <p className="muted small">Статистики сезона в базе пока нет. Её можно внести в разделе «Состав» у игрока.</p>;
+    return (
+      <label>
+        Игрок (статистика сезона из базы)
+        <select value={d.src.player ?? ""} onChange={(e) => src({ player: e.target.value })}>
+          {order.map((t) => (
+            <optgroup key={t} label={db.teams.get(t)?.name.ru ?? t}>
+              {byClub.get(t)!.map((x) => (
+                <option key={x.p.id} value={x.p.id}>
+                  {x.p.no ? `${x.p.no}. ` : ""}{playerName(x.p, "ru")} · {x.games} матчей, {x.goals} голов
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+    );
+  }
   return <p className="muted small">Ближайшие матчи клуба берутся из «Матч-центра» автоматически.</p>;
 }
 

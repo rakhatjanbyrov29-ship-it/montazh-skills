@@ -28,8 +28,13 @@ const blankPlayer = (team: string): sp.SquadPlayer => ({
 
 export function SquadAdmin({ say, isAdmin }: { say: Say; isAdmin: boolean }) {
   const [team, setTeam] = useState<string | null>(null);
+  const [teams, setTeams] = useState<sp.TeamLite[]>([]);
   const [list, setList] = useState<sp.SquadPlayer[] | null>(null);
   const [edit, setEdit] = useState<sp.SquadPlayer | null>(null);
+  const [q, setQ] = useState("");
+  useEffect(() => {
+    sp.loadTeams().then(setTeams).catch(err(say));
+  }, [say]);
   const load = useCallback(async () => {
     try {
       const t = team ?? (await sp.homeClub());
@@ -41,29 +46,53 @@ export function SquadAdmin({ say, isAdmin }: { say: Say; isAdmin: boolean }) {
     }
   }, [team, say]);
   useEffect(() => void load(), [load]);
+  const isHome = !!teams.find((t) => t.id === team)?.is_home_club;
+  const shown = (list ?? []).filter((p) => {
+    const w = q.trim().toLowerCase();
+    return !w || `${p.shirt_number ?? ""} ${p.first_ru} ${p.last_ru} ${p.full_name}`.toLowerCase().includes(w);
+  });
 
-  if (edit) return <PlayerForm p={edit} say={say} done={(changed) => (setEdit(null), changed && void load())} />;
+  if (edit) return <PlayerForm p={edit} home={isHome} say={say} done={(changed) => (setEdit(null), changed && void load())} />;
   return (
     <>
       <div className="row between">
         <p className="muted">
-          Футболисты клуба на странице <a href="/squad" target="_blank" rel="noreferrer">/squad</a>. Без загруженного фото показывается встроенный портрет по номеру.
-          Скрытые игроки на сайте не видны.
+          Футболисты всех клубов. Наш клуб — на странице <a href="/squad" target="_blank" rel="noreferrer">/squad</a>, все клубы —{" "}
+          <a href="/clubs" target="_blank" rel="noreferrer">/clubs</a>. Скрытые игроки со статистикой сезона попадают в архив клуба.
         </p>
         {team && <button className="btn red" onClick={() => setEdit(blankPlayer(team))}>Добавить футболиста</button>}
+      </div>
+      <div className="row">
+        <label>
+          Клуб
+          <select value={team ?? ""} onChange={(e) => (setList(null), setTeam(e.target.value))}>
+            {teams.map((t) => <option key={t.id} value={t.id}>{t.name_ru}{t.is_home_club ? " (наш клуб)" : ""}</option>)}
+          </select>
+        </label>
+        <label className="grow">
+          Поиск
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Фамилия или номер" />
+        </label>
       </div>
       {!list ? (
         <p className="muted center">Загрузка…</p>
       ) : (
         <section className="card">
+          <p className="muted">{list.filter((p) => p.active).length} в заявке · {list.filter((p) => !p.active).length} скрыто</p>
           <ul className="list players">
-            {list.map((p) => (
+            {shown.map((p) => (
               <li key={p.id} className={p.active ? "" : "off"}>
                 {p.photo_url ? <img className="crest" src={p.photo_url} alt="" width={44} height={44} /> : <span className="crest mono">{p.shirt_number ?? "—"}</span>}
                 <div className="grow">
                   <b>{p.shirt_number ?? "—"} · {p.first_ru} {p.last_ru || p.full_name}</b>
-                  <small>{p.pos_code ? posName(p.pos_code).ru : LINES.find((l) => l.id === p.position)?.name}{!p.active && " · скрыт"}{!p.first_en && " · нет данных для страницы состава"}</small>
+                  <small>
+                    {p.pos_code ? posName(p.pos_code).ru : LINES.find((l) => l.id === p.position)?.name}
+                    {!p.active && " · скрыт"}
+                    {isHome && !p.first_en && " · нет данных для страницы состава"}
+                    {p.ext_id && " · данные лиги"}
+                  </small>
                 </div>
+                {p.id && <a className="btn ghost sm" href={`/player/${p.id}`} target="_blank" rel="noreferrer">На сайте</a>}
                 <button className="btn ghost sm" onClick={() => setEdit({ ...blankPlayer(p.team_id), ...p, other_pos: p.other_pos ?? [] })}>Изменить</button>
               </li>
             ))}
@@ -75,7 +104,7 @@ export function SquadAdmin({ say, isAdmin }: { say: Say; isAdmin: boolean }) {
   );
 }
 
-function PlayerForm({ p: init, say, done }: { p: sp.SquadPlayer; say: Say; done: (changed: boolean) => void }) {
+function PlayerForm({ p: init, home, say, done }: { p: sp.SquadPlayer; home: boolean; say: Say; done: (changed: boolean) => void }) {
   const [p, setP] = useState(init);
   const [busy, setBusy] = useState(false);
   const set = (patch: Partial<sp.SquadPlayer>) => setP((x) => ({ ...x, ...patch }));
@@ -83,8 +112,10 @@ function PlayerForm({ p: init, say, done }: { p: sp.SquadPlayer; say: Say; done:
     e.preventDefault();
     setBusy(true);
     try {
-      await sp.saveSquadPlayer({ ...p, full_name: `${p.first_ru || p.first_kk} ${p.last_ru || p.last_kk}`.trim() });
-      say("Сохранено. Страница состава обновится при следующем открытии.");
+      const clean = { ...p, full_name: `${p.first_ru || p.first_kk} ${p.last_ru || p.last_kk}`.trim() };
+      for (const k of ["first_en", "last_en", "nat_note", "source_url"] as const) if (k in clean && !clean[k]) (clean as Record<string, unknown>)[k] = null;
+      await sp.saveSquadPlayer(clean);
+      say("Сохранено. Страницы сайта обновятся при следующем открытии.");
       done(true);
     } catch (x) {
       err(say)(x);
@@ -108,76 +139,208 @@ function PlayerForm({ p: init, say, done }: { p: sp.SquadPlayer; say: Say; done:
       <input value={(p[k] as string) ?? ""} required={req} maxLength={60} onChange={(e) => set({ [k]: e.target.value } as Partial<sp.SquadPlayer>)} />
     </label>
   );
+  const numIn = (k: "height_cm" | "weight_kg", label: string, min: number, max: number) => (
+    <label>
+      {label}
+      <input type="number" min={min} max={max} value={p[k] ?? ""} onChange={(e) => set({ [k]: e.target.value ? +e.target.value : null } as Partial<sp.SquadPlayer>)} />
+    </label>
+  );
+  const hasNew = "height_cm" in init || "ext_id" in init;
   return (
-    <form className="card" onSubmit={submit}>
-      <h2>{p.id ? "Футболист" : "Новый футболист"}</h2>
-      <div className="grid3">
-        <label>
-          Номер
-          <input type="number" min={1} max={99} required value={p.shirt_number ?? ""} onChange={(e) => set({ shirt_number: e.target.value ? +e.target.value : null })} />
-        </label>
-        <label>
-          Линия
-          <select value={p.position} onChange={(e) => set({ position: e.target.value as sp.SquadPlayer["position"] })}>
-            {LINES.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+    <>
+      <form className="card" onSubmit={submit}>
+        <h2>{p.id ? "Футболист" : "Новый футболист"}</h2>
+        <div className="grid3">
+          <label>
+            Номер
+            <input type="number" min={1} max={99} required={home} value={p.shirt_number ?? ""} onChange={(e) => set({ shirt_number: e.target.value ? +e.target.value : null })} />
+          </label>
+          <label>
+            Линия
+            <select value={p.position} onChange={(e) => set({ position: e.target.value as sp.SquadPlayer["position"] })}>
+              {LINES.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            </select>
+          </label>
+          <label>
+            Основная позиция
+            <select value={p.pos_code ?? ""} onChange={(e) => set({ pos_code: e.target.value || null })}>
+              <option value="">— по линии —</option>
+              {POS_CODES.map((c) => <option key={c} value={c}>{posName(c).ru}</option>)}
+            </select>
+          </label>
+        </div>
+        <h3>Имя и фамилия на трёх языках</h3>
+        <div className="grid3">
+          {txt("first_kk", "Аты (қаз.)", true)}
+          {txt("first_ru", "Имя (рус.)", true)}
+          {txt("first_en", home ? "First name (eng.)" : "First name (eng.) — пусто: латиница автоматически", home)}
+          {txt("last_kk", "Тегі (қаз.)", true)}
+          {txt("last_ru", "Фамилия (рус.)", true)}
+          {txt("last_en", home ? "Last name (eng.)" : "Last name (eng.) — пусто: латиница автоматически", home)}
+        </div>
+        <div className="grid3">
+          <label>
+            Гражданство
+            <select value={p.nat ?? ""} onChange={(e) => set({ nat: e.target.value || null })}>
+              <option value="">— не указано —</option>
+              {p.nat && !NAT_CODES.includes(p.nat) && <option value={p.nat}>{p.nat.toUpperCase()}</option>}
+              {NAT_CODES.map((c) => <option key={c} value={c}>{natName(c).ru}</option>)}
+            </select>
+          </label>
+          <label>
+            Дата рождения
+            <input type="date" min="1950-01-01" max="2020-12-31" value={p.born ?? ""} onChange={(e) => set({ born: e.target.value || null })} />
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={p.active} onChange={(e) => set({ active: e.target.checked })} /> Показывать на сайте (в заявке)
+          </label>
+        </div>
+        {hasNew && (
+          <>
+            <h3>Данные лиги</h3>
+            <div className="grid3">
+              {numIn("height_cm", "Рост, см", 140, 220)}
+              {numIn("weight_kg", "Вес, кг", 40, 130)}
+              <label>
+                Другое гражданство (примечание)
+                <input value={p.nat_note ?? ""} maxLength={120} onChange={(e) => set({ nat_note: e.target.value })} />
+              </label>
+              <label>
+                Источник (ссылка https://…)
+                <input type="url" value={p.source_url ?? ""} maxLength={300} pattern="https://.+" onChange={(e) => set({ source_url: e.target.value })} />
+              </label>
+              <label>
+                Дата проверки
+                <input type="date" value={p.checked_at ?? ""} onChange={(e) => set({ checked_at: e.target.value || null })} />
+              </label>
+              <label>
+                Код игрока в базе лиги
+                <input value={p.ext_id ?? ""} readOnly disabled title="Заполняется импортом, по нему не дублируются игроки" />
+              </label>
+            </div>
+          </>
+        )}
+        <h3>Другие позиции (до 4)</h3>
+        <div className="chips pick">
+          {POS_CODES.filter((c) => c !== p.pos_code).map((c) => {
+            const on = p.other_pos.includes(c);
+            return (
+              <button
+                type="button"
+                key={c}
+                className={`chip ${on ? "on" : ""}`}
+                aria-pressed={on}
+                onClick={() => set({ other_pos: on ? p.other_pos.filter((x) => x !== c) : [...p.other_pos, c].slice(0, 4) })}
+              >
+                {posName(c).ru}
+              </button>
+            );
+          })}
+        </div>
+        <ImagePick label="Фото (только с разрешения правообладателя; лучше портрет на прозрачном фоне, PNG или WebP; уменьшится до 640 px)" value={p.photo_url} max={640} onChange={(v) => set({ photo_url: v })} say={say} />
+        <div className="row">
+          <button className="btn red" disabled={busy}>{busy ? "Сохраняем…" : "Сохранить"}</button>
+          <button type="button" className="btn ghost" onClick={() => done(false)}>Отмена</button>
+          {p.id && <button type="button" className="btn ghost danger" onClick={remove}>Удалить</button>}
+        </div>
+      </form>
+      {p.id && hasNew && <SeasonStatsEditor playerId={p.id} say={say} />}
+    </>
+  );
+}
+
+const STAT_LABEL: Record<(typeof sp.STAT_FIELDS)[number], string> = { games: "Матчи", starts: "В старте", minutes: "Минуты", goals: "Голы", assists: "Передачи", yellow: "Жёлтые", red: "Красные" };
+const today = () => new Date().toISOString().slice(0, 10);
+
+/** Статистика сезона игрока: по одной строке на турнир. Пустая строка — статистики нет (на сайте так и пишем). */
+function SeasonStatsEditor({ playerId, say }: { playerId: string; say: Say }) {
+  const [rows, setRows] = useState<sp.SeasonStat[] | null>(null);
+  const [tours, setTours] = useState<Tournament[]>([]);
+  const [busy, setBusy] = useState("");
+  const load = useCallback(async () => {
+    try {
+      const [r, t] = await Promise.all([sp.loadSeasonStats(playerId), sp.loadTournaments()]);
+      setRows(r);
+      setTours(t);
+    } catch (e) {
+      err(say)(e);
+      setRows([]);
+    }
+  }, [playerId, say]);
+  useEffect(() => void load(), [load]);
+  if (!rows) return <p className="muted center">Загрузка статистики…</p>;
+  const free = tours.filter((t) => !rows.some((r) => r.tournament_id === t.id));
+  const patch = (tid: string, x: Partial<sp.SeasonStat>) => setRows((rs) => rs!.map((r) => (r.tournament_id === tid ? { ...r, ...x } : r)));
+  const save = async (r: sp.SeasonStat) => {
+    if (r.starts > r.games) return say("«В старте» не может быть больше, чем матчей.", true);
+    setBusy(r.tournament_id);
+    try {
+      await sp.saveSeasonStat({ ...r, source: r.source.trim() || "админ-панель", checked_at: r.checked_at || today() });
+      say("Статистика сохранена.");
+      await load();
+    } catch (e) {
+      err(say)(e);
+    } finally {
+      setBusy("");
+    }
+  };
+  const remove = async (tid: string) => {
+    if (!confirm("Удалить статистику за этот турнир? На сайте будет написано, что статистики нет.")) return;
+    try {
+      await sp.deleteSeasonStat(playerId, tid);
+      say("Статистика удалена.");
+      await load();
+    } catch (e) {
+      err(say)(e);
+    }
+  };
+  return (
+    <section className="card">
+      <h2>Статистика сезона</h2>
+      <p className="muted">Только официальные данные. Источник и дата проверки показываются на странице игрока.</p>
+      {!rows.length && <p className="muted">Статистики пока нет.</p>}
+      {rows.map((r) => (
+        <div key={r.tournament_id} className="stat-row">
+          <h3>{tours.find((t) => t.id === r.tournament_id)?.name_ru ?? r.tournament_id} {tours.find((t) => t.id === r.tournament_id)?.season}</h3>
+          <div className="grid4">
+            {sp.STAT_FIELDS.map((k) => (
+              <label key={k}>
+                {STAT_LABEL[k]}
+                <input type="number" min={0} max={k === "minutes" ? 9999 : 99} value={r[k]} onChange={(e) => patch(r.tournament_id, { [k]: Math.max(0, +e.target.value || 0) })} />
+              </label>
+            ))}
+            <label>
+              Источник
+              <input value={r.source} maxLength={80} onChange={(e) => patch(r.tournament_id, { source: e.target.value })} />
+            </label>
+            <label>
+              Дата проверки
+              <input type="date" value={r.checked_at} onChange={(e) => patch(r.tournament_id, { checked_at: e.target.value })} />
+            </label>
+          </div>
+          <div className="row">
+            <button className="btn red sm" disabled={busy === r.tournament_id} onClick={() => save(r)}>{busy === r.tournament_id ? "Сохраняем…" : "Сохранить"}</button>
+            <button className="btn ghost sm danger" onClick={() => remove(r.tournament_id)}>Удалить</button>
+          </div>
+        </div>
+      ))}
+      {free.length > 0 && (
+        <div className="row">
+          <select id="add-tour" defaultValue={free[0].id} aria-label="Турнир">
+            {free.map((t) => <option key={t.id} value={t.id}>{t.name_ru} {t.season}</option>)}
           </select>
-        </label>
-        <label>
-          Основная позиция
-          <select value={p.pos_code ?? ""} onChange={(e) => set({ pos_code: e.target.value })}>
-            {POS_CODES.map((c) => <option key={c} value={c}>{posName(c).ru}</option>)}
-          </select>
-        </label>
-      </div>
-      <h3>Имя и фамилия на трёх языках</h3>
-      <div className="grid3">
-        {txt("first_kk", "Аты (қаз.)", true)}
-        {txt("first_ru", "Имя (рус.)", true)}
-        {txt("first_en", "First name (eng.)", true)}
-        {txt("last_kk", "Тегі (қаз.)", true)}
-        {txt("last_ru", "Фамилия (рус.)", true)}
-        {txt("last_en", "Last name (eng.)", true)}
-      </div>
-      <div className="grid3">
-        <label>
-          Гражданство
-          <select value={p.nat ?? ""} onChange={(e) => set({ nat: e.target.value || null })}>
-            <option value="">— не указано —</option>
-            {NAT_CODES.map((c) => <option key={c} value={c}>{natName(c).ru}</option>)}
-          </select>
-        </label>
-        <label>
-          Дата рождения
-          <input type="date" min="1950-01-01" max="2020-12-31" value={p.born ?? ""} onChange={(e) => set({ born: e.target.value || null })} />
-        </label>
-        <label className="check">
-          <input type="checkbox" checked={p.active} onChange={(e) => set({ active: e.target.checked })} /> Показывать на сайте
-        </label>
-      </div>
-      <h3>Другие позиции (до 4)</h3>
-      <div className="chips pick">
-        {POS_CODES.filter((c) => c !== p.pos_code).map((c) => {
-          const on = p.other_pos.includes(c);
-          return (
-            <button
-              type="button"
-              key={c}
-              className={`chip ${on ? "on" : ""}`}
-              aria-pressed={on}
-              onClick={() => set({ other_pos: on ? p.other_pos.filter((x) => x !== c) : [...p.other_pos, c].slice(0, 4) })}
-            >
-              {posName(c).ru}
-            </button>
-          );
-        })}
-      </div>
-      <ImagePick label="Фото (лучше портрет на прозрачном фоне, PNG или WebP; уменьшится до 640 px)" value={p.photo_url} max={640} onChange={(v) => set({ photo_url: v })} say={say} />
-      <div className="row">
-        <button className="btn red" disabled={busy}>{busy ? "Сохраняем…" : "Сохранить"}</button>
-        <button type="button" className="btn ghost" onClick={() => done(false)}>Отмена</button>
-        {p.id && <button type="button" className="btn ghost danger" onClick={remove}>Удалить</button>}
-      </div>
-    </form>
+          <button
+            className="btn ghost sm"
+            onClick={() => {
+              const tid = (document.getElementById("add-tour") as HTMLSelectElement).value;
+              setRows((rs) => [...rs!, { player_id: playerId, tournament_id: tid, games: 0, starts: 0, minutes: 0, goals: 0, assists: 0, yellow: 0, red: 0, source: "", checked_at: today() }]);
+            }}
+          >
+            Добавить статистику турнира
+          </button>
+        </div>
+      )}
+    </section>
   );
 }
 

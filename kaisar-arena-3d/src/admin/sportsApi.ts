@@ -35,15 +35,52 @@ export interface SquadPlayer {
   born: string | null;
   pos_code: string | null;
   other_pos: string[];
+  // этап 9: данные лиги
+  ext_id?: string | null;
+  height_cm?: number | null;
+  weight_kg?: number | null;
+  nat_note?: string | null;
+  source_url?: string | null;
+  checked_at?: string | null;
 }
-const PCOLS = "id,team_id,full_name,shirt_number,position,photo_url,active,first_kk,first_ru,first_en,last_kk,last_ru,last_en,nat,born,pos_code,other_pos";
+const PCOLS_OLD = "id,team_id,full_name,shirt_number,position,photo_url,active,first_kk,first_ru,first_en,last_kk,last_ru,last_en,nat,born,pos_code,other_pos";
+const PCOLS = PCOLS_OLD + ",ext_id,height_cm,weight_kg,nat_note,source_url,checked_at";
 
 export async function homeClub(): Promise<string | null> {
   const r = ok(await db().from("teams").select("id").eq("is_home_club", true).limit(1)) as { id: string }[];
   return r[0]?.id ?? null;
 }
 export async function loadSquad(teamId: string): Promise<SquadPlayer[]> {
-  return ok(await db().from("players").select(PCOLS).eq("team_id", teamId).order("active", { ascending: false }).order("shirt_number", { nullsFirst: false })) as SquadPlayer[];
+  const q = (cols: string) => db().from("players").select(cols).eq("team_id", teamId).order("active", { ascending: false }).order("shirt_number", { nullsFirst: false });
+  const r = await q(PCOLS);
+  // база ещё без полей этапа 9 — работаем со старым набором
+  if (r.error) return ok(await q(PCOLS_OLD)) as unknown as SquadPlayer[];
+  return r.data as unknown as SquadPlayer[];
+}
+
+// ── статистика сезона (этап 9) ──
+export interface SeasonStat {
+  player_id: string;
+  tournament_id: string;
+  games: number;
+  starts: number;
+  minutes: number;
+  goals: number;
+  assists: number;
+  yellow: number;
+  red: number;
+  source: string;
+  checked_at: string;
+}
+export const STAT_FIELDS = ["games", "starts", "minutes", "goals", "assists", "yellow", "red"] as const;
+export async function loadSeasonStats(playerId: string): Promise<SeasonStat[]> {
+  return ok(await db().from("player_season_stats").select("player_id,tournament_id,games,starts,minutes,goals,assists,yellow,red,source,checked_at").eq("player_id", playerId)) as SeasonStat[];
+}
+export async function saveSeasonStat(s: SeasonStat) {
+  ok(await db().from("player_season_stats").upsert({ ...s, updated_at: new Date().toISOString() }, { onConflict: "player_id,tournament_id" }).select("player_id").single());
+}
+export async function deleteSeasonStat(playerId: string, tournamentId: string) {
+  ok(await db().from("player_season_stats").delete().eq("player_id", playerId).eq("tournament_id", tournamentId).select("player_id").single());
 }
 export async function saveSquadPlayer(p: SquadPlayer) {
   const { id, ...rest } = p;

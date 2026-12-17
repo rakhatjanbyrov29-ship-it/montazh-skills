@@ -6,6 +6,7 @@ import { manualProvider } from "../sports/provider";
 import { computeStandings } from "../sports/standings";
 import type { Fixture, FixtureDetail, MatchEvent, Snapshot, Stat, Team, Tournament } from "../sports/types";
 import { posName } from "../squad/players";
+import { latin } from "../lib/latin";
 import { sb } from "../admin/api";
 import { loadPollOptions, loadPolls, pollStats, type PollRow } from "../admin/sportsApi";
 import { L, ageText, dateLong, minuteText, roundLabel, time, weekday } from "./i18n";
@@ -22,7 +23,10 @@ export interface DB {
   home: MTeam | null;
   players: MPlayer[];
   polls: PollRow[];
+  /** статистика сезона главного турнира (этап 9): игроки всех клубов, у кого она есть */
+  pstats: PStat[];
 }
+export interface PStat { p: MPlayer; team: string; games: number; minutes: number; goals: number; assists: number; yellow: number; red: number; source: string; checked: string }
 
 const ok = <T,>(r: { data: T; error: unknown }) => {
   if (r.error) throw r.error;
@@ -79,7 +83,44 @@ export async function loadDB(): Promise<DB> {
   } catch {
     polls = []; // восьмой SQL-файл не выполнен — голосований просто нет
   }
-  return { snap, teams, home, players, polls };
+  return { snap, teams, home, players, polls, pstats: await loadPStats(snap, home) };
+}
+
+type PRow = {
+  id: string; team_id: string; full_name: string; shirt_number: number | null; position: string; photo_url: string | null; born: string | null; pos_code: string | null;
+  first_kk: string | null; first_ru: string | null; first_en: string | null; last_kk: string | null; last_ru: string | null; last_en: string | null;
+};
+function mplayer(r: PRow, home: boolean): MPlayer {
+  const f = r.first_ru || r.first_kk || r.first_en || "", l = r.last_ru || r.last_kk || r.last_en || "";
+  const parts = r.full_name.trim().split(/\s+/);
+  return {
+    id: r.id,
+    no: r.shirt_number,
+    full: r.full_name,
+    first: { kk: r.first_kk || f || parts.slice(0, -1).join(" "), ru: r.first_ru || f || parts.slice(0, -1).join(" "), en: r.first_en || latin(r.first_ru || f) },
+    last: { kk: r.last_kk || l || parts.at(-1) || "", ru: r.last_ru || l || parts.at(-1) || "", en: r.last_en || latin(r.last_ru || l || parts.at(-1) || "") },
+    pos: posName(r.pos_code ?? { GK: "gk", DF: "cb", MF: "cm", FW: "cf" }[r.position] ?? "cm"),
+    born: r.born,
+    // фото — только своё (из базы или вшитое у «Кайсара»); у других клубов без разрешённого фото рисуется эмблема клуба
+    photo: r.photo_url || (home ? bundled(r.shirt_number) : null),
+  };
+}
+async function loadPStats(snap: Snapshot, home: MTeam | null): Promise<PStat[]> {
+  const leagues = snap.tournaments.filter((t) => t.kind === "league");
+  const main = leagues.find((t) => t.is_main) ?? leagues[0];
+  if (!main) return [];
+  const r = await sb!
+    .from("player_season_stats")
+    .select("games,minutes,goals,assists,yellow,red,source,checked_at,players!inner(id,team_id,full_name,shirt_number,position,photo_url,born,pos_code,first_kk,first_ru,first_en,last_kk,last_ru,last_en,active)")
+    .eq("tournament_id", main.id)
+    .eq("players.active", true)
+    .range(0, 4999);
+  if (r.error) return []; // база ещё без статистики сезона (этап 9) — такого постера просто нет данных
+  return (r.data as unknown as { games: number; minutes: number; goals: number; assists: number; yellow: number; red: number; source: string; checked_at: string; players: PRow }[]).map((x) => ({
+    p: mplayer(x.players, x.players.team_id === home?.id),
+    team: x.players.team_id,
+    games: x.games, minutes: x.minutes, goals: x.goals, assists: x.assists, yellow: x.yellow, red: x.red, source: x.source, checked: x.checked_at,
+  }));
 }
 
 export const detail = (id: string) => manualProvider.fixture(id, -1) as Promise<FixtureDetail>;
@@ -123,6 +164,12 @@ export function defaultSource(db: DB, kind: Kind): Source {
     case "birthday": {
       const p = [...db.players].filter((x) => x.born).sort((a, b) => nextBirthday(a.born!).getTime() - nextBirthday(b.born!).getTime())[0];
       return { player: p?.id };
+    }
+    case "pstats": {
+      // сначала игроки нашего клуба, затем лучший бомбардир лиги
+      const own = db.pstats.filter((x) => x.team === db.home?.id).sort((a, b) => b.goals - a.goals || b.minutes - a.minutes)[0];
+      const top = [...db.pstats].sort((a, b) => b.goals - a.goals || b.minutes - a.minutes)[0];
+      return { player: (own ?? top)?.p.id };
     }
   }
 }
@@ -174,6 +221,8 @@ export interface Data {
   // таблица и календарь
   rows?: { pos: number; team: MTeam; p: number; w: number; d: number; l: number; gd: number; pts: number }[];
   upcoming?: { fx: Fixture; home: MTeam; away: MTeam; date: string; time: string; tournament: string }[];
+  // статистика игрока
+  pst?: PStat;
   // день рождения
   age?: string;
   bdate?: string;
@@ -415,6 +464,20 @@ export async function buildData(db: DB, kind: Kind, src: Source, lang: Lang, ori
       d.bdate = bd.toISOString();
       d.age = ageText(bd.getUTCFullYear() - Number(p.born.slice(0, 4)), lang);
       d.homeT = db.home ?? undefined;
+      break;
+    }
+    case "pstats": {
+      const st = db.pstats.find((x) => x.p.id === src.player);
+      if (!st) {
+        d.blocked = db.pstats.length ? "Выберите игрока." : "Статистики сезона в базе нет (этап 9). Её можно внести в «Составе» у игрока.";
+        return d;
+      }
+      d.player = st.p;
+      d.pst = st;
+      d.club = db.teams.get(st.team);
+      const t = mainLeague(db);
+      d.tournament = t ? `${t[`name_${lang}`]} · ${t.season}` : "";
+      if (!st.p.photo) d.missing.push("Разрешённого фото игрока нет — вместо фото показана эмблема клуба.");
       break;
     }
   }

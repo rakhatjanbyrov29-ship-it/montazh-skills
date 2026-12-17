@@ -574,6 +574,49 @@ function birthday(b: B, c: Ctx, y0: number, y1: number) {
   namePlate(b, c, bx(c.sq ? m : m + 60, y1 - ph - 10, c.sq ? W * 0.52 : W - 2 * m - 120, ph), pfirst(pl, lang), plast(pl, lang), d.age ?? "", c.sq ? "left" : "center");
 }
 
+// ── статистика игрока за сезон (этап 9): только числа из базы ──
+function pstats(b: B, c: Ctx, y0: number, y1: number) {
+  const { W, m, d, lang, land, p } = c;
+  const pl = d.player!;
+  const st = d.pst!;
+  const items: [string, number][] = [
+    [L.games[lang], st.games],
+    [L.minutes[lang], st.minutes],
+    [L.goals[lang], st.goals],
+    [L.assists[lang], st.assists],
+    [L.yellow[lang], st.yellow],
+    [L.red[lang], st.red],
+  ];
+  const grid = (r: Box, cols: number) =>
+    b.group("stats", "Статистика", () => {
+      const rows = Math.ceil(items.length / cols), gap = 14;
+      const cw = (r.w - gap * (cols - 1)) / cols, ch = (r.h - gap * (rows - 1)) / rows;
+      items.forEach(([label, v], i) => {
+        const x = r.x + (i % cols) * (cw + gap), y = r.y + Math.floor(i / cols) * (ch + gap);
+        const accent = i === 4 ? "#f2c21b" : i === 5 ? "#ff3b42" : c.style === "cinematic" ? p.gold : p.red;
+        b.add({ t: "rect", x, y, w: cw, h: ch, r: c.style === "dynamic" ? 0 : 18, skew: c.style === "dynamic" ? 8 : 0, fill: alpha(c.style === "minimal" ? p.light : "#000000", c.style === "minimal" ? 0.06 : 0.42), stroke: c.style === "cinematic" ? { color: alpha(p.gold, 0.35), width: 1.5 } : undefined });
+        b.add({ t: "rect", x, y, w: 8, h: ch, fill: accent, skew: c.style === "dynamic" ? 8 : 0 });
+        b.add({ t: "text", x: x + 26, y: y + ch * 0.1, w: cw - 40, h: ch * 0.56, text: String(v), font: c.style === "cinematic" ? "serif" : "display", weight: 700, size: ch * 0.5, color: p.light, skew: c.style === "dynamic" ? 8 : 0 });
+        b.add({ t: "text", x: x + 26, y: y + ch * 0.66, w: cw - 40, h: ch * 0.24, text: label, upper: true, font: "sans", weight: 700, size: Math.min(ch * 0.15, 26), ls: 0.12, color: alpha(p.light, 0.72) });
+      });
+    });
+  const sub = [tname(d.club, lang), d.tournament].filter(Boolean).join(" · ");
+  if (land) {
+    hero(b, c, bx(W * 0.03, y0 - 40, W * 0.3, y1 - y0 + 40), pl, d.club);
+    title(b, c, bx(W * 0.36, y0, W * 0.6 - m, 150), head("pstats", lang), sub, "left", 96);
+    namePlate(b, c, bx(W * 0.36, y0 + 170, W * 0.6 - m, 150), pfirst(pl, lang), plast(pl, lang), "");
+    grid(bx(W * 0.36, y0 + 350, W * 0.64 - m, y1 - y0 - 360), 3);
+    return;
+  }
+  const tH = c.sq ? 150 : 200;
+  title(b, c, bx(m, y0, W - 2 * m, tH), head("pstats", lang), sub, "left", c.sq ? 84 : 104);
+  const gH = c.sq ? 300 : c.story ? 560 : 420;
+  const hTop = y0 + tH;
+  hero(b, c, bx(W * 0.42, hTop - 30, W * 0.5, y1 - gH - hTop + 10), pl, d.club);
+  namePlate(b, c, bx(m, y1 - gH - 210, W * 0.58, 190), pfirst(pl, lang), plast(pl, lang), pl.pos[lang] || pl.pos.ru);
+  grid(bx(m, y1 - gH, W - 2 * m, gH - 10), 3);
+}
+
 // ── стартовый состав ──
 function lineup(b: B, c: Ctx, y0: number, y1: number) {
   const { W, m, d, lang, land, p } = c;
@@ -660,7 +703,7 @@ export function build(d: Data, design: Design, brand: string | null): Built {
   };
   const b = new B();
   if (d.blocked) return { els: [], layers: [], slots: {}, missing: d.missing, blocked: d.blocked };
-  const label = d.kind === "matchday" || d.kind === "lineup" ? [d.weekday, d.date].filter(Boolean).join(", ") : d.kind === "table" || d.kind === "calendar" || d.kind === "birthday" ? "" : d.date ?? "";
+  const label = d.kind === "matchday" || d.kind === "lineup" ? [d.weekday, d.date].filter(Boolean).join(", ") : d.kind === "table" || d.kind === "calendar" || d.kind === "birthday" || d.kind === "pstats" ? "" : d.date ?? "";
   frame(b, c, label);
   const { y0, y1, sponsor } = area(c);
   let sticker: Box | undefined;
@@ -675,6 +718,7 @@ export function build(d: Data, design: Design, brand: string | null): Built {
     case "table": table(b, c, y0, y1); break;
     case "calendar": calendar(b, c, y0, y1); break;
     case "birthday": birthday(b, c, y0, y1); break;
+    case "pstats": pstats(b, c, y0, y1); break;
   }
   if (sponsor && c.style === "minimal") b.add({ t: "rect", x: sponsor.x, y: sponsor.y - 18, w: sponsor.w, h: 1, fill: alpha(c.p.light, 0.14) });
   finish(b, c);

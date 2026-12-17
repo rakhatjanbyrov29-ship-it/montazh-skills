@@ -65,6 +65,7 @@ export function Squad() {
         <nav className="links">
           <a href="/">{tt(lang, "stadium")}</a>
           <a href="/match">{tt(lang, "match")}</a>
+          <a href="/clubs">{tt(lang, "clubs")}</a>
           <a href="/#tickets" className="cta">
             {tt(lang, "tickets")}
           </a>
@@ -132,6 +133,7 @@ function Card({ p, lang, index }: { p: Player; lang: Lang; index: number }) {
   const first = index < 4; // первая строка видна сразу — грузим без задержки
   return (
     <li className={`card ${loaded ? "ready" : ""}`} style={{ "--i": index } as React.CSSProperties}>
+      {p.id && <a className="card-link" href={`/player/${p.id}`} aria-label={`${p.first[lang]} ${p.last[lang]} — ${tt(lang, "more")}`} />}
       <div className="stage">
         <span className={`bignum ${p.no > 9 ? "two" : ""}`} aria-hidden>
           {p.no}

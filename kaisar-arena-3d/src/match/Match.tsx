@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import crest from "../assets/squad/crest.webp";
 import { clubLogo } from "../sports/clubs";
 import { saveLang, savedLang } from "../squad/i18n";
-import { emptySnapshot, manualProvider, sportsConfigured, type SportsProvider } from "../sports/provider";
+import { emptySnapshot, manualProvider, publicClient, sportsConfigured, type SportsProvider } from "../sports/provider";
 import { computeStandings, type Row } from "../sports/standings";
 import {
   STAT_KEYS, hasScore, isLive, liveMinute,
@@ -155,6 +155,7 @@ export function Match() {
         <nav className="links">
           <a href="/">{tt(lang, "stadium")}</a>
           <a href="/squad">{tt(lang, "squad")}</a>
+          <a href="/clubs">{tt(lang, "clubs")}</a>
           <a href="/#tickets" className="cta">
             {tt(lang, "tickets")}
           </a>
@@ -466,8 +467,28 @@ function placeOnPitch(rows: LineupRow[], formation: string | null, side: Side) {
   return pts;
 }
 
+/** Ссылки на страницы футболистов: какой строке состава соответствует игрок из базы (заполняет редактор). */
+function useLineupPlayers(fixtureId: string, rows: number) {
+  const [map, setMap] = useState<Map<string, string>>(new Map());
+  useEffect(() => {
+    if (!sportsConfigured || !rows) return;
+    let stop = false;
+    publicClient()
+      .then((db) => db.from("fixture_lineups").select("id,player_id").eq("fixture_id", fixtureId).not("player_id", "is", null))
+      .then((r) => !stop && !r.error && setMap(new Map((r.data as { id: string; player_id: string }[]).map((x) => [x.id, x.player_id]))))
+      .catch(() => undefined);
+    return () => void (stop = true);
+  }, [fixtureId, rows]);
+  return map;
+}
+function PName({ r, ids }: { r: LineupRow; ids: Map<string, string> }) {
+  const pid = ids.get(r.id);
+  return pid ? <a className="pl-link" href={`/player/${pid}`}>{r.name}</a> : <>{r.name}</>;
+}
+
 function Lineups({ detail, teams, lang }: { detail: FixtureDetail; teams: Map<string, Team>; lang: Lang }) {
   const f = detail.fixture;
+  const ids = useLineupPlayers(f.id, detail.lineups.length);
   const of = (side: Side, starter: boolean) => detail.lineups.filter((l) => l.side === side && l.starter === starter).sort((a, b) => a.slot - b.slot);
   if (!detail.lineups.length) return <p className="empty">{tt(lang, "noLineups")}</p>;
   const hs = of("home", true);
@@ -508,11 +529,11 @@ function Lineups({ detail, teams, lang }: { detail: FixtureDetail; teams: Map<st
             </h4>
             {!of(s, true).length && !of(s, false).length && <p className="empty">{tt(lang, "noLineups")}</p>}
             {of(s, true).length > 0 && <h5>{tt(lang, "starting")}</h5>}
-            <ul>{of(s, true).map((r) => <li key={r.id}><b>{r.number ?? ""}</b>{r.name}</li>)}</ul>
+            <ul>{of(s, true).map((r) => <li key={r.id}><b>{r.number ?? ""}</b><PName r={r} ids={ids} /></li>)}</ul>
             {of(s, false).length > 0 && (
               <>
                 <h5>{tt(lang, "bench")}</h5>
-                <ul className="bench">{of(s, false).map((r) => <li key={r.id}><b>{r.number ?? ""}</b>{r.name}</li>)}</ul>
+                <ul className="bench">{of(s, false).map((r) => <li key={r.id}><b>{r.number ?? ""}</b><PName r={r} ids={ids} /></li>)}</ul>
               </>
             )}
           </div>
@@ -647,7 +668,7 @@ function Standings({ snap, teams, homeClub, lang }: { snap: Snapshot; teams: Map
                 return (
                   <tr key={r.team} className={`${r.team === homeClub ? "club" : ""} ${z ? `z-${z.kind}` : ""}`}>
                     <td className="n"><span>{r.pos}</span></td>
-                    <td className="tm"><Logo t={t} size={22} /><span>{teamName(t, lang)}</span>{r.adj !== 0 && <sup title={tt(lang, "adj")}>*</sup>}</td>
+                    <td className="tm"><a className="tm-link" href={`/club/${encodeURIComponent(r.team)}`} title={teamName(t, lang)}><Logo t={t} size={22} /><span>{teamName(t, lang)}</span></a>{r.adj !== 0 && <sup title={tt(lang, "adj")}>*</sup>}</td>
                     <td>{r.p}</td>
                     <td>{r.w}</td>
                     <td>{r.d}</td>

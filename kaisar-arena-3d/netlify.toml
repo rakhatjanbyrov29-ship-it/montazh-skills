@@ -61,6 +61,22 @@
   to = "/squad.html"
   status = 200
 
+# клубы и футболисты КПЛ: /clubs, /club/<клуб>, /player/<игрок>
+[[redirects]]
+  from = "/clubs"
+  to = "/clubs.html"
+  status = 200
+
+[[redirects]]
+  from = "/club/*"
+  to = "/clubs.html"
+  status = 200
+
+[[redirects]]
+  from = "/player/*"
+  to = "/clubs.html"
+  status = 200
+
 # матч-центр и турнирная таблица
 [[redirects]]
   from = "/match"

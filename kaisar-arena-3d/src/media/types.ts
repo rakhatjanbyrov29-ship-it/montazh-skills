@@ -2,11 +2,11 @@
 
 export type Lang = "kk" | "ru" | "en";
 export type T3 = Record<Lang, string>;
-export type Kind = "matchday" | "lineup" | "halftime" | "fulltime" | "goal" | "poll" | "motm" | "table" | "calendar" | "birthday";
+export type Kind = "matchday" | "lineup" | "halftime" | "fulltime" | "goal" | "poll" | "motm" | "table" | "calendar" | "birthday" | "pstats";
 export type Style = "minimal" | "dynamic" | "cinematic";
 export type FormatId = "post" | "story" | "square" | "led";
 
-export const KINDS: Kind[] = ["matchday", "lineup", "halftime", "fulltime", "goal", "poll", "motm", "table", "calendar", "birthday"];
+export const KINDS: Kind[] = ["matchday", "lineup", "halftime", "fulltime", "goal", "poll", "motm", "table", "calendar", "birthday", "pstats"];
 export const STYLES: Style[] = ["minimal", "dynamic", "cinematic"];
 export const FORMAT_IDS: FormatId[] = ["post", "story", "square", "led"];
 export const FORMATS: Record<FormatId, { w: number; h: number; name: string }> = {

@@ -46,6 +46,54 @@ const NAT = {
   cm: { kk: "Камерун", ru: "Камерун", en: "Cameroon" },
   ci: { kk: "Кот-д’Ивуар", ru: "Кот-д’Ивуар", en: "Ivory Coast" },
   sn: { kk: "Сенегал", ru: "Сенегал", en: "Senegal" },
+  pt: { kk: "Португалия", ru: "Португалия", en: "Portugal" },
+  fr: { kk: "Франция", ru: "Франция", en: "France" },
+  es: { kk: "Испания", ru: "Испания", en: "Spain" },
+  jp: { kk: "Жапония", ru: "Япония", en: "Japan" },
+  fi: { kk: "Финляндия", ru: "Финляндия", en: "Finland" },
+  be: { kk: "Бельгия", ru: "Бельгия", en: "Belgium" },
+  co: { kk: "Колумбия", ru: "Колумбия", en: "Colombia" },
+  ve: { kk: "Венесуэла", ru: "Венесуэла", en: "Venezuela" },
+  ro: { kk: "Румыния", ru: "Румыния", en: "Romania" },
+  no: { kk: "Норвегия", ru: "Норвегия", en: "Norway" },
+  de: { kk: "Германия", ru: "Германия", en: "Germany" },
+  lt: { kk: "Литва", ru: "Литва", en: "Lithuania" },
+  lv: { kk: "Латвия", ru: "Латвия", en: "Latvia" },
+  ee: { kk: "Эстония", ru: "Эстония", en: "Estonia" },
+  bg: { kk: "Болгария", ru: "Болгария", en: "Bulgaria" },
+  gb: { kk: "Ұлыбритания", ru: "Великобритания", en: "United Kingdom" },
+  si: { kk: "Словения", ru: "Словения", en: "Slovenia" },
+  sk: { kk: "Словакия", ru: "Словакия", en: "Slovakia" },
+  cz: { kk: "Чехия", ru: "Чехия", en: "Czechia" },
+  pl: { kk: "Польша", ru: "Польша", en: "Poland" },
+  at: { kk: "Австрия", ru: "Австрия", en: "Austria" },
+  ch: { kk: "Швейцария", ru: "Швейцария", en: "Switzerland" },
+  nl: { kk: "Нидерланд", ru: "Нидерланды", en: "Netherlands" },
+  it: { kk: "Италия", ru: "Италия", en: "Italy" },
+  se: { kk: "Швеция", ru: "Швеция", en: "Sweden" },
+  dk: { kk: "Дания", ru: "Дания", en: "Denmark" },
+  md: { kk: "Молдова", ru: "Молдова", en: "Moldova" },
+  al: { kk: "Албания", ru: "Албания", en: "Albania" },
+  mk: { kk: "Солтүстік Македония", ru: "Северная Македония", en: "North Macedonia" },
+  fo: { kk: "Фарер аралдары", ru: "Фарерские острова", en: "Faroe Islands" },
+  lu: { kk: "Люксембург", ru: "Люксембург", en: "Luxembourg" },
+  tr: { kk: "Түркия", ru: "Турция", en: "Türkiye" },
+  il: { kk: "Израиль", ru: "Израиль", en: "Israel" },
+  az: { kk: "Әзірбайжан", ru: "Азербайджан", en: "Azerbaijan" },
+  tj: { kk: "Тәжікстан", ru: "Таджикистан", en: "Tajikistan" },
+  tm: { kk: "Түрікменстан", ru: "Туркменистан", en: "Turkmenistan" },
+  ar: { kk: "Аргентина", ru: "Аргентина", en: "Argentina" },
+  cl: { kk: "Чили", ru: "Чили", en: "Chile" },
+  uy: { kk: "Уругвай", ru: "Уругвай", en: "Uruguay" },
+  ni: { kk: "Никарагуа", ru: "Никарагуа", en: "Nicaragua" },
+  ca: { kk: "Канада", ru: "Канада", en: "Canada" },
+  us: { kk: "АҚШ", ru: "США", en: "USA" },
+  ma: { kk: "Марокко", ru: "Марокко", en: "Morocco" },
+  gn: { kk: "Гвинея", ru: "Гвинея", en: "Guinea" },
+  sl: { kk: "Сьерра-Леоне", ru: "Сьерра-Леоне", en: "Sierra Leone" },
+  ml: { kk: "Мали", ru: "Мали", en: "Mali" },
+  tg: { kk: "Того", ru: "Того", en: "Togo" },
+  ne: { kk: "Нигер", ru: "Нигер", en: "Niger" },
 } satisfies Record<string, T3>;
 export const NAT_CODES = Object.keys(NAT);
 export const natName = (code: string): T3 => (NAT as Record<string, T3>)[code] ?? { kk: code.toUpperCase(), ru: code.toUpperCase(), en: code.toUpperCase() };
@@ -61,6 +109,8 @@ export interface Player {
   other: T3[];
   /** Фото из админ-панели. Нет — встроенный портрет по номеру. */
   photo?: string | null;
+  /** id в базе — карточка ведёт на страницу футболиста */
+  id?: string;
 }
 
 const p = (no: number, line: Line, first: [string, string], last: [string, string], nat: keyof typeof NAT, born: string, pos: Pos, other: Pos[] = []): Player => ({

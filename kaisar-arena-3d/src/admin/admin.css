@@ -294,3 +294,8 @@ label.btn.file { display: inline-flex; align-items: center; margin: 0; color: va
 .mwarn { margin: 0; padding: 10px 14px 10px 30px; border-radius: 12px; background: #2a2414; border: 1px solid #6b5a2a; color: #f3e3b5; font-size: 14px; }
 .mblocked p { margin: 6px 0 0; color: var(--muted); }
 .mlayers { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+
+/* этап 9: статистика сезона игрока */
+.grid4 { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); }
+.stat-row { padding: 14px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.stat-row h3 { margin: 0 0 8px; }

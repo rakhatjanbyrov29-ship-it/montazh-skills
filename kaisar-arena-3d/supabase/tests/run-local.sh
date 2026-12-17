@@ -14,5 +14,6 @@ psql -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/stage4_test.sql 2>&1 | sed -n 's/.*
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/stage5_test.sql 2>&1 | sed -n 's/.*NOTICE:  //p; s/.*ERROR:  /ОШИБКА: /p; /ПРОЙДЕНЫ/p'
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/stage6_test.sql 2>&1 | sed -n 's/.*NOTICE:  //p; s/.*ERROR:  /ОШИБКА: /p; /ПРОЙДЕНЫ/p'
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/stage7_test.sql 2>&1 | sed -n 's/.*NOTICE:  //p; s/.*ERROR:  /ОШИБКА: /p; /ПРОЙДЕНЫ/p'
+psql -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/stage9_test.sql 2>&1 | sed -n 's/.*NOTICE:  //p; s/.*ERROR:  /ОШИБКА: /p; /ПРОЙДЕНЫ/p'
 bash tests/race-local.sh "$DB"
 bash tests/race-scan-local.sh "$DB"

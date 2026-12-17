@@ -6,6 +6,7 @@ import { publicClient, sportsConfigured } from "../sports/provider";
 import { natName, posName, type Line, type Player } from "./players";
 
 interface Row {
+  id: string;
   shirt_number: number | null;
   position: "GK" | "DF" | "MF" | "FW";
   photo_url: string | null;
@@ -28,7 +29,7 @@ export async function loadSquad(): Promise<Player[] | null> {
     const db = await publicClient();
     const { data, error } = await db
       .from("players")
-      .select("shirt_number,position,photo_url,first_kk,first_ru,first_en,last_kk,last_ru,last_en,nat,born,pos_code,other_pos,teams!inner(is_home_club)")
+      .select("id,shirt_number,position,photo_url,first_kk,first_ru,first_en,last_kk,last_ru,last_en,nat,born,pos_code,other_pos,teams!inner(is_home_club)")
       .eq("teams.is_home_club", true)
       .eq("active", true)
       .not("first_en", "is", null)
@@ -46,6 +47,7 @@ export async function loadSquad(): Promise<Player[] | null> {
         pos: posName(r.pos_code ?? { GK: "gk", DF: "cb", MF: "cm", FW: "cf" }[r.position]),
         other: (r.other_pos ?? []).map(posName),
         photo: r.photo_url,
+        id: r.id,
       }));
   } catch {
     return null;
