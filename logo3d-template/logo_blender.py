@@ -8,12 +8,13 @@ from mathutils import Vector
 argv = sys.argv[sys.argv.index('--') + 1:]
 prep, out = argv[0], argv[1]
 start = int(argv[2]) if len(argv) > 2 else 1
-end = int(argv[3]) if len(argv) > 3 else 480
+end = int(argv[3]) if len(argv) > 3 else 0
 samples = int(argv[4]) if len(argv) > 4 else 16
 
 # ---------------- fixed template parameters ----------------
-FPS, FRAMES = 60, 480            # 8 s
-RES = (3840, 2160)
+FPS = int(os.environ.get('LOGO3D_FPS', 60)); FRAMES = FPS * 8   # 8 s
+RES = tuple(int(v) for v in os.environ.get('LOGO3D_RES', '3840x2160').split('x'))
+ENGINE = os.environ.get('LOGO3D_ENGINE', 'CYCLES')   # CYCLES (4K master) or EEVEE (fast Full HD)
 FRAME_W = 7.2                     # orthographic camera: world width of the frame
 MAX_W, MAX_H = 0.45, 0.50         # logo fits into 45% of frame width / 50% of frame height, proportions kept
 BOX_W, BOX_H = FRAME_W * MAX_W, FRAME_W * 9 / 16 * MAX_H
@@ -22,6 +23,7 @@ BEVEL = 0.0115
 CAM_DIST = 17.0
 FRONT_SHADE = 0.28                # how much the face darkens when turned (3D read); 0 when facing camera
 
+if end <= 0: end = FRAMES
 C = json.load(open(os.path.join(prep, 'contours.json')))
 meta = json.load(open(os.path.join(prep, 'meta.json')))
 W, H = C['w'], C['h']
@@ -115,7 +117,11 @@ for fc in pivot.animation_data.action.fcurves:
 
 # ---------------- render ----------------
 r = sc.render
-r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = samples
+if ENGINE == 'EEVEE':
+    r.engine = 'BLENDER_EEVEE'; sc.eevee.taa_render_samples = samples
+    sc.eevee.use_bloom = False; sc.eevee.use_ssr = False; sc.eevee.use_gtao = False
+    r.filter_size = 1.5
+r.engine = r.engine if ENGINE == 'EEVEE' else 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = samples
 sc.cycles.use_adaptive_sampling = False
 sc.cycles.use_denoising = False
 sc.cycles.pixel_filter_type = 'BLACKMAN_HARRIS'; sc.cycles.filter_width = 1.5

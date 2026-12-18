@@ -8,8 +8,9 @@ import cv2
 
 T = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1]; PREV = sys.argv[2] if len(sys.argv) > 2 else None
-FPS, FRAMES, W, H = 60, 480, 3840, 2160
-AMP = 12.0          # px at 4K: very slow, gentle undulation
+FPS = int(os.environ.get('LOGO3D_FPS', 60)); FRAMES = FPS * 8
+W, H = (int(v) for v in os.environ.get('LOGO3D_RES', '3840x2160').split('x'))
+AMP = 12.0 * W / 3840   # 12 px at 4K: very slow, gentle undulation (same look at any resolution)
 MARGIN = 1.035      # slight overscan so warped edges never show
 
 src = cv2.imread(os.path.join(T, 'assets', 'background.png'), cv2.IMREAD_COLOR)
@@ -17,7 +18,7 @@ sh, sw = src.shape[:2]
 k = max(W / sw, H / sh) * MARGIN
 big = cv2.resize(src, (round(sw * k), round(sh * k)), interpolation=cv2.INTER_LANCZOS4)
 # restore crispness of the dot grids after upscaling (mild unsharp)
-blur = cv2.GaussianBlur(big, (0, 0), 2.0)
+blur = cv2.GaussianBlur(big, (0, 0), 2.0 * W / 3840)
 big = cv2.addWeighted(big, 1.35, blur, -0.35, 0)
 BH, BW = big.shape[:2]
 ox, oy = (BW - W) / 2, (BH - H) / 2
@@ -42,7 +43,7 @@ if PREV:
         cv2.imwrite(f'{PREV}/bg{f:03d}.jpg', cv2.resize(frame(f), (1920, 1080)), [cv2.IMWRITE_JPEG_QUALITY, 90])
     sys.exit()
 cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-       '-vf', 'format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-x264-params', 'keyint=60', OUT]
+       '-vf', 'format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-x264-params', f'keyint={FPS}', OUT]
 p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
 for f in range(FRAMES):
     p.stdin.write(frame(f).tobytes())
