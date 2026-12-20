@@ -63,3 +63,4 @@
 - Тесты: vitest 26/26, lint, typecheck, `next build`, e2e Node 43/43, e2e workerd 43/43 (x2), проверки кэша/безопасности OK.
 - Найдено (старое, не связано с переносом): загрузка фото >1 МБ не проходит (лимит server action 1 МБ в Next).
 - Дальше: пользователь разрешает push → подключает Cloudflare по `syr-jastary/docs/CLOUDFLARE.md` → проверка на workers.dev.
+- 20.12.2026: Cloudflare Workers Builds подключён (prod branch `claude/syr-cloudflare`, root `syr-jastary`). Первая сборка 6a0bab3 — success, тест: https://syr-jastary.rakhatjanbyrov29.workers.dev . 26 внутренних страниц + sitemap = 200, ошибок 1102 при проверке не было, кэш MISS→HIT работает, админка no-store. Минус: картинки без сжатия (logo.jpg 280 КБ даже для 48px). Хост workers.dev добавлен в сеть среды.
