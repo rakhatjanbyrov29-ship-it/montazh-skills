@@ -7,7 +7,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import openNext from "../.open-next/worker.js";
-import { fromCacheEntry, isFresh, isStorable, planEdgeCache, toCacheEntry } from "../src/lib/edge-cache";
+import { fromCacheEntry, isFresh, isStorable, planEdgeCache, toCacheEntry, touchEntry } from "../src/lib/edge-cache";
 
 type Ctx = { waitUntil(promise: Promise<unknown>): void; passThroughOnException(): void };
 type Handler = { fetch(request: Request, env: unknown, ctx: Ctx): Promise<Response> };
@@ -39,6 +39,9 @@ const worker = {
     if (isFresh(cached, plan.ttl)) return fromCacheEntry(cached);
 
     // Ескі көшірмені бірден береміз, жаңасын фонда саламыз (ISR сияқты).
+    // Алдымен көшірмені «жаңа» деп белгілейміз: қатар келген сұраныстар
+    // бетті қайта салмайды, CPU бір ғана жаңартуға жұмсалады.
+    await cache.put(key, touchEntry(cached.clone())).catch(() => {});
     ctx.waitUntil(
       renderAndStore(new Request(request.url, { headers: request.headers }), key, cache, env, ctx)
         .then((r) => r.body?.cancel())

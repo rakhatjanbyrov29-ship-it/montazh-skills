@@ -82,6 +82,16 @@ export function isFresh(cached: Response, ttl: number, now: number = Date.now())
   return Number.isFinite(stored) && stored > 0 && now - stored < ttl * 1000;
 }
 
+/**
+ * Ескі көшірменің уақытын жаңарту. Фондық жаңарту жүріп жатқанда келген
+ * басқа сұраныстар бетті қайта салмауы үшін (бір бет — бір жаңарту).
+ */
+export function touchEntry(cached: Response, now: number = Date.now()): Response {
+  const headers = new Headers(cached.headers);
+  headers.set(STORED_AT_HEADER, String(now));
+  return new Response(cached.body, { status: cached.status, statusText: cached.statusText, headers });
+}
+
 /** Кэштен алынған жауапты браузерге қайтару: бастапқы Cache-Control қалпына келеді. */
 export function fromCacheEntry(cached: Response, state: "HIT" | "STALE" = "HIT"): Response {
   const headers = new Headers(cached.headers);

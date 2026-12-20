@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fromCacheEntry, isFresh, isStorable, planEdgeCache, toCacheEntry } from "./edge-cache";
+import { fromCacheEntry, isFresh, isStorable, planEdgeCache, toCacheEntry, touchEntry } from "./edge-cache";
 
 const req = (path: string, init: RequestInit = {}) => new Request(`https://syr.example.workers.dev${path}`, init);
 
@@ -64,5 +64,17 @@ describe("кэш жазбасы", () => {
     expect(back.headers.get("x-sj-stored-at")).toBeNull();
     expect(await back.text()).toBe("<html>");
     expect(fromCacheEntry(toCacheEntry(new Response("a")), "STALE").headers.get("x-edge-cache")).toBe("STALE");
+  });
+});
+
+describe("фондық жаңарту", () => {
+  it("ескі көшірмені уақытша жаңа деп белгілейді, мазмұны мен тақырыптары сақталады", async () => {
+    const entry = toCacheEntry(new Response("old", { headers: { "cache-control": "s-maxage=60" } }), 1_000);
+    expect(isFresh(entry, 60, 100_000)).toBe(false);
+    const touched = touchEntry(entry.clone(), 100_000);
+    expect(isFresh(touched, 60, 100_000 + 30_000)).toBe(true);
+    const back = fromCacheEntry(touched);
+    expect(back.headers.get("cache-control")).toBe("s-maxage=60");
+    expect(await back.text()).toBe("old");
   });
 });
