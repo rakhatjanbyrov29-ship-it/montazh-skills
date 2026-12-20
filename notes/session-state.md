@@ -49,9 +49,9 @@
   пользователя; production deploy только после его подтверждения.
 - Встроено в существующий раздел «Жаңалықтар» и блок на главной (без нового меню). Админка: `/admin/aggregator`.
 - Сбор перенесён на GitHub Actions (у пользователя 6 кредитов Netlify; production deploy = 15 кредитов — пока невозможен).
-  Скрипт `syr-jastary/scripts/news-ingest.mts` (Node без пакетов), версия сборщика закреплена: 7b5cf88.
-  Workflow `.github/workflows/syr-news-ingest.yml` готов в локальной ветке `claude/syr-news-workflow` (от main) — в main ещё НЕ отправлен,
-  ждёт Secrets (SUPABASE_URL, SUPABASE_ANON_KEY, NEWS_INGEST_TOKEN) и согласия пользователя.
-- SQL обоих файлов пользователь выполнил 20.12; ключ создан через SQL Editor (запрос в docs/NEWS-AGGREGATOR.md).
+  Workflow `.github/workflows/syr-news-ingest.yml` в `main` (коммит e1991b4, с разрешения пользователя): каждые 15 мин + ручной запуск.
+  Сборщик закреплён на SHA 7cb5551 ветки `claude/syr-news-aggregator` (поддержка ключа sb_publishable_). Ветку не удалять/не переписывать.
+  Secrets в GitHub: SUPABASE_URL, SUPABASE_ANON_KEY, NEWS_INGEST_TOKEN. 20.12 два ручных запуска успешны: 54 + 20 новостей, повторов нет,
+  ключей в логах нет, Netlify-деплоя не было. Сайт ещё старый: новости в базе, но показываются только после выкладки (ждёт кредитов и согласия).
 - Инструкция: `syr-jastary/docs/NEWS-AGGREGATOR.md`.
 - Проверки: vitest 14/14, SQL-тесты RLS + агрегатор, lint, typecheck, build, e2e 43/43, axe на /kz/news без нарушений.
