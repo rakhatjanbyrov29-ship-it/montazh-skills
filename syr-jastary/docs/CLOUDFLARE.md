@@ -58,11 +58,16 @@
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (тип **Secret**);
    - `AI_API_KEY` (тип **Secret**) и `AI_MODEL` — только если AI-помощник
      включён на Netlify.
+   Если при создании нельзя выбрать ветку, Cloudflare сначала соберёт `main`.
+   В `main` нет папки `syr-jastary`, поэтому эта сборка безопасно
+   завершится ошибкой и ничего не опубликует. **Retry build** не нажимать.
 6. **Settings** → **Build** → **Branch control**:
    - **Production branch**: `claude/syr-cloudflare`;
    - **Builds for non-production branches**: выключить
      (иначе каждый коммит в репозиторий запускает сборку);
    - **Build watch paths** → Include: `syr-jastary/*`.
+   После сохранения первая настоящая сборка запускается новым коммитом
+   в `claude/syr-cloudflare`.
 7. Адрес для проверки: `https://syr-jastary.rakhatjanbyrov29.workers.dev`.
 
 Supabase менять не нужно: вход идёт по паролю и коду 2FA, без писем-ссылок.
