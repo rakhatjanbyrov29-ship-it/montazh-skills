@@ -41,7 +41,7 @@ export function TokenForm({ action, hasToken }: { action: FormAction; hasToken: 
     <form
       action={run}
       onSubmit={(e) => {
-        if (hasToken && !window.confirm("Ескі кілт бірден жарамсыз болады. Netlify-дағы NEWS_INGEST_TOKEN мәнін жаңартуды ұмытпаңыз. Жалғастырасыз ба?")) {
+        if (hasToken && !window.confirm("Ескі кілт бірден жарамсыз болады. GitHub Secrets-тегі NEWS_INGEST_TOKEN мәнін жаңартуды ұмытпаңыз. Жалғастырасыз ба?")) {
           e.preventDefault();
         }
       }}
@@ -56,7 +56,7 @@ export function TokenForm({ action, hasToken }: { action: FormAction; hasToken: 
       {state.token && (
         <div className="grid gap-2">
           <Alert tone="warn">
-            Кілт тек қазір көрсетіледі. Оны көшіріп, Netlify → Site configuration → Environment variables бөлімінде <strong>NEWS_INGEST_TOKEN</strong> атымен сақтаңыз. Кілтті
+            Кілт тек қазір көрсетіледі. Оны көшіріп, GitHub → Settings → Secrets and variables → Actions бөлімінде <strong>NEWS_INGEST_TOKEN</strong> атымен сақтаңыз. Кілтті
             ешкімге жібермеңіз және чатқа қоймаңыз.
           </Alert>
           <div className="flex gap-2">

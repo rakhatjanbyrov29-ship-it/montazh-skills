@@ -4,7 +4,7 @@
  *   npx tsx scripts/news-dry-run.mts [out.json] [--all] [--only=id1,id2]
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { collectSource, type Source } from "../src/lib/aggregator/run";
+import { collectSource, type Source } from "../src/lib/aggregator/run.ts";
 
 const sql = readFileSync(new URL("../supabase/migrations/20261220000000_news_aggregator.sql", import.meta.url), "utf8");
 const row = /\('([a-z0-9-]+)', '((?:[^']|'')*)', '([^']+)', '(rss|sitemap|html)', (?:'([^']+)'|null), '(kz|ru)', '(kz|qyzylorda)', (true|false), (true|false),/g;

@@ -3,7 +3,7 @@
  * жинап, ingest_news RPC арқылы жазады. Тек anon кілт + жеке ingest-кілт қолданылады
  * (service_role қажет емес). Кілттер логқа шығарылмайды.
  */
-import { collectSource, type Source } from "./run";
+import { collectSource, type Source } from "./run.ts";
 
 export type IngestEnv = {
   supabaseUrl: string;

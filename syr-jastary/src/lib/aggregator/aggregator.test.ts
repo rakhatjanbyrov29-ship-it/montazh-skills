@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { categoryOf, isYouth, langOf, regionOf, titleKey } from "./classify";
-import { runIngest } from "./ingest";
-import { absUrl, dateFromUrl, parseArticleMeta, parseFeed, parseSitemap, pickPostsSitemap, robotsAllows } from "./parse";
-import { collectSource, type Source } from "./run";
+import { categoryOf, isYouth, langOf, regionOf, titleKey } from "./classify.ts";
+import { runIngest } from "./ingest.ts";
+import { absUrl, dateFromUrl, parseArticleMeta, parseFeed, parseSitemap, pickPostsSitemap, robotsAllows } from "./parse.ts";
+import { collectSource, type Source } from "./run.ts";
 
 const NOW = new Date("2026-12-20T10:00:00Z");
 

@@ -9,8 +9,10 @@
 
 ## Қалай жұмыс істейді / Как работает
 
-- Netlify Scheduled Function `netlify/functions/news-aggregator.mts` әр 15 минут
-  сайын іске қосылады (тегін тарифте бар). *Запускается каждые 15 минут.*
+- **GitHub Actions** әр 15 минут сайын `scripts/news-ingest.mts` сценарийін іске
+  қосады (жария репозиторийде тегін). Netlify кредиттері жұмсалмайды, сайт қайта
+  жарияланбайды: жинаушы репозиторийге ештеңе жазбайды, тек Supabase-ке жазады.
+  *Сбор идёт через GitHub Actions каждые 15 минут, бесплатно; Netlify не участвует.*
 - Дереккөздер тізімі базада (`news_sources`), оны әкімші
   **Әкімшілік панель → Жаңалық агрегаторы** бетінде басқарады.
 - Сайтқа тек **тақырып, қысқа сипаттама, күні, дереккөз атауы және түпнұсқаға
@@ -32,30 +34,46 @@
    - `supabase/migrations/20261220000000_news_aggregator.sql`
    - `supabase/migrations/20261220000100_news_aggregator_grants.sql`
 
-   Бұрынғы кестелер мен «Жаңалықтар» бөлімі өзгермейді.
-   *Выполните оба файла по порядку. Существующие таблицы не меняются.*
-
    ⚠️ Кейін `20261213010000_grants.sql` файлын қайта іске қоссаңыз, одан кейін
    `20261220000100_news_aggregator_grants.sql` файлын да қайта іске қосыңыз.
 
-2. Әкімшілік панельге **иесі немесе әкімші** ретінде кіріп, **Жаңалық
-   агрегаторы → Кілт жасау** батырмасын басыңыз. Кілт бір рет көрсетіледі.
-   *Ключ показывается один раз; в базе хранится только его хэш.*
+2. **Жинау кілтін жасау.** Әкімшілік панельде: **Жаңалық агрегаторы → Кілт жасау**.
+   Немесе сайт әлі жарияланбаған болса — SQL Editor ішінде:
 
-3. **Netlify → Site configuration → Environment variables** бөлімінде жаңа
-   айнымалы қосыңыз: аты `NEWS_INGEST_TOKEN`, мәні — көшірген кілт.
-   Кілтті чатқа, хатқа немесе GitHub-қа жазбаңыз.
+   ```sql
+   with t as materialized (
+     select replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '') as token
+   ), saved as (
+     insert into public.news_ingest_keys (id, token_hash, created_at)
+     select 1, encode(sha256(convert_to(token, 'UTF8')), 'hex'), now() from t
+     on conflict (id) do update set token_hash = excluded.token_hash, created_at = excluded.created_at
+     returning id
+   )
+   select t.token as "NEWS_INGEST_TOKEN" from t, saved;
+   ```
 
-4. Келесі production жариялымынан кейін жинау басталады. Netlify ережесі
-   бойынша кестемен жұмыс істейтін функциялар **тек production** жариялымында
-   іске қосылады (preview-да емес).
-   *Расписание работает только на production-деплое.*
+   Кілт бір рет көрсетіледі; базада тек хэші сақталады.
 
-5. Тексеру: 15–20 минуттан кейін «Жаңалық агрегаторы» бетінде әр дереккөздің
-   «Соңғы жинау» уақыты мен күйі көрінеді. Netlify → Logs → Functions →
-   `news-aggregator` ішінде де есеп бар.
+3. **GitHub → репозиторий → Settings → Secrets and variables → Actions →
+   New repository secret** — үш құпия қосыңыз:
+   - `SUPABASE_URL` — `https://<жоба>.supabase.co` (Supabase → Project Settings → API);
+   - `SUPABASE_ANON_KEY` — сол беттегі `anon` / `publishable` кілт;
+   - `NEWS_INGEST_TOKEN` — 2-қадамдағы кілт.
 
-Кілт жоқ кезде функция ештеңе істемейді, сайт бұрынғыдай жұмыс істейді.
+   Кілттерді чатқа, хатқа немесе файлға жазбаңыз. `service_role` кілті қажет емес.
+
+4. **Тексеру:** GitHub → **Actions → «Сыр жастары: жаңалықтар жинау» → Run workflow**.
+   Журналда әр дереккөздің нәтижесі көрінеді. Supabase → Table Editor →
+   `news_external` кестесінде жаңалықтар пайда болады.
+
+Кесте `main` тармағындағы `.github/workflows/syr-news-ingest.yml` файлында.
+Ол жинаушының **белгілі бір нұсқасын** (commit SHA) жүктейді: кодты жаңартқанда
+тек сол файлдағы SHA өзгертіледі.
+
+GitHub кестесі дәл емес: іске қосылу 5–30 минутқа кешігуі мүмкін. Репозиторийде
+60 күн өзгеріс болмаса, GitHub кестені тоқтатады — Actions бетінде қайта қосылады.
+
+Кілт жоқ немесе қате болса, жинау сәтсіз аяқталады, сайт бұрынғыдай жұмыс істейді.
 Кестелер жасалмаған болса, сайт тек өз жаңалықтарын көрсетеді.
 
 ## Дереккөздер (2026-12-20 тексерілді)
@@ -88,6 +106,8 @@
 
 ## Әзірлеушіге / Для разработчика
 
-- Базасыз сынақ: `npx tsx scripts/news-dry-run.mts out.json [--all] [--only=id1,id2]`
+- Базасыз сынақ: `node --experimental-strip-types scripts/news-dry-run.mts out.json [--all] [--only=id1,id2]`
+- Базаға бір рет жинау: `SUPABASE_URL=… SUPABASE_ANON_KEY=… NEWS_INGEST_TOKEN=… node --experimental-strip-types scripts/news-ingest.mts`
+- Сценарийлер сыртқы пакетсіз жұмыс істейді (Node 22+).
 - Жергілікті көрініс: `NEWS_DEMO_FILE=out.json npm run dev` (тек dev режимде).
 - Тесттер: `npm test` (модульдік), `npm run test:db` (RLS және ingest_news).

@@ -3,7 +3,7 @@
  * Ережелер: robots.txt сақталады, бір жүгірісте мақала беттерін аз ашамыз,
  * толық мәтін алынбайды, сурет тек дереккөзге рұқсат болса сақталады.
  */
-import { categoryOf, isYouth, langOf, regionOf, titleKey, type Category, type Lang, type Region } from "./classify";
+import { categoryOf, isYouth, langOf, regionOf, titleKey, type Category, type Lang, type Region } from "./classify.ts";
 import {
   clip,
   dateFromUrl,
@@ -14,7 +14,7 @@ import {
   pickPostsSitemap,
   robotsAllows,
   type FeedEntry,
-} from "./parse";
+} from "./parse.ts";
 
 export const USER_AGENT = "SyrJastaryNewsBot/1.0 (+https://syr-jastary.netlify.app)";
 export const MAX_AGE_DAYS = 120;

@@ -116,7 +116,7 @@ export default async function AggregatorPage({ searchParams }: { searchParams: P
                 Кілт {when(tokenAt)} жасалған. Жаңа кілт жасасаңыз, ескісі бірден жарамсыз болады.
               </>
             ) : (
-              <>Кілт әлі жоқ. Оны жасап, Netlify айнымалысына сақтағаннан кейін жинау басталады.</>
+              <>Кілт әлі жоқ. Оны жасап, GitHub Secrets-ке сақтағаннан кейін жинау басталады.</>
             )}
           </p>
           <TokenForm action={createIngestToken} hasToken={Boolean(tokenAt)} />
