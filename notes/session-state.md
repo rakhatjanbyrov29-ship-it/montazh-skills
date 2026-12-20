@@ -48,8 +48,10 @@
 - Ветка `claude/syr-news-aggregator` (от `claude/kind-turing-ezkdvn`), коммит 409b6bb + заметки. НЕ влито, НЕ запушено без согласия
   пользователя; production deploy только после его подтверждения.
 - Встроено в существующий раздел «Жаңалықтар» и блок на главной (без нового меню). Админка: `/admin/aggregator`.
-- Сбор: Netlify Scheduled Function `netlify/functions/news-aggregator.mts` (каждые 15 мин, работает только на production).
-  Запись в базу — RPC `ingest_news` по токену `NEWS_INGEST_TOKEN` (создаётся в админке, в базе только sha256). service_role не нужен.
-- Пользователю нужно: выполнить в Supabase SQL Editor `20261220000000_news_aggregator.sql` и `20261220000100_news_aggregator_grants.sql`,
-  создать ключ в админке, положить в Netlify env. Инструкция: `syr-jastary/docs/NEWS-AGGREGATOR.md`.
+- Сбор перенесён на GitHub Actions (у пользователя 6 кредитов Netlify; production deploy = 15 кредитов — пока невозможен).
+  Скрипт `syr-jastary/scripts/news-ingest.mts` (Node без пакетов), версия сборщика закреплена: 7b5cf88.
+  Workflow `.github/workflows/syr-news-ingest.yml` готов в локальной ветке `claude/syr-news-workflow` (от main) — в main ещё НЕ отправлен,
+  ждёт Secrets (SUPABASE_URL, SUPABASE_ANON_KEY, NEWS_INGEST_TOKEN) и согласия пользователя.
+- SQL обоих файлов пользователь выполнил 20.12; ключ создан через SQL Editor (запрос в docs/NEWS-AGGREGATOR.md).
+- Инструкция: `syr-jastary/docs/NEWS-AGGREGATOR.md`.
 - Проверки: vitest 14/14, SQL-тесты RLS + агрегатор, lint, typecheck, build, e2e 43/43, axe на /kz/news без нарушений.
