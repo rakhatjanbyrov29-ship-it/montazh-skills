@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test --trace off",
-    "test:db": "sudo -u postgres bash supabase/tests/run.sh"
+    "test:db": "sudo -u postgres bash supabase/tests/run.sh",
+    "test": "vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -46,6 +47,8 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   }
 }

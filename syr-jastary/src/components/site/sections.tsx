@@ -3,7 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Leader } from "@/content/org";
 import { ArrowUpRight } from "lucide-react";
-import type { Contacts, MediaItem, NewsItem, OpportunityCard, OpportunityItem, ProjectItem, StatItem } from "@/lib/data";
+import type { Contacts, FeedItem, MediaItem, OpportunityCard, OpportunityItem, ProjectItem, StatItem } from "@/lib/data";
+import { NEWS_CATEGORIES, type NewsFilters } from "@/lib/news-filters";
 import { opportunityCategories, pick, type Dict, type Locale, type OpportunityCategory } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { ApplicationForm, HeadAppealDialog } from "./forms";
@@ -190,27 +191,120 @@ export function fmtDate(iso: string | null, lang: Locale) {
   return new Intl.DateTimeFormat(lang === "ru" ? "ru-RU" : "kk-KZ", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Qyzylorda" }).format(new Date(iso));
 }
 
-export function NewsGrid({ lang, t, items }: { lang: Locale; t: Dict; items: NewsItem[] }) {
-  if (!items.length) return <EmptyState>{t.news.empty}</EmptyState>;
+export function NewsGrid({ lang, t, items, emptyText }: { lang: Locale; t: Dict; items: FeedItem[]; emptyText?: ReactNode }) {
+  if (!items.length) return <EmptyState>{emptyText ?? t.news.empty}</EmptyState>;
   return (
     <ul className="grid gap-x-8 gap-y-12 md:grid-cols-3">
-      {items.map((n, i) => (
-        <li key={n.id} className={cn(i === 0 && items.length > 2 && "md:col-span-2 md:row-span-2")}>
-          <Link href={`/${lang}/news/${n.slug}`} className="group block">
-            {n.cover_url && (
-              <div className={cn("relative overflow-hidden rounded-2xl bg-paper-2", i === 0 && items.length > 2 ? "aspect-[16/10]" : "aspect-[4/3]")}>
-                <Image src={n.cover_url} alt="" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />
+      {items.map((n, i) => {
+        const big = i === 0 && items.length > 2;
+        const external = n.kind === "external";
+        const body = (
+          <>
+            {n.image ? (
+              <div className={cn("relative overflow-hidden rounded-2xl bg-paper-2", big ? "aspect-[16/10]" : "aspect-[4/3]")}>
+                {external ? (
+                  // Сыртқы сурет: тек дереккөз рұқсат берсе; next/image доменіне қосылмайды
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={n.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" />
+                ) : (
+                  <Image src={n.image} alt="" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />
+                )}
               </div>
+            ) : (
+              // Суреті жоқ сыртқы жаңалық: тек басты карточкада дереккөз атауы бар бежевый әйнек тақта
+              external &&
+              big && (
+                <div aria-hidden="true" className="glass flex aspect-[16/10] flex-col justify-end overflow-hidden rounded-2xl p-6">
+                  <span className="text-4xl font-semibold leading-tight text-ink/80">{n.source}</span>
+                </div>
+              )
             )}
-            <time dateTime={n.published_at ?? undefined} className="mt-4 block text-sm text-ink-soft">
-              {fmtDate(n.published_at, lang)}
-            </time>
-            <h3 className={cn("mt-1 font-semibold group-hover:underline", i === 0 && items.length > 2 ? "text-3xl" : "text-xl")}>{pick(n, "title", lang)}</h3>
-            {pick(n, "excerpt", lang) && <p className="mt-2 text-ink-soft">{pick(n, "excerpt", lang)}</p>}
-          </Link>
-        </li>
-      ))}
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft">
+              <time dateTime={n.published_at ?? undefined}>{fmtDate(n.published_at, lang)}</time>
+              {external && n.source && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-0.5">
+                  {n.source}
+                  {n.lang && n.lang !== lang && <span className="uppercase">· {n.lang === "kz" ? "ҚАЗ" : "РУС"}</span>}
+                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                </span>
+              )}
+            </div>
+            <h3 lang={external && n.lang ? (n.lang === "kz" ? "kk" : "ru") : undefined} className={cn("mt-1 font-semibold group-hover:underline", big ? "text-3xl" : "text-xl")}>
+              {n.title}
+            </h3>
+            {n.excerpt && <p className={cn("mt-2 text-ink-soft", external && "line-clamp-4")}>{n.excerpt}</p>}
+          </>
+        );
+        return (
+          <li key={n.id} className={cn(big && "md:col-span-2 md:row-span-2")}>
+            {external ? (
+              <a href={n.href} target="_blank" rel="noopener noreferrer nofollow" className="group block" aria-label={`${n.title} — ${n.source ?? ""}, ${t.news.external}`}>
+                {body}
+              </a>
+            ) : (
+              <Link href={n.href} className="group block">
+                {body}
+              </Link>
+            )}
+          </li>
+        );
+      })}
     </ul>
+  );
+}
+
+/** Жаңалықтар бөліміндегі сүзгілер: сілтемелер (JavaScript-сіз жұмыс істейді). */
+export function NewsFilterBar({ lang, t, filters }: { lang: Locale; t: Dict; filters: NewsFilters }) {
+  const href = (patch: Partial<NewsFilters>) => {
+    const next = { ...filters, ...patch };
+    const q = new URLSearchParams();
+    if (next.region) q.set("region", next.region);
+    if (next.category) q.set("category", next.category);
+    if (next.lang) q.set("lang", next.lang);
+    const qs = q.toString();
+    return `/${lang}/news${qs ? `?${qs}` : ""}#news`;
+  };
+  const chip = (active: boolean) =>
+    cn(
+      "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+      active ? "bg-ink text-paper" : "glass-button hover:bg-white/55 dark:hover:bg-white/10",
+    );
+  const groups: { label: string; options: { key: string; label: string; active: boolean; to: string }[] }[] = [
+    {
+      label: t.news.region.label,
+      options: [
+        { key: "all", label: t.news.region.all, active: !filters.region, to: href({ region: undefined }) },
+        ...(["qyzylorda", "kz"] as const).map((r) => ({ key: r, label: t.news.region[r], active: filters.region === r, to: href({ region: r }) })),
+      ],
+    },
+    {
+      label: t.news.category.label,
+      options: [
+        { key: "all", label: t.news.category.all, active: !filters.category, to: href({ category: undefined }) },
+        ...NEWS_CATEGORIES.map((c) => ({ key: c, label: t.news.category[c], active: filters.category === c, to: href({ category: c }) })),
+      ],
+    },
+    {
+      label: t.news.language.label,
+      options: [
+        { key: "all", label: t.news.language.all, active: !filters.lang, to: href({ lang: undefined }) },
+        ...(["kz", "ru"] as const).map((l) => ({ key: l, label: t.news.language[l], active: filters.lang === l, to: href({ lang: l }) })),
+      ],
+    },
+  ];
+  return (
+    <nav aria-label={t.news.filtersLabel} className="mb-10 grid gap-4">
+      {groups.map((g) => (
+        <div key={g.label} className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 w-full text-sm text-ink-soft sm:w-auto sm:min-w-20">{g.label}</span>
+          {g.options.map((o) => (
+            <Link key={o.key} href={o.to} scroll={false} aria-current={o.active ? "true" : undefined} className={chip(o.active)}>
+              {o.label}
+            </Link>
+          ))}
+        </div>
+      ))}
+    </nav>
   );
 }
 

@@ -10,4 +10,5 @@ psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$DIR/supabase_stub.sql"
 for f in "$DIR"/../migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$f"; done
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$DIR/grants.sql"
 psql -v ON_ERROR_STOP=1 -d "$DB" -f "$DIR/rls_test.sql" 2>&1 | grep -E "ok:|FAIL|ERROR|PASSED"
+psql -v ON_ERROR_STOP=1 -d "$DB" -f "$DIR/aggregator_test.sql" 2>&1 | grep -E "ok:|FAIL|ERROR|PASSED"
 dropdb "$DB"

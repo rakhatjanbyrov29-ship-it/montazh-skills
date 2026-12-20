@@ -1,7 +1,8 @@
 import "server-only";
 import { createPublicClient } from "@/lib/supabase/server";
 import { about as staticAbout, departmentHeads, head as staticHead, verifiedContacts, type Leader } from "@/content/org";
-import { getDict, opportunityCategories, type Locale, type OpportunityCategory } from "@/lib/i18n";
+import type { NewsCategory, NewsFilters, NewsRegion } from "@/lib/news-filters";
+import { getDict, opportunityCategories, pick, type Locale, type OpportunityCategory } from "@/lib/i18n";
 
 export type Row = Record<string, unknown> & { id: string };
 
@@ -79,6 +80,107 @@ async function select<T>(table: string, opts: SelectOpts = {}): Promise<T[]> {
 
 export async function getNews(limit?: number) {
   return select<NewsItem>("news", { order: "published_at", ascending: false, limit });
+}
+
+/* ---------------- Жаңалықтар таспасы: өз жаңалықтарымыз + агрегатор ---------------- */
+
+
+/** Таспадағы бір жаңалық: өзіміздікі (сайт ішіндегі бет) немесе сыртқы (түпнұсқа сайтқа сілтеме). */
+export type FeedItem = {
+  id: string;
+  kind: "own" | "external";
+  href: string;
+  title: string;
+  excerpt: string | null;
+  image: string | null;
+  published_at: string | null;
+  source: string | null;
+  lang: Locale | null;
+};
+
+type ExternalRow = {
+  id: string;
+  url: string;
+  title: string;
+  excerpt: string | null;
+  image_url: string | null;
+  published_at: string;
+  lang: Locale;
+  news_sources: { name: string; images_allowed: boolean } | null;
+};
+
+const DEMO_FILE = process.env.NEWS_DEMO_FILE;
+
+async function getExternalNews(limit: number, f: NewsFilters): Promise<FeedItem[]> {
+  let rows: ExternalRow[] = [];
+  if (DEMO_FILE && process.env.NODE_ENV !== "production") {
+    // Тек жергілікті тексеру үшін: агрегатордың сынақ жүгірісінің нәтижесі (базасыз)
+    const { readFile } = await import("node:fs/promises");
+    type Demo = { source: { name: string }; items: (Omit<ExternalRow, "id" | "news_sources"> & { region: NewsRegion; category: NewsCategory; filtered?: boolean })[] }[];
+    const demo = JSON.parse(await readFile(DEMO_FILE, "utf8")) as Demo;
+    rows = demo
+      .flatMap((d) => d.items.filter((i) => !i.filtered).map((i) => ({ ...i, id: i.url, news_sources: { name: d.source.name, images_allowed: false } })))
+      .filter((i) => {
+        const x = i as unknown as { region: string; category: string };
+        return (!f.region || x.region === f.region) && (!f.category || x.category === f.category) && (!f.lang || i.lang === f.lang);
+      })
+      .sort((a, b) => b.published_at.localeCompare(a.published_at))
+      .slice(0, limit);
+  } else {
+    const sb = createPublicClient();
+    if (!sb) return [];
+    let q = sb
+      .from("news_external")
+      .select("id,url,title,excerpt,image_url,published_at,lang,news_sources(name,images_allowed)")
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(limit);
+    if (f.region) q = q.eq("region", f.region);
+    if (f.category) q = q.eq("category", f.category);
+    if (f.lang) q = q.eq("lang", f.lang);
+    const { data, error } = await q;
+    if (error) {
+      // Агрегатор кестелері әлі жасалмаған болса — сайт бұрынғыдай тек өз жаңалықтарын көрсетеді
+      if (error.code !== "42P01" && error.code !== "PGRST205") console.error("[data] news_external:", error.message);
+      return [];
+    }
+    rows = (data ?? []) as unknown as ExternalRow[];
+  }
+  return rows.map((r) => ({
+    id: `x-${r.id}`,
+    kind: "external",
+    href: r.url,
+    title: r.title,
+    excerpt: r.excerpt,
+    image: r.news_sources?.images_allowed && r.image_url?.startsWith("https://") ? r.image_url : null,
+    published_at: r.published_at,
+    source: r.news_sources?.name ?? null,
+    lang: r.lang,
+  }));
+}
+
+/**
+ * Жаңалықтар бөлімі мен басты беттегі блок үшін ортақ таспа: күні бойынша араласады.
+ * Санат таңдалса — тек агрегатор жаңалықтары (өз жаңалықтарымызда санат жоқ).
+ * Өңір «Бүкіл Қазақстан» болса — өз жаңалықтарымыз (облыстық) көрсетілмейді.
+ */
+export async function getNewsFeed(lang: Locale, limit: number, f: NewsFilters = {}): Promise<FeedItem[]> {
+  const wantOwn = !f.category && f.region !== "kz";
+  const [own, ext] = await Promise.all([wantOwn ? getNews(limit) : Promise.resolve([]), getExternalNews(limit, f)]);
+  const ownItems: FeedItem[] = own.map((n) => ({
+    id: n.id,
+    kind: "own",
+    href: `/${lang}/news/${n.slug}`,
+    title: pick(n, "title", lang),
+    excerpt: pick(n, "excerpt", lang) || null,
+    image: n.cover_url,
+    published_at: n.published_at,
+    source: null,
+    lang: null,
+  }));
+  return [...ownItems, ...ext]
+    .sort((a, b) => (b.published_at ? Date.parse(b.published_at) : 0) - (a.published_at ? Date.parse(a.published_at) : 0))
+    .slice(0, limit);
 }
 
 export async function getNewsBySlug(slug: string): Promise<NewsItem | null> {

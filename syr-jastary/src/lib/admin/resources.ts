@@ -269,6 +269,7 @@ export const resources: Record<string, Resource> = {
 export const sidebar: { href: string; label: string }[] = [
   { href: "/admin", label: "Басты панель" },
   { href: "/admin/news", label: "Жаңалықтар" },
+  { href: "/admin/aggregator", label: "Жаңалық агрегаторы" },
   { href: "/admin/photos", label: "Фотогалерея" },
   { href: "/admin/videos", label: "Видеогалерея" },
   { href: "/admin/leadership", label: "Басшылық" },

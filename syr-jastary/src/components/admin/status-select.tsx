@@ -2,11 +2,11 @@
 
 import { useTransition } from "react";
 
-export function StatusSelect({ value, options, action }: { value: string; options: { value: string; label: string }[]; action: (s: string) => Promise<void> }) {
+export function StatusSelect({ value, options, action, label = "Күйі" }: { value: string; options: { value: string; label: string }[]; action: (s: string) => Promise<void>; label?: string }) {
   const [pending, start] = useTransition();
   return (
     <select
-      aria-label="Күйі"
+      aria-label={label}
       defaultValue={value}
       disabled={pending}
       onChange={(e) => {
