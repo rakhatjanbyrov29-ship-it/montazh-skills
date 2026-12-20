@@ -49,9 +49,9 @@
   пользователя; production deploy только после его подтверждения.
 - Встроено в существующий раздел «Жаңалықтар» и блок на главной (без нового меню). Админка: `/admin/aggregator`.
 - Сбор перенесён на GitHub Actions (у пользователя 6 кредитов Netlify; production deploy = 15 кредитов — пока невозможен).
-  Workflow `.github/workflows/syr-news-ingest.yml` в `main` (коммит e1991b4, с разрешения пользователя): каждые 15 мин + ручной запуск.
+  Workflow `.github/workflows/syr-news-ingest.yml` в `main` (коммиты e1991b4 и 79250f0, с разрешения пользователя): каждые 15 мин + ручной запуск.
   Сборщик закреплён на SHA 7cb5551 ветки `claude/syr-news-aggregator` (поддержка ключа sb_publishable_). Ветку не удалять/не переписывать.
-  Secrets в GitHub: SUPABASE_URL, SUPABASE_ANON_KEY, NEWS_INGEST_TOKEN. 20.12 два ручных запуска успешны: 54 + 20 новостей, повторов нет,
+  Secrets в GitHub: SUPABASE_URL, SUPABASE_ANON_KEY, NEWS_INGEST_TOKEN. 20.12 три ручных запуска успешны (54, 20, 8 новостей; третий — на версии 7cb5551), повторов нет,
   ключей в логах нет, Netlify-деплоя не было. Сайт ещё старый: новости в базе, но показываются только после выкладки (ждёт кредитов и согласия).
 - Инструкция: `syr-jastary/docs/NEWS-AGGREGATOR.md`.
 - Проверки: vitest 14/14, SQL-тесты RLS + агрегатор, lint, typecheck, build, e2e 43/43, axe на /kz/news без нарушений.
