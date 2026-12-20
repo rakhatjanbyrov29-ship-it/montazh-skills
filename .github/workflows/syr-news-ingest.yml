@@ -1,0 +1,59 @@
+# Сыр жастары: жастар жаңалықтарын жинау (әр 15 минут).
+# Жинаушы жаңалықтарды тікелей Supabase-ке жазады (ingest_news RPC, кілтпен қорғалған).
+# Репозиторийге ештеңе жазбайды — сондықтан Netlify сайтты қайта жарияламайды.
+#
+# Қауіпсіздік:
+# - Тек кесте және қолмен іске қосу (pull_request жоқ — бөтен fork құпияларды ала алмайды).
+# - GITHUB_TOKEN құқығы — тек оқу; токен дискіде сақталмайды.
+# - Сыртқы action-дар толық commit SHA бойынша бекітілген.
+# - Жинаушы коды бекітілген нұсқадан (COLLECTOR_SHA) жүктеледі; npm пакеттері орнатылмайды.
+# - Құпиялар тек жинау қадамына беріледі; GitHub оларды журналда жасырады.
+#
+# Жинаушыны жаңарту: claude/... тармағындағы жаңа commit-ті тексеріп, төмендегі SHA-ны ауыстырыңыз.
+
+name: "Сыр жастары: жаңалықтар жинау"
+
+on:
+  schedule:
+    # Сағат басындағы кептелістен аулақ: :07, :22, :37, :52 (UTC)
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: syr-news-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    if: github.repository == 'rakhatjanbyrov29-ship-it/montazh-skills'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Жинаушының бекітілген нұсқасын алу
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          # claude/syr-news-aggregator — «Сыр жастары: жаңалық жинау GitHub Actions-қа көшірілді»
+          ref: 7b5cf886df5bac693aacd469ade115c9761e7c3b
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /syr-jastary/scripts/news-ingest.mts
+            /syr-jastary/src/lib/aggregator/
+
+      - name: Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+
+      - name: Жаңалықтарды жинау және Supabase-ке жазу
+        working-directory: syr-jastary
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          NEWS_INGEST_TOKEN: ${{ secrets.NEWS_INGEST_TOKEN }}
+          NODE_NO_WARNINGS: "1"
+        run: node --experimental-strip-types scripts/news-ingest.mts
