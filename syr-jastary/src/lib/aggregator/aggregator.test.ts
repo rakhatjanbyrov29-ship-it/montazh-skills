@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { categoryOf, isYouth, langOf, regionOf, titleKey } from "./classify.ts";
-import { runIngest } from "./ingest.ts";
+import { runIngest, supabaseHeaders } from "./ingest.ts";
 import { absUrl, dateFromUrl, parseArticleMeta, parseFeed, parseSitemap, pickPostsSitemap, robotsAllows } from "./parse.ts";
 import { collectSource, type Source } from "./run.ts";
 
@@ -120,6 +120,18 @@ describe("collectSource", () => {
   it("robots.txt тыйым салса — қате", async () => {
     const r = await collectSource(base, { now: NOW, fetchImpl: fakeFetch({ "https://t.kz/robots.txt": "User-agent: *\nDisallow: /", "https://t.kz/rss": "<rss/>" }) });
     expect(r.status).toBe("error");
+  });
+});
+
+describe("Supabase кілттері", () => {
+  it("жаңа publishable кілт тек apikey тақырыбында", () => {
+    const h = supabaseHeaders("sb_publishable_AbC123-xyz_9");
+    expect(h.apikey).toBe("sb_publishable_AbC123-xyz_9");
+    expect(h.authorization).toBeUndefined();
+  });
+  it("ескі anon JWT кілт Authorization-да да жіберіледі", () => {
+    const jwt = "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiYW5vbiJ9.c2lnbmF0dXJl";
+    expect(supabaseHeaders(jwt)).toMatchObject({ apikey: jwt, authorization: `Bearer ${jwt}` });
   });
 });
 

@@ -19,14 +19,20 @@ export type IngestReport = {
   error: string | null;
 };
 
+/**
+ * Supabase кілттері: ескі anon кілт — JWT (eyJ…), жаңа publishable кілт (sb_publishable_…) — JWT емес.
+ * Жаңа кілт тек `apikey` тақырыбында жіберіледі; Authorization-ға тек JWT қойылады.
+ */
+export function supabaseHeaders(key: string): Record<string, string> {
+  const h: Record<string, string> = { apikey: key, "content-type": "application/json" };
+  if (/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(key)) h.authorization = `Bearer ${key}`;
+  return h;
+}
+
 async function rest<T>(env: IngestEnv, path: string, body?: unknown): Promise<T> {
   const res = await fetch(`${env.supabaseUrl.replace(/\/$/, "")}/rest/v1/${path}`, {
     method: body === undefined ? "GET" : "POST",
-    headers: {
-      apikey: env.anonKey,
-      authorization: `Bearer ${env.anonKey}`,
-      "content-type": "application/json",
-    },
+    headers: supabaseHeaders(env.anonKey),
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(8000),
   });
