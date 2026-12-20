@@ -1,0 +1,17 @@
+// Cloudflare Workers (тегін тариф) — «Сыр жастары» сайты.
+// Құпия мәндер мұнда жазылмайды: олар Cloudflare панелінде қосылады.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "syr-jastary",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "workers_dev": true,
+  // Панельде қосылған айнымалылар әр жариялауда өшіп қалмауы үшін.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

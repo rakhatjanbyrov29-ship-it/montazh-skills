@@ -55,3 +55,11 @@
   ключей в логах нет, Netlify-деплоя не было. Сайт ещё старый: новости в базе, но показываются только после выкладки (ждёт кредитов и согласия).
 - Инструкция: `syr-jastary/docs/NEWS-AGGREGATOR.md`.
 - Проверки: vitest 14/14, SQL-тесты RLS + агрегатор, lint, typecheck, build, e2e 43/43, axe на /kz/news без нарушений.
+
+## СЫР ЖАСТАРЫ — перенос на Cloudflare Workers (20.12.2026, подготовлено, НЕ задеплоено)
+- Ветка `claude/syr-cloudflare` (от `claude/syr-news-aggregator`). Netlify не трогали, Supabase не меняли, GitHub Actions без изменений.
+- Next 16.5.1→16.5.3 (нужно для @opennextjs/cloudflare 1.21.2), wrangler 4.176.0. Файлы: `wrangler.jsonc`, `open-next.config.ts`, `cloudflare/worker.ts`, `src/lib/edge-cache.ts`, `playwright.cf.config.ts`, `docs/CLOUDFLARE.md` (пошаговое подключение).
+- Размер воркера 1,8 МБ gzip (лимит Free 3 МБ). CPU: из кэша 2–7 мс, сборка страницы без кэша 20–90 мс → публичные страницы через edge-кэш (stale-while-revalidate 60 с). Админка не кэшируется → риск ошибки 1102 на Free, проверить в Metrics после тестового запуска.
+- Тесты: vitest 26/26, lint, typecheck, `next build`, e2e Node 43/43, e2e workerd 43/43 (x2), проверки кэша/безопасности OK.
+- Найдено (старое, не связано с переносом): загрузка фото >1 МБ не проходит (лимит server action 1 МБ в Next).
+- Дальше: пользователь разрешает push → подключает Cloudflare по `syr-jastary/docs/CLOUDFLARE.md` → проверка на workers.dev.
