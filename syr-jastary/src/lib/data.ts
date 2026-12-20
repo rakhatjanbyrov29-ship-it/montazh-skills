@@ -96,6 +96,8 @@ export type FeedItem = {
   published_at: string | null;
   source: string | null;
   lang: Locale | null;
+  /** Агрегатор санаты (тақырыптық мұқаба үшін); өз жаңалықтарымызда — null. */
+  category: NewsCategory | null;
 };
 
 type ExternalRow = {
@@ -106,6 +108,7 @@ type ExternalRow = {
   image_url: string | null;
   published_at: string;
   lang: Locale;
+  category: NewsCategory | null;
   news_sources: { name: string; images_allowed: boolean } | null;
 };
 
@@ -116,10 +119,10 @@ async function getExternalNews(limit: number, f: NewsFilters): Promise<FeedItem[
   if (DEMO_FILE && process.env.NODE_ENV !== "production") {
     // Тек жергілікті тексеру үшін: агрегатордың сынақ жүгірісінің нәтижесі (базасыз)
     const { readFile } = await import("node:fs/promises");
-    type Demo = { source: { name: string }; items: (Omit<ExternalRow, "id" | "news_sources"> & { region: NewsRegion; category: NewsCategory; filtered?: boolean })[] }[];
+    type Demo = { source: { name: string; images_allowed?: boolean }; items: (Omit<ExternalRow, "id" | "news_sources"> & { region: NewsRegion; category: NewsCategory; filtered?: boolean })[] }[];
     const demo = JSON.parse(await readFile(DEMO_FILE, "utf8")) as Demo;
     rows = demo
-      .flatMap((d) => d.items.filter((i) => !i.filtered).map((i) => ({ ...i, id: i.url, news_sources: { name: d.source.name, images_allowed: false } })))
+      .flatMap((d) => d.items.filter((i) => !i.filtered).map((i) => ({ ...i, id: i.url, news_sources: { name: d.source.name, images_allowed: d.source.images_allowed === true } })))
       .filter((i) => {
         const x = i as unknown as { region: string; category: string };
         return (!f.region || x.region === f.region) && (!f.category || x.category === f.category) && (!f.lang || i.lang === f.lang);
@@ -131,7 +134,7 @@ async function getExternalNews(limit: number, f: NewsFilters): Promise<FeedItem[
     if (!sb) return [];
     let q = sb
       .from("news_external")
-      .select("id,url,title,excerpt,image_url,published_at,lang,news_sources(name,images_allowed)")
+      .select("id,url,title,excerpt,image_url,published_at,lang,category,news_sources(name,images_allowed)")
       .eq("status", "published")
       .order("published_at", { ascending: false })
       .limit(limit);
@@ -156,6 +159,7 @@ async function getExternalNews(limit: number, f: NewsFilters): Promise<FeedItem[
     published_at: r.published_at,
     source: r.news_sources?.name ?? null,
     lang: r.lang,
+    category: r.category ?? null,
   }));
 }
 
@@ -177,6 +181,7 @@ export async function getNewsFeed(lang: Locale, limit: number, f: NewsFilters = 
     published_at: n.published_at,
     source: null,
     lang: null,
+    category: null,
   }));
   return [...ownItems, ...ext]
     .sort((a, b) => (b.published_at ? Date.parse(b.published_at) : 0) - (a.published_at ? Date.parse(a.published_at) : 0))

@@ -4,9 +4,10 @@ import type { ReactNode } from "react";
 import type { Leader } from "@/content/org";
 import { ArrowUpRight } from "lucide-react";
 import type { Contacts, FeedItem, MediaItem, OpportunityCard, OpportunityItem, ProjectItem, StatItem } from "@/lib/data";
-import { NEWS_CATEGORIES, type NewsFilters } from "@/lib/news-filters";
+import { NEWS_CATEGORIES, coverFor, coverVariant, type NewsFilters } from "@/lib/news-filters";
 import { opportunityCategories, pick, type Dict, type Locale, type OpportunityCategory } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { ExternalCover } from "./external-cover";
 import { ApplicationForm, HeadAppealDialog } from "./forms";
 
 export function Section({
@@ -191,6 +192,42 @@ export function fmtDate(iso: string | null, lang: Locale) {
   return new Intl.DateTimeFormat(lang === "ru" ? "ru-RU" : "kk-KZ", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Qyzylorda" }).format(new Date(iso));
 }
 
+/**
+ * Жаңалық мұқабасы: барлық карточкада 16:9, дөңгелек бұрыштар.
+ * Сыртқы сурет тек дереккөз рұқсат берсе (data.ts: images_allowed) көрсетіледі,
+ * әйтпесе — санатқа сай фирмалық мұқаба. Фирмалық мұқаба сыртқы суреттің астында
+ * тұрады: сурет ашылмаса (жойылған, тыйым салынған), карточка бос қалмайды.
+ */
+/** Мұқабаның нұсқалары: айна және сәл үлкейтілген кадр. */
+const COVER_VARIANTS = ["", "-scale-x-100", "origin-top-left scale-[1.18]", "origin-[48%_100%] -scale-x-[1.18] scale-y-[1.18]"] as const;
+
+function NewsCover({ item: n, t }: { item: FeedItem; t: Dict }) {
+  const external = n.kind === "external";
+  return (
+    <div className="relative aspect-video overflow-hidden rounded-2xl bg-paper-2 dark:brightness-90">
+      {/* eslint-disable-next-line @next/next/no-img-element -- статикалық SVG, оңтайландыру қажет емес */}
+      <img
+        src={coverFor(n.category)}
+        alt=""
+        width={1600}
+        height={900}
+        loading="lazy"
+        decoding="async"
+        className={cn("absolute inset-0 h-full w-full object-cover", COVER_VARIANTS[coverVariant(n.id)])}
+      />
+      {n.image &&
+        (external ? (
+          <ExternalCover src={n.image} />
+        ) : (
+          <Image src={n.image} alt="" fill loading="lazy" sizes="(min-width:768px) 66vw, 100vw" className="object-cover" />
+        ))}
+      {external && !n.image && n.category && n.category !== "other" && (
+        <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1 text-sm font-medium text-ink">{t.news.category[n.category]}</span>
+      )}
+    </div>
+  );
+}
+
 export function NewsGrid({ lang, t, items, emptyText }: { lang: Locale; t: Dict; items: FeedItem[]; emptyText?: ReactNode }) {
   if (!items.length) return <EmptyState>{emptyText ?? t.news.empty}</EmptyState>;
   return (
@@ -200,25 +237,7 @@ export function NewsGrid({ lang, t, items, emptyText }: { lang: Locale; t: Dict;
         const external = n.kind === "external";
         const body = (
           <>
-            {n.image ? (
-              <div className={cn("relative overflow-hidden rounded-2xl bg-paper-2", big ? "aspect-[16/10]" : "aspect-[4/3]")}>
-                {external ? (
-                  // Сыртқы сурет: тек дереккөз рұқсат берсе; next/image доменіне қосылмайды
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={n.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" />
-                ) : (
-                  <Image src={n.image} alt="" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />
-                )}
-              </div>
-            ) : (
-              // Суреті жоқ сыртқы жаңалық: тек басты карточкада дереккөз атауы бар бежевый әйнек тақта
-              external &&
-              big && (
-                <div aria-hidden="true" className="glass flex aspect-[16/10] flex-col justify-end overflow-hidden rounded-2xl p-6">
-                  <span className="text-4xl font-semibold leading-tight text-ink/80">{n.source}</span>
-                </div>
-              )
-            )}
+            <NewsCover item={n} t={t} />
             <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft">
               <time dateTime={n.published_at ?? undefined}>{fmtDate(n.published_at, lang)}</time>
               {external && n.source && (

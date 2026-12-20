@@ -19,3 +19,34 @@ export function parseNewsFilters(sp: Record<string, string | string[] | undefine
     lang: lang === "kz" || lang === "ru" ? lang : undefined,
   };
 }
+
+/** Тақырыптық мұқабалар (public/img/news-covers/*.svg, 16:9). */
+export const NEWS_COVERS = ["sport", "education", "volunteer", "culture", "policy", "general"] as const;
+export type NewsCover = (typeof NEWS_COVERS)[number];
+
+const COVER_BY_CATEGORY: Record<NewsCategory, NewsCover> = {
+  sport: "sport",
+  education: "education",
+  grants: "education",
+  volunteer: "volunteer",
+  culture: "culture",
+  policy: "policy",
+  career: "general",
+  other: "general",
+};
+
+/** Суретке рұқсат жоқ немесе сурет жоқ жаңалыққа арналған фирмалық мұқаба. */
+export function coverFor(category: NewsCategory | null | undefined): string {
+  const name = (category && COVER_BY_CATEGORY[category]) || "general";
+  return `/img/news-covers/${name}.svg`;
+}
+
+/**
+ * Бір санаттағы қатар тұрған карточкалар бірдей болмауы үшін мұқабаның
+ * тұрақты нұсқасы (0–3): жаңалық идентификаторынан есептеледі.
+ */
+export function coverVariant(id: string): 0 | 1 | 2 | 3 {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  return (h % 4) as 0 | 1 | 2 | 3;
+}

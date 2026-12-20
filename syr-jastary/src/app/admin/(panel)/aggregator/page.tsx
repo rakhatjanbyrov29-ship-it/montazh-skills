@@ -125,6 +125,10 @@ export default async function AggregatorPage({ searchParams }: { searchParams: P
 
       <section className="mb-14">
         <h2 className="mb-4 text-xl font-semibold">Дереккөздер</h2>
+        <p className="mb-4 max-w-3xl text-sm text-ink-soft">
+          «Суретке рұқсат» — сайттың ережесі фотосуреттерді қолдануға рұқсат берсе ғана қосыңыз. Сонда жаңалықта түпнұсқа мұқаба (RSS немесе og:image)
+          көрсетіледі. Рұқсат болмаса, сайт санатқа сай фирмалық мұқабаны көрсетеді. Қосқанда — суреттер тек жаңадан жиналған жаңалықтарда пайда болады; өшіргенде — бірден жасырылады.
+        </p>
         {!isAdmin && <p className="mb-4 text-sm text-ink-soft">Дереккөздерді тек әкімші өзгерте алады.</p>}
         <ul className="grid gap-3">
           {list.map((s) => (
