@@ -28,8 +28,10 @@ export type CachePlan = { key: string; ttl: number };
 
 /**
  * Сұраныс кэштеледі ме және қай кілтпен. `null` — кэшсіз, тікелей Next.js-ке.
+ * `version` — Worker нұсқасы: жаңа жариялаудан кейін ескі беттер (ескі CSS/JS
+ * файлдарына сілтейтін) кэштен берілмейді.
  */
-export function planEdgeCache(request: Request): CachePlan | null {
+export function planEdgeCache(request: Request, version = ""): CachePlan | null {
   if (request.method !== "GET") return null;
   const url = new URL(request.url);
 
@@ -39,7 +41,7 @@ export function planEdgeCache(request: Request): CachePlan | null {
   if (/(^|;\s*)__prerender_bypass=/.test(cookie)) return null;
 
   if (url.pathname === IMAGE_PATH) {
-    return { key: url.toString(), ttl: IMAGE_TTL_SECONDS };
+    return { key: withVersion(url, version), ttl: IMAGE_TTL_SECONDS };
   }
 
   const isPage = PUBLIC_PAGE.test(url.pathname);
@@ -51,7 +53,15 @@ export function planEdgeCache(request: Request): CachePlan | null {
   if (hasRouterHeaders && !url.searchParams.has("_rsc")) return null;
   if (!hasRouterHeaders && url.searchParams.has("_rsc")) return null;
 
-  return { key: url.toString(), ttl: PAGE_TTL_SECONDS };
+  return { key: withVersion(url, version), ttl: PAGE_TTL_SECONDS };
+}
+
+/** Кэш кілтіне нұсқаны қосу (сұраныстың өзі өзгермейді). */
+function withVersion(url: URL, version: string): string {
+  if (!version) return url.toString();
+  const key = new URL(url);
+  key.searchParams.set("__sjv", version);
+  return key.toString();
 }
 
 /** Жауапты кэшке салуға бола ма. */

@@ -78,3 +78,13 @@ describe("фондық жаңарту", () => {
     expect(await back.text()).toBe("old");
   });
 });
+
+describe("жариялау нұсқасы", () => {
+  it("әр нұсқаның кэш кілті бөлек", () => {
+    const a = planEdgeCache(req("/kz/news?category=sport"), "v1")!.key;
+    const b = planEdgeCache(req("/kz/news?category=sport"), "v2")!.key;
+    expect(a).not.toBe(b);
+    expect(a).toContain("category=sport");
+    expect(planEdgeCache(req("/kz"))!.key).toBe("https://syr.example.workers.dev/kz");
+  });
+});

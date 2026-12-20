@@ -11,6 +11,7 @@ import { fromCacheEntry, isFresh, isStorable, planEdgeCache, toCacheEntry, touch
 
 type Ctx = { waitUntil(promise: Promise<unknown>): void; passThroughOnException(): void };
 type Handler = { fetch(request: Request, env: unknown, ctx: Ctx): Promise<Response> };
+type Env = { CF_VERSION_METADATA?: { id?: string } };
 
 const next = openNext as Handler;
 
@@ -29,7 +30,8 @@ async function renderAndStore(request: Request, key: Request, cache: Cache, env:
 
 const worker = {
   async fetch(request: Request, env: unknown, ctx: Ctx): Promise<Response> {
-    const plan = planEdgeCache(request);
+    // Әр жариялаудың өз кэші: ескі нұсқаның беттері жаңа сайтта көрінбейді
+    const plan = planEdgeCache(request, (env as Env)?.CF_VERSION_METADATA?.id ?? "");
     if (!plan) return next.fetch(request, env, ctx);
 
     const cache = (globalThis.caches as unknown as { default: Cache }).default;
