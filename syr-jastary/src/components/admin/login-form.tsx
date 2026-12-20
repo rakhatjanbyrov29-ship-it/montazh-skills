@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -42,6 +43,9 @@ export function LoginForm() {
       <button type="submit" disabled={pending} className={btnPrimary}>
         {pending ? "Тексерілуде…" : "Кіру"}
       </button>
+      <Link href="/admin/forgot-password" className="text-sm underline underline-offset-4">
+        Құпиясөзді ұмыттыңыз ба?
+      </Link>
       <p className="text-xs text-ink-soft">Кейін екі факторлы тексеру (аутентификатор қосымшасының коды) сұралады.</p>
     </form>
   );
